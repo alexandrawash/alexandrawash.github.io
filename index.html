@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Environmental research, GIS, and landscape change in Colorado's Rocky Mountains.">
+  <title>Alexandra Wash | Environmental Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --forest: #203b32;
+      --forest-light: #315344;
+      --cream: #f5f2e9;
+      --muted: #a9b5a9;
+      --ink: #26372f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    nav {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7%;
+      background: var(--cream);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 23px;
+      color: var(--forest);
+      text-decoration: none;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 32px;
+    }
+
+    nav a {
+      color: var(--forest);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    nav a:hover { opacity: .65; }
+
+    .hero {
+      min-height: 660px;
+      display: flex;
+      align-items: center;
+      padding: 90px 10%;
+      color: white;
+      background:
+        linear-gradient(90deg, rgba(15,35,29,.82), rgba(15,35,29,.16)),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=85')
+        center 48% / cover;
+    }
+
+    .hero-content { max-width: 690px; }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+      color: #d7ddcf;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(48px, 7vw, 82px);
+      line-height: 1.08;
+      margin-bottom: 25px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      line-height: 1.9;
+      max-width: 520px;
+      color: #e6e9e0;
+    }
+
+    .hero-button {
+      display: inline-block;
+      margin-top: 35px;
+      padding: 15px 25px;
+      border: 1px solid #e9e9dd;
+      color: white;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 1px;
+      transition: .25s;
+    }
+
+    .hero-button:hover {
+      background: var(--cream);
+      color: var(--forest);
+    }
+
+    section { padding: 95px 10%; }
+
+    .section-label {
+      color: #778b77;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      font-size: 11px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 400;
+      color: var(--forest);
+      margin-bottom: 22px;
+    }
+
+    .intro {
+      max-width: 760px;
+      font-size: 16px;
+      line-height: 1.9;
+      color: #637067;
+    }
+
+    .research {
+      background: #e9e8dc;
+    }
+
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 45px;
+    }
+
+    .research-card {
+      background: var(--cream);
+      padding: 32px;
+      min-height: 220px;
+    }
+
+    .research-card span {
+      font-size: 12px;
+      color: #8b9b84;
+      letter-spacing: 2px;
+    }
+
+    .research-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      font-weight: 400;
+      color: var(--forest);
+      margin: 22px 0 12px;
+    }
+
+    .research-card p {
+      color: #6e796f;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .about {
+      background: var(--forest);
+      color: white;
+    }
+
+    .about h2 { color: var(--cream); }
+
+    .about .intro { color: #c5d0c5; }
+
+    footer {
+      padding: 30px 10%;
+      background: #182e27;
+      color: #c5d0c5;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      nav { height: auto; padding: 24px 6%; align-items: flex-start; }
+      nav ul { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+      nav a { font-size: 10px; }
+      .hero { min-height: 580px; padding: 75px 7%; }
+      section { padding: 70px 7%; }
+      .research-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="#">Alexandra Wash</a>
+    <ul>
+      <li><a href="#home">HOME</a></li>
+      <li><a href="#research">RESEARCH</a></li>
+      <li><a href="#about">ABOUT</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="home">
+    <div class="hero-content">
+      <div class="eyebrow">Environmental Research · GIS · Colorado</div>
+      <h1>Understanding the landscapes that shape us.</h1>
+      <p>
+        Exploring vegetation dynamics, climate, and ecological change
+        across the Rocky Mountains through geospatial science and
+        environmental research.
+      </p>
+      <a class="hero-button" href="#research">EXPLORE MY RESEARCH ↓</a>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-label">Welcome</div>
+    <h2>Science rooted in place.</h2>
+    <p class="intro">
+      This portfolio brings together environmental research,
+      geographic information systems, and landscape analysis.
+      Through satellite imagery, spatial data, and field-based
+      perspectives, I explore how mountain ecosystems respond
+      to environmental change.
+    </p>
+  </section>
+
+  <section class="research" id="research">
+    <div class="section-label">Selected Research</div>
+    <h2>Exploring ecological change.</h2>
+    <p class="intro">
+      A closer look at the patterns, processes, and environmental
+      forces shaping Colorado's mountain landscapes.
+    </p>
+
+    <div class="research-grid">
+      <article class="research-card">
+        <span>01 / VEGETATION</span>
+        <h3>Indian Peaks Wilderness</h3>
+        <p>
+          Investigating vegetation change, NDVI trends, elevation,
+          drought, and wildfire from 1973 to 2024.
+        </p>
+      </article>
+
+      <article class="research-card">
+        <span>02 / CLIMATE</span>
+        <h3>Drought & Precipitation</h3>
+        <p>
+          Examining long-term precipitation patterns and drought
+          conditions across alpine landscapes.
+        </p>
+      </article>
+
+      <article class="research-card">
+        <span>03 / GIS</span>
+        <h3>Spatial Analysis</h3>
+        <p>
+          Using remote sensing, terrain analysis, and geospatial
+          tools to understand landscape dynamics.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="section-label">About</div>
+    <h2>Curiosity about the natural world.</h2>
+    <p class="intro">
+      I am interested in the intersection of environmental science,
+      geography, and geospatial technology. This portfolio is a
+      growing collection of research and projects exploring
+      the landscapes of the American West.
+    </p>
+  </section>
+
+  <footer>
+    <span>© 2026 Alexandra Wash</span>
+    <span>Environmental Research · Geographic Information Systems</span>
+  </footer>
+
+</body>
+</html>
