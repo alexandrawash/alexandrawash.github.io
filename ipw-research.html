@@ -1,0 +1,295 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPW Research | Alexandra Wash</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --forest: #243d32;
+  --deep: #172b23;
+  --sage: #879b83;
+  --cream: #f6f3eb;
+  --paper: #fffefa;
+  --text: #34443b;
+  --muted: #718075;
+}
+
+* { box-sizing: border-box; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.8;
+}
+
+header {
+  background: var(--deep);
+  color: var(--cream);
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  color: var(--cream);
+  text-decoration: none;
+}
+
+header a.back {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: .9rem;
+}
+
+.hero {
+  min-height: 430px;
+  padding: 100px 8%;
+  display: flex;
+  align-items: center;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(15,35,27,.82), rgba(15,35,27,.22)),
+    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85') center/cover;
+}
+
+.hero-content { max-width: 760px; }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(2.8rem, 6vw, 5rem); margin: 15px 0; }
+.hero p { max-width: 620px; font-size: 1.08rem; }
+
+.page-layout {
+  max-width: 1250px;
+  margin: 55px auto;
+  padding: 0 6%;
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  gap: 55px;
+  align-items: start;
+}
+
+nav.section-nav {
+  position: sticky;
+  top: 25px;
+  background: var(--paper);
+  border: 1px solid #e6e3d9;
+  padding: 25px;
+  border-radius: 5px;
+}
+
+.section-nav h3 {
+  font-size: 1.15rem;
+  margin-top: 0;
+}
+
+.section-nav a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 0;
+  font-size: .9rem;
+  border-bottom: 1px solid #eeece5;
+}
+
+.section-nav a:hover { color: var(--forest); }
+
+main section {
+  padding: 0 0 65px;
+  margin-bottom: 55px;
+  border-bottom: 1px solid #deded3;
+  scroll-margin-top: 35px;
+}
+
+section h2 {
+  color: var(--forest);
+  font-size: 2.2rem;
+  margin: 0 0 20px;
+}
+
+section h3 {
+  color: var(--forest);
+  font-size: 1.35rem;
+  margin-top: 28px;
+}
+
+.section-number {
+  color: var(--sage);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.callout {
+  background: #e9eee6;
+  border-left: 4px solid var(--sage);
+  padding: 22px 25px;
+  margin: 28px 0;
+}
+
+.placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+footer {
+  background: var(--deep);
+  color: #e8e8dc;
+  text-align: center;
+  padding: 35px 7%;
+  font-size: .85rem;
+}
+
+@media (max-width: 800px) {
+  .page-layout { grid-template-columns: 1fr; gap: 30px; }
+  nav.section-nav { position: static; }
+  .section-nav a { display: inline-block; margin-right: 15px; }
+  .hero { min-height: 350px; padding: 75px 7%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="index.html">Alexandra Wash</a>
+  <a class="back" href="index.html">← Back to Home</a>
+</header>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">Environmental Research · Colorado</div>
+    <h1>Indian Peaks Wilderness</h1>
+    <p>Investigating vegetation change, climate variability, wildfire, and elevation across a changing alpine landscape.</p>
+  </div>
+</div>
+
+<div class="page-layout">
+
+<nav class="section-nav">
+  <h3>On This Page</h3>
+  <a href="#inspiration">Inspiration</a>
+  <a href="#introduction">Introduction</a>
+  <a href="#study-area">Study Area</a>
+  <a href="#methods">Methods</a>
+  <a href="#results">Results</a>
+  <a href="#discussion">Discussion</a>
+  <a href="#conclusion">Conclusion</a>
+  <a href="#references">References</a>
+</nav>
+
+<main>
+
+<section id="inspiration">
+  <div class="section-number">01 · The Beginning</div>
+  <h2>Inspiration</h2>
+  <p class="placeholder">Add your personal connection to the Indian Peaks Wilderness here. Describe what drew you to this landscape, why its ecosystems matter to you, and what inspired you to investigate how the environment has changed over time.</p>
+  <div class="callout">
+    <strong>Research motivation</strong>
+    <p class="placeholder">What can decades of satellite imagery reveal about the changing landscapes of Colorado's high country?</p>
+  </div>
+</section>
+
+<section id="introduction">
+  <div class="section-number">02 · Background</div>
+  <h2>Introduction</h2>
+  <p class="placeholder">Introduce the importance of alpine and subalpine ecosystems, environmental change, and the role of climate and disturbance in shaping vegetation.</p>
+  <h3>Research Question</h3>
+  <div class="callout">
+    How has vegetation changed in the Indian Peaks Wilderness from 1973–2024, and how have drought, wildfire, and elevation influenced those changes?
+  </div>
+  <h3>Research Objectives</h3>
+  <p class="placeholder">Outline the main objectives of the project.</p>
+</section>
+
+<section id="study-area">
+  <div class="section-number">03 · Location</div>
+  <h2>Study Area</h2>
+  <p class="placeholder">Describe the Indian Peaks Wilderness, its location in Colorado's Front Range, topography, climate, vegetation, and elevation gradients.</p>
+  <h3>Location and Geography</h3>
+  <p class="placeholder">Add your study-area map and geographic description here.</p>
+  <h3>Ecological Zones</h3>
+  <p class="placeholder">Describe the montane, subalpine, and alpine zones used in this analysis.</p>
+</section>
+
+<section id="methods">
+  <div class="section-number">04 · Approach</div>
+  <h2>Methods</h2>
+  <p class="placeholder">Explain the data sources, processing steps, and analytical methods used in the project.</p>
+  <h3>Satellite Imagery and NDVI</h3>
+  <p class="placeholder">Describe Landsat imagery, image selection, preprocessing, and NDVI calculations.</p>
+  <h3>Precipitation and Drought</h3>
+  <p class="placeholder">Describe Daymet precipitation data and the July precipitation anomaly analysis.</p>
+  <h3>Wildfire Analysis</h3>
+  <p class="placeholder">Describe the Devil's Thumb Fire perimeter, NBR, and dNBR comparisons.</p>
+  <h3>Elevation and Ecological Zones</h3>
+  <p class="placeholder">Describe the DEM, elevation classification, and zonal statistics.</p>
+</section>
+
+<section id="results">
+  <div class="section-number">05 · Findings</div>
+  <h2>Results</h2>
+  <p class="placeholder">Present the findings from your analyses. Include maps, figures, tables, and statistical summaries.</p>
+  <h3>Long-Term Vegetation Change</h3>
+  <p class="placeholder">Add your long-term NDVI change results and maps.</p>
+  <h3>Drought Patterns</h3>
+  <p class="placeholder">Add precipitation anomaly results and drought-related vegetation comparisons.</p>
+  <h3>Wildfire Change</h3>
+  <p class="placeholder">Add your Devil's Thumb Fire NDVI and dNBR results.</p>
+  <h3>Vegetation Change by Elevation</h3>
+  <p class="placeholder">Add montane, subalpine, and alpine comparisons.</p>
+</section>
+
+<section id="discussion">
+  <div class="section-number">06 · Interpretation</div>
+  <h2>Discussion</h2>
+  <p class="placeholder">Interpret your findings in relation to existing research. Discuss potential influences of climate, drought, wildfire, and elevation, as well as uncertainties and limitations.</p>
+</section>
+
+<section id="conclusion">
+  <div class="section-number">07 · Takeaways</div>
+  <h2>Conclusion</h2>
+  <p class="placeholder">Summarize the major findings, answer your research question, and describe the broader significance of the project.</p>
+</section>
+
+<section id="references">
+  <div class="section-number">08 · Sources</div>
+  <h2>References</h2>
+  <p class="placeholder">Add your data citations, research articles, agency publications, and other sources here.</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <p>Indian Peaks Wilderness Research · Alexandra Wash</p>
+  <p>Environmental Change · Colorado</p>
+</footer>
+
+</body>
+</html>
+```
