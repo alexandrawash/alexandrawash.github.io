@@ -253,11 +253,19 @@ async function buildTerrain() {
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
 
-  const material = new THREE.MeshStandardMaterial({
-    color: '#82977c',
-    roughness: 0.95,
-    metalness: 0
-  });
+  const hillshadeTexture = await new THREE.TextureLoader().loadAsync(
+  './IPW_Hillshade.png'
+);
+
+hillshadeTexture.colorSpace = THREE.SRGBColorSpace;
+hillshadeTexture.flipY = false;
+
+const material = new THREE.MeshStandardMaterial({
+  map: hillshadeTexture,
+  color: '#b7c5a9',
+  roughness: 1,
+  metalness: 0
+});
 
   const terrain = new THREE.Mesh(geometry, material);
   scene.add(terrain);
