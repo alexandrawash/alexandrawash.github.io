@@ -303,7 +303,7 @@ async function addContours() {
       const zRatio = (coord[1] - minLat) / (maxLat - minLat);
 
       const col = Math.round(xRatio * (width - 1));
-const row = Math.round(zRatio * (height - 1));
+      const row = Math.round((1 - zRatio) * (height - 1));
       const pixelIndex = (row * width + col) * 4;
       const elevationValue = pixels[pixelIndex];
 
