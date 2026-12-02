@@ -260,11 +260,10 @@ async function buildTerrain() {
 hillshadeTexture.colorSpace = THREE.NoColorSpace;
 hillshadeTexture.flipY = false;
 
-const material = new THREE.MeshStandardMaterial({
+const material = new THREE.MeshBasicMaterial({
   map: hillshadeTexture,
-  color: '#b7c5a9',
-  roughness: 1,
-  metalness: 0
+  color: '#ffffff',
+  side: THREE.DoubleSide
 });
 
   const terrain = new THREE.Mesh(geometry, material);
