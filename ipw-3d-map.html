@@ -257,7 +257,7 @@ async function buildTerrain() {
   './IPW_Hillshade.png'
 );
 
-hillshadeTexture.colorSpace = THREE.SRGBColorSpace;
+hillshadeTexture.colorSpace = THREE.NoColorSpace;
 hillshadeTexture.flipY = false;
 
 const material = new THREE.MeshStandardMaterial({
