@@ -313,10 +313,10 @@ const row = Math.round(zRatio * (height - 1));
           elevationRange * verticalExaggeration + 0.02;
 
       return new THREE.Vector3(
-        (xRatio - 0.5) * terrainWidth,
-        y,
-        (zRatio - 0.5) * terrainDepth
-      );
+  (xRatio - 0.5) * terrainWidth,
+  y,
+  (0.5 - zRatio) * terrainDepth
+);
     });
 
     const lineGeometry = new THREE.BufferGeometry()
