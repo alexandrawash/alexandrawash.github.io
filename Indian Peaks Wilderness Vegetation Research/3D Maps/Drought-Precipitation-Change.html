@@ -697,6 +697,38 @@ async function buildModel(){
 
   });
 
+  const testImage = yearData[1999].image;
+const pixels = imagePixels(testImage);
+
+let coloredPixels = 0;
+let visiblePixels = 0;
+
+for(let i=0; i<pixels.length; i+=4){
+
+  const r = pixels[i];
+  const g = pixels[i+1];
+  const b = pixels[i+2];
+  const a = pixels[i+3];
+
+  if(a > 10){
+
+    visiblePixels++;
+
+    if(
+      Math.max(r,g,b)-Math.min(r,g,b) > 15
+    ){
+      coloredPixels++;
+    }
+
+  }
+
+}
+
+console.log('1999 PNG dimensions:', testImage.width, testImage.height);
+console.log('Visible pixels:', visiblePixels);
+console.log('Colored pixels:', coloredPixels);
+console.log('First pixel RGB:', pixels[0], pixels[1], pixels[2]);
+  
   const terrainWidth = 25.14;
   const terrainDepth = 29.01;
   const elevationRange = 1.5379;
