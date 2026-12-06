@@ -57,38 +57,71 @@
 
     <section>
       <h2>1. Elevation Data</h2>
-      <p>
-        [Describe the elevation dataset used to create the terrain.]
-      </p>
+        <p>
+          The terrain model was derived from a 1-meter Digital Elevation Model (DEM)
+          obtained from the United States Geological Survey (USGS). The original
+          elevation data was clipped to the Indian Peaks Wilderness study area and
+          resampled to a 30-meter spatial resolution in QGIS. This reduced the
+          raster's file size and processing demands while retaining the broader
+          topographic features needed for the regional 3D visualization.
+        </p>
     </section>
 
     <section>
-      <h2>2. Terrain Preparation</h2>
+      <h2>2. Terrain Preparation</h2> 
       <p>
-        [Describe how the elevation data was prepared in QGIS.]
+        The elevation data was processed in QGIS using GDAL Warp (Reproject)
+        to align the raster to the final 30-meter terrain grid. Bilinear
+        resampling was used to preserve continuous elevation values during
+        resampling. The resulting elevation raster was used to prepare the
+        heightmap that drives the vertical relief of the interactive 3D terrain.
       </p>
     </section>
 
     <section>
       <h2>3. Ecological Zone Classification</h2>
-      <p>
-        [Describe how the Montane, Subalpine, and Alpine zones were prepared.]
-      </p>
+        <p>
+          Ecological zone information was obtained from the Indian Peaks Wilderness
+          website. The source information was used to identify three ecological
+          zones: Montane, Subalpine, and Alpine. These categories were then
+          reclassified in QGIS using a reclassification table to create a raster
+          layer representing the three ecological zones across the study area.
+          This classified raster was later overlaid on the 3D terrain model to
+          visualize the spatial distribution of the zones in relation to elevation.
+        </p>
     </section>
 
     <section>
       <h2>4. Topographic Contours</h2>
-      <p>
-        [Describe how the 50-meter contour lines were created and simplified.]
-      </p>
+        <p>
+          Topographic contour lines were generated from the 30-meter elevation
+          raster in QGIS at 50-meter elevation intervals. The resulting contour
+          layer was simplified to reduce visual complexity while preserving the
+          overall shape of the terrain. These contours were incorporated into
+          the 3D visualization as an optional layer, allowing users to examine
+          changes in elevation across the wilderness.
+        </p>
     </section>
 
     <section>
       <h2>5. Building the Interactive 3D Map</h2>
-      <p>
-        [Describe how the prepared layers were brought together using
-        HTML, JavaScript, and Three.js.]
-      </p>
+        <p>
+          The final 3D visualization was developed using HTML, JavaScript, and
+          the Three.js library. The prepared elevation heightmap was used to
+          construct the three-dimensional terrain surface, while the ecological
+          zone raster was applied as a color overlay to display the Montane,
+          Subalpine, and Alpine zones across the landscape. The simplified
+          50-meter contour lines were added as an optional overlay.
+        </p>
+        
+        <p>
+          Interactive features include terrain rotation, zooming, panning,
+          a compass, and an elevation readout that displays elevation and
+          geographic coordinates as users move their cursor across the map.
+          Together, these features allow users to explore the relationship
+          between topography and ecological zones throughout the Indian Peaks
+          Wilderness.
+</p>
     </section>
   </main>
 </body>
