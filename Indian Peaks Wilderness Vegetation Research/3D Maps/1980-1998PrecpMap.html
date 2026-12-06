@@ -164,10 +164,9 @@ if (!precipResponse.ok) {
 
 const precipBuffer = await precipResponse.arrayBuffer();
 const precipTiff = await fromArrayBuffer(precipBuffer);
-const precipImage = await precipTiff.getImage();
-
-const precipWidth = precipImage.getWidth();
-const precipHeight = precipImage.getHeight();
+const precipTiffImage = await precipTiff.getImage();
+const precipWidth = precipTiffImage.getWidth();
+const precipHeight = precipTiffImage.getHeight();
 
 console.log('Precipitation dimensions:', precipWidth, precipHeight);
 
@@ -175,7 +174,7 @@ if (precipWidth !== width || precipHeight !== height) {
   throw new Error('Precipitation raster dimensions do not match terrain.');
 }
 
-const precipData = await precipImage.readRasters({interleave:true});
+const precipData = await precipTiffImage.readRasters({interleave:true});
   
   const vertices=[],indices=[],uvs=[];
   const terrainWidth=25.14,terrainDepth=29.01,elevationRange=1.5379,verticalExaggeration=2.0;
@@ -207,37 +206,6 @@ const precipData = await precipImage.readRasters({interleave:true});
     map:precipTexture,roughness:1,metalness:0,transparent:true,alphaTest:.025,side:THREE.DoubleSide
   }));
   scene.add(terrain);
-
-  const contourGroup=new THREE.Group();
-  contourGroup.visible=false;
-  scene.add(contourGroup);
-  const toggle=document.getElementById('contour-toggle');
-  toggle.addEventListener('change',()=>contourGroup.visible=toggle.checked);
-
-  async function loadContours(){
-    const response=await fetch('../Map%20Base%20Layers/IPW_Contours50m_Simplified.geojson');
-    if(!response.ok)throw new Error('Could not load contour GeoJSON.');
-    const geojson=await response.json();
-    const [minX,minY,maxX,maxY]=elevationImage.getBoundingBox();
-    const pixelWidth=(maxX-minX)/width,pixelHeight=(maxY-minY)/height;
-    const material=new THREE.LineBasicMaterial({color:'#403d32',transparent:true,opacity:.72});
-    function drawLine(coords){
-      const points=coords.map(coord=>{
-        const col=Math.max(0,Math.min(width-1,Math.round((coord[0]-minX)/pixelWidth-.5)));
-        const row=Math.max(0,Math.min(height-1,Math.round((maxY-coord[1])/pixelHeight-.5)));
-        const value=heightPixels[(row*width+col)*4];
-        const y=value===0?.13:((value-1)/254)*elevationRange*verticalExaggeration+.13;
-        return new THREE.Vector3((col/(width-1)-.5)*terrainWidth,y,(row/(height-1)-.5)*terrainDepth);
-      });
-      if(points.length>1)contourGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),material));
-    }
-    for(const feature of geojson.features){
-      const g=feature.geometry;
-      if(g.type==='LineString')drawLine(g.coordinates);
-      else if(g.type==='MultiLineString')g.coordinates.forEach(drawLine);
-    }
-  }
-  loadContours().catch(error=>console.warn('Optional contours unavailable:',error));
 
   const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
   const elevationReadout=document.querySelector('#elevation-readout strong');
