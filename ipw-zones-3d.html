@@ -10,7 +10,7 @@
 
 body {
   margin: 0;
-  background: #172b23;
+  background: #34434a;
   color: #f6f3eb;
   font-family: Arial, sans-serif;
 }
@@ -67,9 +67,9 @@ body {
 }
 
 #elevation-readout strong {
-  display: block;
-  font-size: 22px;
-  margin-top: 4px;
+  display: inline;
+  font-size: 18px;
+  margin-left: 8px;
   white-space: pre-line;
 }
 
@@ -170,11 +170,12 @@ body {
 
 <body>
 
-<div id="terrain" style="position:relative;">
-  <div id="elevation-readout">
-    Elevation
-    <strong>Move over terrain</strong>
-  </div>
+<div id="elevation-readout">
+  <span>Elevation</span>
+  <strong>N/A</strong>
+  <div>Latitude: N/A</div>
+  <div>Longitude: N/A</div>
+</div>
 
  <div id="compass">
   <div id="compass-rotator">
@@ -233,8 +234,8 @@ import proj4 from
 const container = document.getElementById('terrain');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#172b23');
-
+scene.background = new THREE.Color('#34434a');
+  
 const camera = new THREE.PerspectiveCamera(
   45,
   container.clientWidth / container.clientHeight,
@@ -509,8 +510,8 @@ renderer.domElement.addEventListener('pointermove', event => {
   // Display elevation and DMS coordinates
   elevationReadout.textContent =
     `${Math.round(elevation).toLocaleString()} m\n` +
-    `Lat: ${toDMS(latitude, true)}\n` +
-    `Lon: ${toDMS(longitude, false)}`;
+    `Latitude: ${toDMS(latitude, true)}\n` +
+    `Longitude: ${toDMS(longitude, false)}`;
 
 } else {
   elevationReadout.textContent = 'No elevation data';
@@ -520,7 +521,7 @@ renderer.domElement.addEventListener('pointermove', event => {
 });
 
 renderer.domElement.addEventListener('pointerleave', () => {
-  elevationReadout.textContent = 'Move over terrain';
+  elevationReadout.textContent = 'N/A\nLatitude: N/A\nLongitude: N/A';
 });
   
   camera.position.set(35, 28, 38);
