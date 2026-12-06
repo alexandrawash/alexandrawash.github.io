@@ -786,16 +786,12 @@ async function buildModel(){
   initialTexture.minFilter = THREE.LinearFilter;
   initialTexture.generateMipmaps = false;
 
-  const material = new THREE.MeshStandardMaterial({
-
-    map:initialTexture,
-    roughness:1,
-    metalness:0,
-    transparent:true,
-    alphaTest:0.025,
-    side:THREE.DoubleSide
-
-  });
+  const material = new THREE.MeshBasicMaterial({
+  map:initialTexture,
+  transparent:true,
+  alphaTest:0.025,
+  side:THREE.DoubleSide
+    }); 
 
   const terrain = new THREE.Mesh(geometry,material);
 
