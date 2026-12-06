@@ -156,8 +156,8 @@ console.log('Elevation dimensions:', elevationWidth, elevationHeight);
   if(elevationWidth!==width||elevationHeight!==height)throw new Error('Elevation raster dimensions do not match terrain.');
   const elevationData=await elevationImage.readRasters({interleave:true});
 
-  const precipResponse = await fetch('../Map%20Base%20Layers/1980%20to%201998%20Mean%20prcp.tif');
-
+const precipResponse = await fetch('../Map%20Base%20Layers/IPW_July_Mean_Precipitation_1980_1998_30m.tif');
+  
 if (!precipResponse.ok) {
   throw new Error('Could not load precipitation GeoTIFF.');
 }
