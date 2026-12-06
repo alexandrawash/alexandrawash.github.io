@@ -31,6 +31,28 @@ body {
   font-size: 13px;
 }
 
+.layer-controls {
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px 0;
+  font-size: 13px;
+}
+
+.layer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  color: #f6f3eb;
+}
+
+.layer-toggle input {
+  accent-color: #7bc77c;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+  
 .legend-item {
   display: flex;
   align-items: center;
@@ -209,15 +231,24 @@ body {
   
 </div>
 
+<div class="layer-controls">
+  <label class="layer-toggle">
+    <input type="checkbox" id="contour-toggle">
+    Show Topographic Contours (50 m)
+  </label>
+</div>
+  
 <div class="legend">
   <div class="legend-item">
     <span class="swatch" style="background:#00441b"></span>
     Montane
   </div>
+  
   <div class="legend-item">
     <span class="swatch" style="background:#7bc77c"></span>
     Subalpine
   </div>
+  
   <div class="legend-item">
     <span class="swatch" style="background:#f7fcf5"></span>
     Alpine
