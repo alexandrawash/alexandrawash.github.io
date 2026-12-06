@@ -554,13 +554,11 @@ const elevationData = await elevationImage.readRasters({
       collectBounds(feature.geometry.coordinates);
     });
 
-    const contourMaterial = new THREE.LineBasicMaterial({
-      color: '#403d32',
-      transparent: true,
-      opacity: 0.75,
-      depthTest: false,
-      depthWrite: false
-    });
+  const contourMaterial = new THREE.LineBasicMaterial({
+  color: '#403d32',
+  transparent: true,
+  opacity: 0.75
+});
 
     function drawContourLine(coords) {
       const points = coords.map(coord => {
