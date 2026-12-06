@@ -457,6 +457,8 @@ const elevationData = await elevationImage.readRasters({
       : ((elevationValue - 1) / 254) *
     elevationRange * verticalExaggeration + 0.12;
 
+    vertices.push(x, y, z);
+      
       uvs.push(
         col / (width - 1),
         1 - row / (height - 1)
