@@ -61,15 +61,15 @@ body {
 
 <div class="legend">
   <div class="legend-item">
-    <span class="swatch" style="background:#78966c"></span>
+    <span class="swatch" style="background:#00441b"></span>
     Montane
   </div>
   <div class="legend-item">
-    <span class="swatch" style="background:#c9a85c"></span>
+    <span class="swatch" style="background:#7bc77c"></span>
     Subalpine
   </div>
   <div class="legend-item">
-    <span class="swatch" style="background:#e6e4dc"></span>
+    <span class="swatch" style="background:#f7fcf5"></span>
     Alpine
   </div>
 </div>
@@ -77,14 +77,6 @@ body {
 <div class="instructions">
   Drag to rotate · Scroll to zoom · Right-click to pan
 </div>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
 
 <script type="module">
 import * as THREE from
@@ -110,6 +102,7 @@ camera.position.set(35, 30, 45);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 container.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -125,38 +118,82 @@ async function loadImage(src) {
   return image;
 }
 
+function getPixels(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+
+  const context = canvas.getContext('2d', {
+    willReadFrequently: true
+  });
+
+  context.drawImage(image, 0, 0);
+
+  return context.getImageData(
+    0, 0, image.width, image.height
+  ).data;
+}
+
 async function buildModel() {
   const [heightImage, zoneImage] = await Promise.all([
     loadImage('./IPW_Heightmap_30m.png'),
-    loadImage('./IPW_Life_Zones_30m.png')
+    loadImage('./IPW_Alpine_Zones_30m.png')
   ]);
 
   if (
     heightImage.width !== zoneImage.width ||
     heightImage.height !== zoneImage.height
   ) {
-    throw new Error('Heightmap and zone image dimensions do not match.');
+    throw new Error(
+      'Heightmap and ecological zones dimensions do not match.'
+    );
   }
 
   const width = heightImage.width;
   const height = heightImage.height;
 
-  function getPixels(image) {
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
+  const heightPixels = getPixels(heightImage);
+  const zonePixels = getPixels(zoneImage);
 
-    const context = canvas.getContext('2d', {
-      willReadFrequently: true
-    });
+  // Create a new color image from the raw class values.
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = width;
+  colorCanvas.height = height;
 
-    context.drawImage(image, 0, 0);
-    return context.getImageData(
-      0, 0, image.width, image.height
-    ).data;
+  const colorContext = colorCanvas.getContext('2d');
+  const colorImageData = colorContext.createImageData(width, height);
+
+  const zoneColors = {
+    1: [0, 68, 27],       // Montane: #00441b
+    2: [123, 199, 124],   // Subalpine: #7bc77c
+    3: [247, 252, 245]    // Alpine: #f7fcf5
+  };
+
+  for (let i = 0; i < width * height; i++) {
+    const classValue = zonePixels[i * 4];
+    const colorIndex = i * 4;
+
+    if (zoneColors[classValue]) {
+      const color = zoneColors[classValue];
+
+      colorImageData.data[colorIndex] = color[0];
+      colorImageData.data[colorIndex + 1] = color[1];
+      colorImageData.data[colorIndex + 2] = color[2];
+      colorImageData.data[colorIndex + 3] = 255;
+    } else {
+      // Class 0 and unclassified pixels become transparent.
+      colorImageData.data[colorIndex + 3] = 0;
+    }
   }
 
-  const heightPixels = getPixels(heightImage);
+  colorContext.putImageData(colorImageData, 0, 0);
+
+  // Convert the colored canvas into a Three.js texture.
+  const zoneTexture = new THREE.CanvasTexture(colorCanvas);
+  zoneTexture.colorSpace = THREE.SRGBColorSpace;
+  zoneTexture.magFilter = THREE.NearestFilter;
+  zoneTexture.minFilter = THREE.NearestFilter;
+  zoneTexture.generateMipmaps = false;
 
   const vertices = [];
   const indices = [];
@@ -167,6 +204,7 @@ async function buildModel() {
   const elevationRange = 1.5379;
   const verticalExaggeration = 2.0;
 
+  // Build terrain vertices from the heightmap.
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const pixelIndex = (row * width + col) * 4;
@@ -189,6 +227,7 @@ async function buildModel() {
     }
   }
 
+  // Connect valid terrain pixels into triangles.
   for (let row = 0; row < height - 1; row++) {
     for (let col = 0; col < width - 1; col++) {
       const a = row * width + col;
@@ -222,18 +261,8 @@ async function buildModel() {
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
 
-  const zoneTexture = new THREE.TextureLoader().load(
-    './IPW_Life_Zones_30m.png'
-  );
-
-  zoneTexture.colorSpace = THREE.SRGBColorSpace;
-  zoneTexture.magFilter = THREE.NearestFilter;
-  zoneTexture.minFilter = THREE.NearestFilter;
-  zoneTexture.generateMipmaps = false;
-
   const material = new THREE.MeshStandardMaterial({
     map: zoneTexture,
-    color: '#ffffff',
     roughness: 1,
     metalness: 0,
     transparent: true,
@@ -249,15 +278,19 @@ async function buildModel() {
   controls.update();
 }
 
-const ambient = new THREE.AmbientLight('#ffffff', 1.5);
-scene.add(ambient);
+// Lighting for visible terrain relief.
+scene.add(new THREE.AmbientLight('#ffffff', 1.2));
 
-const sunlight = new THREE.DirectionalLight('#fff1d6', 2.0);
+const sunlight = new THREE.DirectionalLight('#ffffff', 1.0);
 sunlight.position.set(-25, 45, 30);
 scene.add(sunlight);
 
 buildModel().catch(error => {
   console.error('Could not load ecological zone model:', error);
+  container.innerHTML =
+    '<p style="padding:20px;color:white;text-align:center;">' +
+    'Could not load the map. Check the image filenames and browser console.' +
+    '</p>';
 });
 
 function animate() {
@@ -271,12 +304,17 @@ animate();
 window.addEventListener('resize', () => {
   camera.aspect = container.clientWidth / container.clientHeight;
   camera.updateProjectionMatrix();
+
   renderer.setSize(
     container.clientWidth,
     container.clientHeight
   );
 });
 </script>
+
+</body>
+</html>
+
 
 </body>
 </html>
