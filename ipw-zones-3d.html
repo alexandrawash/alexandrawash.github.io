@@ -173,11 +173,11 @@ body {
 <div id="terrain" style="position:relative;">
 
   <div id="elevation-readout">
-    <span>Elevation</span>
-    <strong>N/A</strong>
-    <div>Latitude: N/A</div>
-    <div>Longitude: N/A</div>
-  </div>
+  <span>Elevation</span>
+  <strong>N/A</strong>
+  <div id="latitude-readout">Latitude: N/A</div>
+  <div id="longitude-readout">Longitude: N/A</div>
+</div>
 
   <div id="compass">
     <div id="compass-rotator">
@@ -468,9 +468,8 @@ const elevationData = await elevationImage.readRasters({
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-const elevationReadout = document.querySelector(
-  '#elevation-readout strong'
-);
+const latitudeReadout = document.getElementById('latitude-readout');
+const longitudeReadout = document.getElementById('longitude-readout');
 
 renderer.domElement.addEventListener('pointermove', event => {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -509,21 +508,27 @@ renderer.domElement.addEventListener('pointermove', event => {
     [easting, northing]
   );
 
-  // Display elevation and DMS coordinates
-  elevationReadout.textContent =
-    `${Math.round(elevation).toLocaleString()} m\n` +
-    `Latitude: ${toDMS(latitude, true)}\n` +
-    `Longitude: ${toDMS(longitude, false)}`;
+// Display elevation and DMS coordinates
+elevationReadout.textContent =
+  `${Math.round(elevation).toLocaleString()} m`;
 
+latitudeReadout.textContent =
+  `Latitude: ${toDMS(latitude, true)}`;
+
+longitudeReadout.textContent =
+  `Longitude: ${toDMS(longitude, false)}`;
 } else {
-  elevationReadout.textContent = 'No elevation data';
-}
-    
+  elevationReadout.textContent = 'N/A';
+  latitudeReadout.textContent = 'Latitude: N/A';
+  longitudeReadout.textContent = 'Longitude: N/A';
+} 
   }
 });
 
 renderer.domElement.addEventListener('pointerleave', () => {
-  elevationReadout.textContent = 'N/A\nLatitude: N/A\nLongitude: N/A';
+  elevationReadout.textContent = 'N/A';
+  latitudeReadout.textContent = 'Latitude: N/A';
+  longitudeReadout.textContent = 'Longitude: N/A';
 });
   
   camera.position.set(35, 28, 38);
