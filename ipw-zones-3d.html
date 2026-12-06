@@ -453,10 +453,10 @@ const elevationData = await elevationImage.readRasters({
       const z = (row / (height - 1) - 0.5) * terrainDepth;
 
       const y = elevationValue === 0
-      ? 0.12
-      : ((elevationValue - 1) / 254) *
+  ? 0.12
+  : ((elevationValue - 1) / 254) *
     elevationRange * verticalExaggeration + 0.12;
-
+      
     vertices.push(x, y, z);
       
       uvs.push(
@@ -557,7 +557,9 @@ const elevationData = await elevationImage.readRasters({
     const contourMaterial = new THREE.LineBasicMaterial({
       color: '#403d32',
       transparent: true,
-      opacity: 0.75
+      opacity: 0.75,
+      depthTest: false,
+      depthWrite: false
     });
 
     function drawContourLine(coords) {
