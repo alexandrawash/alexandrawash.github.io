@@ -350,10 +350,10 @@ proj4.defs(
 );
   
 async function buildModel() {
-  const [heightImage, zoneImage] = await Promise.all([
-    loadImage('./IPW_Heightmap_30m.png'),
-    loadImage('./IPW_Alpine_Zones_30m.png')
-  ]);
+const [heightImage, zoneImage] = await Promise.all([
+  loadImage('../Map%20Base%20Layers/IPW_Heightmap_30m.png'),
+  loadImage('../Map%20Base%20Layers/IPW_Alpine_Zones_30m.png')
+]);
 
   if (
     heightImage.width !== zoneImage.width ||
