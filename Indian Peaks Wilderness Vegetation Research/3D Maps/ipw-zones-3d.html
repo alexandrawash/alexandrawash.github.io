@@ -1,732 +1,329 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IPW Ecological Zones 3D</title>
+<title>IPW Research | Alexandra Washburn</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
-* { box-sizing: border-box; }
+:root {
+  --forest: #243d32;
+  --deep: #172b23;
+  --sage: #879b83;
+  --cream: #f6f3eb;
+  --paper: #fffefa;
+  --text: #34443b;
+  --muted: #718075;
+}
+
+* { box-sizing: border-box; scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: #34434a;
-  color: #f6f3eb;
-  font-family: Arial, sans-serif;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.8;
 }
 
-#terrain {
-  width: 100%;
-  height: 580px;
-  position: relative;
-  overflow: visible;
-}
-
-.legend {
+header {
+  background: var(--deep);
+  color: var(--cream);
+  padding: 18px 7%;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 22px;
-  padding: 16px;
-  font-size: 13px;
+  gap: 12px;
 }
 
-.layer-controls {
-  display: flex;
-  justify-content: center;
-  padding: 10px 16px 0;
-  font-size: 13px;
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  color: var(--cream);
+  text-decoration: none;
 }
 
-.layer-toggle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  color: #f6f3eb;
+header a.back {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: .9rem;
 }
 
-.layer-toggle input {
-  accent-color: #7bc77c;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-  
-.legend-item {
+.hero {
+  min-height: 430px;
+  padding: 100px 8%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(15,35,27,.82), rgba(15,35,27,.22)),
+    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85') center/cover;
 }
 
-.swatch {
-  width: 15px;
-  height: 15px;
-  border-radius: 3px;
+.hero-content { max-width: 760px; }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .75rem;
+  font-weight: 700;
 }
 
-.instructions {
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(2.8rem, 6vw, 5rem); margin: 15px 0; }
+.hero p { max-width: 620px; font-size: 1.08rem; }
+
+.page-layout {
+  max-width: 1250px;
+  margin: 55px auto;
+  padding: 0 6%;
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  gap: 55px;
+  align-items: start;
+}
+
+nav.section-nav {
+  position: sticky;
+  top: 25px;
+  background: var(--paper);
+  border: 1px solid #e6e3d9;
+  padding: 25px;
+  border-radius: 5px;
+}
+
+.section-nav h3 {
+  font-size: 1.15rem;
+  margin-top: 0;
+}
+
+.section-nav a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 0;
+  font-size: .9rem;
+  border-bottom: 1px solid #eeece5;
+}
+
+.section-nav a:hover { color: var(--forest); }
+
+main section {
+  padding: 0 0 65px;
+  margin-bottom: 55px;
+  border-bottom: 1px solid #deded3;
+  scroll-margin-top: 35px;
+}
+
+section h2 {
+  color: var(--forest);
+  font-size: 2.2rem;
+  margin: 0 0 20px;
+}
+
+section h3 {
+  color: var(--forest);
+  font-size: 1.35rem;
+  margin-top: 28px;
+}
+
+.section-number {
+  color: var(--sage);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.callout {
+  background: #e9eee6;
+  border-left: 4px solid var(--sage);
+  padding: 22px 25px;
+  margin: 28px 0;
+}
+
+.placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+footer {
+  background: var(--deep);
+  color: #e8e8dc;
   text-align: center;
-  color: #c5d0c3;
-  font-size: 12px;
-  padding: 0 12px 16px;
+  padding: 35px 7%;
+  font-size: .85rem;
 }
 
-@media(max-width: 600px) {
-  #terrain { height: 420px; }
+@media (max-width: 800px) {
+  .page-layout { grid-template-columns: 1fr; gap: 30px; }
+  nav.section-nav { position: static; }
+  .section-nav a { display: inline-block; margin-right: 15px; }
+  .hero { min-height: 350px; padding: 75px 7%; }
 }
-
- #page-title {
-  text-align: center;
-  color: #f6f3eb;
-  font-size: 28px;
-  font-weight: normal;
-  margin: 20px 0;
-  letter-spacing: 1px;
-} 
-  
- #elevation-readout {
-  position: absolute;
-  bottom: 15px;
-  left: 15px;
-  top: auto;
-  z-index: 10;
-  background: rgba(23, 43, 35, 0.92);
-  color: #f7fcf5;
-  padding: 12px 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  pointer-events: none;
-}
-
-#elevation-readout strong {
-  display: inline;
-  font-size: inherit;
-  font-weight: normal;
-  margin-left: 8px;
-  white-space: pre-line;
-}
-
-#elevation-readout {
-  font-size: 14px;
-  font-weight: normal;
-}
-
-#compass {
-  position: absolute;
-  bottom: 18px;
-  right: 18px;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: rgba(23, 43, 35, 0.92);
-  border: 1px solid rgba(247, 252, 245, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  pointer-events: none;
-}
-
-#compass-rotator {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.08s linear;
-}
-  
-.compass-n {
-  position: absolute;
-  top: 5px;
-  color: #d94a45;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.compass-e {
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #c5d0c3;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.compass-s {
-  position: absolute;
-  bottom: 5px;
-  color: #c5d0c3;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.compass-w {
-  position: absolute;
-  left: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #c5d0c3;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.compass-needle {
-  position: relative;
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-bottom: 29px solid #d94a45;
-  transform: translateY(-5px);
-}
-
-.compass-needle::after {
-  content: "";
-  position: absolute;
-  top: 29px;
-  left: -9px;
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-top: 18px solid #c5d0c3;
-}
-
-.compass-center {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #c5d0c3;
-  z-index: 2;
-}
-  
 </style>
 </head>
 
 <body>
-  
-<div id="terrain" style="position:relative;">
 
-  <div id="elevation-readout">
-  <span>Elevation: </span>
-  <strong>N/A</strong>
-  <div id="latitude-readout">Latitude: N/A</div>
-  <div id="longitude-readout">Longitude: N/A</div>
-</div>
+<header>
+  <a class="brand" href="../../index.html">Alexandra Washburn</a>
+  <a class="back" href="../../index.html">Home</a>
+</header>
 
-  <div id="compass">
-    <div id="compass-rotator">
-      <span class="compass-n">N</span>
-      <span class="compass-e">E</span>
-      <span class="compass-s">S</span>
-      <span class="compass-w">W</span>
-      <div class="compass-needle"></div>
-    </div>
-    <div class="compass-center"></div>
-  </div>
-  
-</div>
-
-<div class="layer-controls">
-  <label class="layer-toggle">
-    <input type="checkbox" id="contour-toggle">
-    Show Topographic Contours (50 m)
-  </label>
-</div>
-  
-<div class="legend">
-  <div class="legend-item">
-    <span class="swatch" style="background:#00441b"></span>
-    Montane
-  </div>
-  
-  <div class="legend-item">
-    <span class="swatch" style="background:#7bc77c"></span>
-    Subalpine
-  </div>
-  
-  <div class="legend-item">
-    <span class="swatch" style="background:#f7fcf5"></span>
-    Alpine
+<div class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">Ward, Colorado</div>
+    <h1>Vegetation Change within the Indian Peaks Wilderness 1973 to 2024</h1>
+    <p>How has vegetation within the Indian Peaks Wilderness changed from 1973 to 2024 throughout droughts and wildfires?</p>
   </div>
 </div>
 
-<div class="instructions">
-  Drag to rotate · Scroll to zoom · Right-click to pan
+<div class="page-layout">
+
+<nav class="section-nav">
+  <h3>Navigation</h3>
+  <a href="#inspiration">Inspiration</a>
+  <a href="#introduction">Introduction</a>
+  <a href="#study-area">Indian Peaks Wilderness Area</a>
+  <a href="#methods">Precipitation and Drought</a>
+  <a href="#results">Wildfire</a>
+  <a href="#discussion">Discussion</a>
+  <a href="#conclusion">Conclusion</a>
+  <a href="#references">References</a>
+</nav>
+
+<main>
+
+<section id="inspiration">
+  <div class="section-number">01 · The Initial Idea</div>
+  <h2>Inspiration</h2>
+
+  <p>
+    The inspiration for this research came from running down Mount Audubon while listening to Us and Them by Pink Floyd.
+  </p>
+
+  <p>
+    The area has made me change in ways that are not quantifiable. It is, in my opinion, the best place on Earth. The Indian Peaks Wilderness has existed long before me and will exist
+    long past me. Despite drinking the alpine water, embracing the ground with my bare feet, accidentally eating some branches, and leaving blood from falling on trails,
+    a piece of me always remains in the Indian Peaks Wilderness every time I leave. Maybe it is ironic that we crave what we have destroyed and used for our own personal gain.
+  </p>
+
+  <p>
+    My biggest curiosty lays in what used to be the Indian Peaks Wilderness, untouched by humans and the things we have created. How did it look when dinosaurs roamed the land? How did it
+    look during the First Epoch of the Paleocene when the Earth began to recover from the meteor hitting the land? How did it look when Native Americans took care of the land?
+    And so many more questions.
+  </p>
+
+  <p>
+    Thus, I grew curious as to how far back I can see the changes. Unfortuantely satellite imagery was not around during the creation of the Indian Peaks Wilderness area. <br>
+    Through many hours of researching data bases, forums, and research papers, I stumbled upon a variety of data. And that is simply the beginning.
+  </p>
+</section>
+
+<section id="introduction">
+  <div class="section-number">02 · Background Information</div>
+  <h2>Introduction</h2>
+  <p class="placeholder">Introduce the importance of alpine and subalpine ecosystems, environmental change, and the role of climate and disturbance in shaping vegetation.</p>
+  <h3>Research Question</h3>
+  <div class="callout">
+    How has vegetation changed in the Indian Peaks Wilderness from 1973–2024, and how has precipitation and wildfire influenced the vegetation?
+  </div>
+  <h3>Research Objectives</h3>
+  <p class="placeholder">Outline the main objectives of the project.</p>
+</section>
+
+<section id="study-area">
+  <div class="section-number">03 · Location</div>
+  <h2>Indian Peaks Wilderness Area</h2>
+  <p class="placeholder">Describe the Indian Peaks Wilderness, its location in Colorado's Front Range, topography, climate, vegetation, and elevation gradients.</p>
+  <h3>Location and Geography</h3>
+  <p class="placeholder">Add your study-area map and geographic description here.</p>
+  <h3>Ecological Zones</h3>
+  <p class="placeholder">Describe the montane, subalpine, and alpine zones used in this analysis.</p>
+
+  <div class="zone-model-section">
+    <h3>Explore the Ecological Zones in 3D</h3>
+    <p>
+      Explore the elevation gradients of the Indian Peaks Wilderness
+      and the distribution of its montane, subalpine, and alpine zones
+      below on the interactive 3D map!
+    </p>
+
+    <iframe
+      src="../3D%20Maps/ipw-zones-3D.html"
+      title="Interactive 3D Ecological Zones of the Indian Peaks Wilderness"
+      width="100%"
+      height="650"
+      style="border: none; border-radius: 10px;"
+      loading="lazy">
+    </iframe>
+
+    <p><i>
+      I ran into some issues rendering the topographic lines on top of the model, so this is a work in progress. It is almost accurate,
+      the only issue is along the tops of the peaks and the ridgelines. If you zoom into them you can see that the contour lines
+      have significant gaps and experience a zig-zagging.
+    </i></p>
+  </div>
+</section>
+
+<section id="methods">
+  <div class="section-number">04 · Drought Impacts</div>
+  <h2>1999 → 2003 Drought</h2>
+  <p class="placeholder">Explain the data sources, processing steps, and analytical methods used in the project.</p>
+  <h3>Satellite Imagery and NDVI</h3>
+  <p class="placeholder">Describe Landsat imagery, image selection, preprocessing, and NDVI calculations.</p>
+  <h3>Precipitation and Drought</h3>
+</section>
+
+<section id="results">
+  <div class="section-number">05 · Wildfire Impacts</div>
+  <h2>2023 Devil's Thumb Fire</h2>
+  <p class="placeholder">Present the findings from your analyses. Include maps, figures, tables, and statistical summaries.</p>
+  <h3>Long-Term Vegetation Change</h3>
+  <p class="placeholder">Add your long-term NDVI change results and maps.</p>
+  <h3>Drought Patterns</h3>
+  <p class="placeholder">Add precipitation anomaly results and drought-related vegetation comparisons.</p>
+  <h3>Wildfire Change</h3>
+  <p class="placeholder">Add your Devil's Thumb Fire NDVI and dNBR results.</p>
+  <h3>Vegetation Change by Elevation</h3>
+  <p class="placeholder">Add montane, subalpine, and alpine comparisons.</p>
+</section>
+
+<section id="discussion">
+  <div class="section-number">06 · Interpretation</div>
+  <h2>Discussion</h2>
+  <p class="placeholder">Interpret your findings in relation to existing research. Discuss potential influences of climate, drought, wildfire, and elevation, as well as uncertainties and limitations.</p>
+</section>
+
+<section id="conclusion">
+  <div class="section-number">07 · Takeaways</div>
+  <h2>Conclusion</h2>
+  <p class="placeholder">Summarize the major findings, answer your research question, and describe the broader significance of the project.</p>
+</section>
+
+<section id="references">
+  <div class="section-number">08 · Sources</div>
+  <h2>References</h2>
+  <p class="placeholder">Add your data citations, research articles, agency publications, and other sources here.</p>
+</section>
+
+</main>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
-
-  
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-
-import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
-
-import { fromArrayBuffer } from
-'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
-
-import proj4 from
-'https://cdn.jsdelivr.net/npm/proj4@2.11.0/+esm';
-  
-const container = document.getElementById('terrain');
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#34434a');
-  
-const camera = new THREE.PerspectiveCamera(
-  45,
-  container.clientWidth / container.clientHeight,
-  0.1,
-  1000
-);
-
-camera.position.set(35, 30, 45);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-container.appendChild(renderer.domElement);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI / 2.05;
-controls.minDistance = 12;
-controls.maxDistance = 100;
-
-function toDMS(decimal, isLatitude) {
-  const direction = isLatitude
-    ? (decimal >= 0 ? 'N' : 'S')
-    : (decimal >= 0 ? 'E' : 'W');
-
-  const absolute = Math.abs(decimal);
-  const degrees = Math.floor(absolute);
-  const minutesDecimal = (absolute - degrees) * 60;
-  const minutes = Math.floor(minutesDecimal);
-  const seconds = (minutesDecimal - minutes) * 60;
-
-  return `${degrees}° ${minutes}' ${seconds.toFixed(1)}" ${direction}`;
-}
-  
-async function loadImage(src) {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-}
-
-function getPixels(image) {
-  const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-
-  const context = canvas.getContext('2d', {
-    willReadFrequently: true
-  });
-
-  context.drawImage(image, 0, 0);
-
-  return context.getImageData(
-    0, 0, image.width, image.height
-  ).data;
-}
-  
-proj4.defs(
-  'EPSG:26913',
-  '+proj=utm +zone=13 +datum=NAD83 +units=m +no_defs'
-);
-  
-async function buildModel() {
-  const [heightImage, zoneImage] = await Promise.all([
-    loadImage('../Map%20Base%20Layers/IPW_Heightmap_30m.png'),
-    loadImage('../Map%20Base%20Layers/IPW_Alpine_Zones_30m.png')
-    
-  ]);
-
-  if (
-    heightImage.width !== zoneImage.width ||
-    heightImage.height !== zoneImage.height
-  ) {
-    throw new Error(
-      'Heightmap and ecological zones dimensions do not match.'
-    );
-  }
-
-  const width = heightImage.width;
-  const height = heightImage.height;
-
-  // Load the actual elevation raster in meters
-const elevationResponse = await fetch(
-  '../Map%20Base%20Layers/IPW_Elevation_30m_Meters.tif');
-
-if (!elevationResponse.ok) {
-  throw new Error('Could not load elevation GeoTIFF');
-}
-
-const elevationBuffer = await elevationResponse.arrayBuffer();
-const elevationTiff = await fromArrayBuffer(elevationBuffer);
-const elevationImage = await elevationTiff.getImage();
-
-const elevationWidth = elevationImage.getWidth();
-const elevationHeight = elevationImage.getHeight();
-
-if (elevationWidth !== width || elevationHeight !== height) {
-  throw new Error('Elevation raster dimensions do not match terrain');
-}
-
-const elevationData = await elevationImage.readRasters({
-  interleave: true
-});
-  
-  const heightPixels = getPixels(heightImage);
-  const zonePixels = getPixels(zoneImage);
-
-  // Create a new color image from the raw class values.
-  const colorCanvas = document.createElement('canvas');
-  colorCanvas.width = width;
-  colorCanvas.height = height;
-
-  const colorContext = colorCanvas.getContext('2d');
-  const colorImageData = colorContext.createImageData(width, height);
-
-  const zoneColors = {
-    1: [0, 68, 27],       // Montane: #00441b
-    2: [123, 199, 124],   // Subalpine: #7bc77c
-    3: [247, 252, 245]    // Alpine: #f7fcf5
-  };
-
-  for (let i = 0; i < width * height; i++) {
-    const classValue = zonePixels[i * 4];
-    const colorIndex = i * 4;
-
-    if (zoneColors[classValue]) {
-      const color = zoneColors[classValue];
-
-      colorImageData.data[colorIndex] = color[0];
-      colorImageData.data[colorIndex + 1] = color[1];
-      colorImageData.data[colorIndex + 2] = color[2];
-      colorImageData.data[colorIndex + 3] = 255;
-    } else {
-      // Class 0 and unclassified pixels become transparent.
-      colorImageData.data[colorIndex + 3] = 0;
-    }
-  }
-
-  colorContext.putImageData(colorImageData, 0, 0);
-
-  // Convert the colored canvas into a Three.js texture.
-  const zoneTexture = new THREE.CanvasTexture(colorCanvas);
-  zoneTexture.colorSpace = THREE.SRGBColorSpace;
-  zoneTexture.magFilter = THREE.NearestFilter;
-  zoneTexture.minFilter = THREE.NearestFilter;
-  zoneTexture.generateMipmaps = false;
-
-  const vertices = [];
-  const indices = [];
-  const uvs = [];
-
-  const terrainWidth = 25.14;
-  const terrainDepth = 29.01;
-  const elevationRange = 1.5379;
-  const verticalExaggeration = 2.0;
-
-  // Build terrain vertices from the heightmap.
-  for (let row = 0; row < height; row++) {
-    for (let col = 0; col < width; col++) {
-      const pixelIndex = (row * width + col) * 4;
-      const elevationValue = heightPixels[pixelIndex];
-
-      const x = (col / (width - 1) - 0.5) * terrainWidth;
-      const z = (row / (height - 1) - 0.5) * terrainDepth;
-
-      const y = elevationValue === 0
-  ? 0.12
-  : ((elevationValue - 1) / 254) *
-    elevationRange * verticalExaggeration + 0.12;
-      
-    vertices.push(x, y, z);
-      
-      uvs.push(
-        col / (width - 1),
-        1 - row / (height - 1)
-      );
-    }
-  }
-
-  // Connect valid terrain pixels into triangles.
-  for (let row = 0; row < height - 1; row++) {
-    for (let col = 0; col < width - 1; col++) {
-      const a = row * width + col;
-      const b = a + 1;
-      const c = a + width;
-      const d = c + 1;
-
-      const valid = [a, b, c, d].every(index =>
-        heightPixels[index * 4] !== 0
-      );
-
-      if (valid) {
-        indices.push(a, c, b);
-        indices.push(b, c, d);
-      }
-    }
-  }
-
-  const geometry = new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(vertices, 3)
-  );
-
-  geometry.setAttribute(
-    'uv',
-    new THREE.Float32BufferAttribute(uvs, 2)
-  );
-
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-
-  const material = new THREE.MeshStandardMaterial({
-    map: zoneTexture,
-    roughness: 1,
-    metalness: 0,
-    transparent: true,
-    alphaTest: 0.05,
-    side: THREE.DoubleSide
-  });
-
-  const terrain = new THREE.Mesh(geometry, material);
-  scene.add(terrain);
-
-
-  // Optional 50 m topographic contour overlay
-  const contourGroup = new THREE.Group();
-  contourGroup.visible = false;
-  scene.add(contourGroup);
-
-  const contourToggle = document.getElementById('contour-toggle');
-
-  if (contourToggle) {
-    contourToggle.addEventListener('change', () => {
-      contourGroup.visible = contourToggle.checked;
-    });
-  }
-
-  async function loadContours() {
-    const response = await fetch('../Map%20Base%20Layers/IPW_Contours50m_Simplified.geojson'); 
-    if (!response.ok) {
-      throw new Error('Could not load contour GeoJSON');
-    }
-
-    const geojson = await response.json();
-
-    // Use the actual bounds of the aligned elevation raster.
-    const [minX, minY, maxX, maxY] =
-      elevationImage.getBoundingBox();
-
-    const pixelWidth = (maxX - minX) / width;
-    const pixelHeight = (maxY - minY) / height;
-
-    const contourMaterial = new THREE.LineBasicMaterial({
-      color: '#403d32',
-      transparent: true,
-      opacity: 0.75
-    });
-
-    function drawContourLine(coords) {
-      const points = coords.map(coord => {
-        const easting = coord[0];
-        const northing = coord[1];
-
-        // Convert UTM coordinates to raster pixel centers.
-        const col = Math.max(
-          0,
-          Math.min(
-            width - 1,
-            Math.round((easting - minX) / pixelWidth - 0.5)
-          )
-        );
-
-        const row = Math.max(
-          0,
-          Math.min(
-            height - 1,
-            Math.round((maxY - northing) / pixelHeight - 0.5)
-          )
-        );
-
-        const xRatio = col / (width - 1);
-        const zRatio = row / (height - 1);
-
-        // Sample the same heightmap used to build the terrain.
-        const pixelIndex = (row * width + col) * 4;
-        const elevationValue = heightPixels[pixelIndex];
-
-        const y = elevationValue === 0
-          ? 0.13
-          : ((elevationValue - 1) / 254) *
-            elevationRange * verticalExaggeration + 0.13;
-
-        return new THREE.Vector3(
-          (xRatio - 0.5) * terrainWidth,
-          y,
-          (zRatio - 0.5) * terrainDepth
-        );
-      });
-
-      const lineGeometry =
-        new THREE.BufferGeometry().setFromPoints(points);
-
-      contourGroup.add(
-        new THREE.Line(lineGeometry, contourMaterial)
-      );
-    }
-
-    geojson.features.forEach(feature => {
-      const geometry = feature.geometry;
-
-      if (geometry.type === 'LineString') {
-        drawContourLine(geometry.coordinates);
-      } else if (geometry.type === 'MultiLineString') {
-        geometry.coordinates.forEach(drawContourLine);
-      }
-    });
-  }
-
-  loadContours().catch(error => {
-    console.error('Could not load optional contours:', error);
-  });
-
-  
-  // Interactive elevation readout
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-
-const elevationReadout = document.querySelector('#elevation-readout strong');
-const latitudeReadout = document.getElementById('latitude-readout');
-const longitudeReadout = document.getElementById('longitude-readout');
-
-renderer.domElement.addEventListener('pointermove', event => {
-  const rect = renderer.domElement.getBoundingClientRect();
-
-  mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-  raycaster.setFromCamera(mouse, camera);
-
-  const intersections = raycaster.intersectObject(terrain);
-
-  if (intersections.length > 0) {
-    const point = intersections[0].point;
-
-    const col = Math.round(
-      ((point.x / terrainWidth) + 0.5) * (width - 1)
-    );
-
-    const row = Math.round(
-      ((point.z / terrainDepth) + 0.5) * (height - 1)
-    );
-
-    const index = row * width + col;
-    const elevation = elevationData[index];
-
-    if (Number.isFinite(elevation) && elevation > -9999) {
-
-  // Convert raster pixel position to UTM coordinates
-  const easting = 428706 + (col + 0.5) * 30;
-  const northing = 4449073 - (row + 0.5) * 30;
-
-  // Convert UTM to longitude and latitude
-  const [longitude, latitude] = proj4(
-    'EPSG:26913',
-    'EPSG:4326',
-    [easting, northing]
-  );
-
-// Display elevation and DMS coordinates
-elevationReadout.textContent =
-  `${Math.round(elevation).toLocaleString()} m`;
-
-latitudeReadout.textContent =
-  `Latitude: ${toDMS(latitude, true)}`;
-
-longitudeReadout.textContent =
-  `Longitude: ${toDMS(longitude, false)}`;
-} else {
-  elevationReadout.textContent = 'N/A';
-  latitudeReadout.textContent = 'Latitude: N/A';
-  longitudeReadout.textContent = 'Longitude: N/A';
-} 
-  }
-});
-
-renderer.domElement.addEventListener('pointerleave', () => {
-  elevationReadout.textContent = 'N/A';
-  latitudeReadout.textContent = 'Latitude: N/A';
-  longitudeReadout.textContent = 'Longitude: N/A';
-});
-  
-  camera.position.set(35, 28, 38);
-  controls.target.set(0, 0, 0);
-  controls.update();
-}
-
-// Lighting for visible terrain relief.
-scene.add(new THREE.AmbientLight('#ffffff', 1.2));
-
-const sunlight = new THREE.DirectionalLight('#ffffff', 1.0);
-sunlight.position.set(-25, 45, 30);
-scene.add(sunlight);
-
-buildModel().catch(error => {
-  console.error('Could not load ecological zone model:', error);
-  container.innerHTML =
-    '<p style="padding:20px;color:white;text-align:center;">' +
-    'Could not load the map. Check the image filenames and browser console.' +
-    '</p>';
-});
-
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  const compassRotator = document.getElementById('compass-rotator');
-
-if (compassRotator) {
-  const angle = THREE.MathUtils.radToDeg(
-    controls.getAzimuthalAngle()
-  );
-
-  compassRotator.style.transform = `rotate(${angle}deg)`;
-}
-  renderer.render(scene, camera);
-}
-
-animate();
-
-window.addEventListener('resize', () => {
-  camera.aspect = container.clientWidth / container.clientHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
-});
-</script>
+<footer>
+  <p>Indian Peaks Wilderness Vegetation Change · Alexandra Washburn</p>
+  <p>Boulder, Colorado</p>
+</footer>
 
 </body>
 </html>
