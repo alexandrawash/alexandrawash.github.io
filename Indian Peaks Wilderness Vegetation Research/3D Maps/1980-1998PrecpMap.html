@@ -41,9 +41,9 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 <p class="subtitle">Indian Peaks Wilderness · 1980–1998 baseline</p>
 <div id="terrain">
   <div id="elevation-readout">
-    <div>Elevation:<strong>N/A</strong></div>
-    <div id="latitude-readout">Latitude: N/A</div>
-    <div id="longitude-readout">Longitude: N/A</div>
+  <div>July mean precipitation: <strong>N/A</strong></div>
+  <div id="latitude-readout">Latitude: N/A</div>
+  <div id="longitude-readout">Longitude: N/A</div>
   </div>
   
   <div id="compass"><div id="compass-rotator">
@@ -156,6 +156,27 @@ console.log('Elevation dimensions:', elevationWidth, elevationHeight);
   if(elevationWidth!==width||elevationHeight!==height)throw new Error('Elevation raster dimensions do not match terrain.');
   const elevationData=await elevationImage.readRasters({interleave:true});
 
+  const precipResponse = await fetch('../Map%20Base%20Layers/1980%20to%201998%20Mean%20prcp.tif');
+
+if (!precipResponse.ok) {
+  throw new Error('Could not load precipitation GeoTIFF.');
+}
+
+const precipBuffer = await precipResponse.arrayBuffer();
+const precipTiff = await fromArrayBuffer(precipBuffer);
+const precipImage = await precipTiff.getImage();
+
+const precipWidth = precipImage.getWidth();
+const precipHeight = precipImage.getHeight();
+
+console.log('Precipitation dimensions:', precipWidth, precipHeight);
+
+if (precipWidth !== width || precipHeight !== height) {
+  throw new Error('Precipitation raster dimensions do not match terrain.');
+}
+
+const precipData = await precipImage.readRasters({interleave:true});
+  
   const vertices=[],indices=[],uvs=[];
   const terrainWidth=25.14,terrainDepth=29.01,elevationRange=1.5379,verticalExaggeration=2.0;
   for(let row=0;row<height;row++){
