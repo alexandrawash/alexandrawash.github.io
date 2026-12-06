@@ -32,8 +32,10 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 .instructions{text-align:center;color:#c5d0c3;font-size:12px;padding:8px 12px 18px}
 .description{max-width:850px;margin:0 auto 28px;padding:0 22px;color:#dce4dc;font-size:14px;line-height:1.6}
 @media(max-width:600px){#terrain{height:420px}#page-title{font-size:22px}.legend-wrap{padding:0 18px}}
+  
 </style>
 </head>
+  
 <body>
 <h1 id="page-title">Mean July Precipitation</h1>
 <p class="subtitle">Indian Peaks Wilderness · 1980–1998 baseline</p>
@@ -43,25 +45,30 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
     <div id="latitude-readout">Latitude: N/A</div>
     <div id="longitude-readout">Longitude: N/A</div>
   </div>
+  
   <div id="compass"><div id="compass-rotator">
     <span class="compass-n">N</span><span class="compass-e">E</span>
     <span class="compass-s">S</span><span class="compass-w">W</span>
     <div class="compass-needle"></div>
   </div><div class="compass-center"></div></div>
+  
 </div>
 <div class="layer-controls">
   <label class="layer-toggle"><input type="checkbox" id="contour-toggle">Show Topographic Contours (50 m)</label>
 </div>
+  
 <div class="legend-wrap">
   <div class="legend-title">July precipitation (mm)</div>
   <div class="legend-bar"></div>
   <div class="legend-ticks"><span>−150</span><span>−100</span><span>−50</span><span>0</span><span>50</span><span>100</span><span>160</span></div>
   <div class="legend-unit">Legend display range: −150 to 160 mm</div>
 </div>
+  
 <div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan</div>
 <div class="description">
   This interactive 3D map displays mean July precipitation across the Indian Peaks Wilderness for the 1980–1998 baseline period. The precipitation surface is draped over the terrain model. Move the cursor over the surface to view elevation and geographic coordinates.
 </div>
+  
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
@@ -130,8 +137,9 @@ async function buildModel(){
   const elevationResponse=await fetch('../Map%20Base%20Layers/IPW_Elevation_30m_Meters.tif');
   if(!elevationResponse.ok)throw new Error('Could not load elevation GeoTIFF.');
   const elevationTiff=await fromArrayBuffer(await elevationResponse.arrayBuffer());
-  const elevationImage=elevationTiff.getImage();
-  const elevationWidth=elevationImage.getWidth(),elevationHeight=elevationImage.getHeight();
+const elevationImage=await elevationTiff.getImage();
+const elevationWidth=elevationImage.getWidth();
+const elevationHeight=elevationImage.getHeight();
   if(elevationWidth!==width||elevationHeight!==height)throw new Error('Elevation raster dimensions do not match terrain.');
   const elevationData=await elevationImage.readRasters({interleave:true});
 
