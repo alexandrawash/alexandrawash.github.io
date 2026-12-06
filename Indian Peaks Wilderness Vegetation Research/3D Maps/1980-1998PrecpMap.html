@@ -136,10 +136,23 @@ async function buildModel(){
 
   const elevationResponse=await fetch('../Map%20Base%20Layers/IPW_Elevation_30m_Meters.tif');
   if(!elevationResponse.ok)throw new Error('Could not load elevation GeoTIFF.');
-  const elevationTiff=await fromArrayBuffer(await elevationResponse.arrayBuffer());
-const elevationImage=await elevationTiff.getImage();
-const elevationWidth=elevationImage.getWidth();
-const elevationHeight=elevationImage.getHeight();
+  const elevationBuffer = await elevationResponse.arrayBuffer();
+const elevationTiff = await fromArrayBuffer(elevationBuffer);
+
+console.log('GeoTIFF object:', elevationTiff);
+
+const elevationImage = await elevationTiff.getImage();
+
+console.log('GeoTIFF image:', elevationImage);
+
+if (!elevationImage || typeof elevationImage.getWidth !== 'function') {
+  throw new Error('GeoTIFF image did not load correctly.');
+}
+
+const elevationWidth = elevationImage.getWidth();
+const elevationHeight = elevationImage.getHeight();
+
+console.log('Elevation dimensions:', elevationWidth, elevationHeight);
   if(elevationWidth!==width||elevationHeight!==height)throw new Error('Elevation raster dimensions do not match terrain.');
   const elevationData=await elevationImage.readRasters({interleave:true});
 
