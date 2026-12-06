@@ -468,6 +468,7 @@ const elevationData = await elevationImage.readRasters({
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
+const elevationReadout = document.querySelector('#elevation-readout strong');
 const latitudeReadout = document.getElementById('latitude-readout');
 const longitudeReadout = document.getElementById('longitude-readout');
 
