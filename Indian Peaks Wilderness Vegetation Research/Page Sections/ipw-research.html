@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +19,10 @@
   --muted: #718075;
 }
 
-* { box-sizing: border-box; scroll-behavior: smooth; }
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
@@ -64,7 +67,9 @@ header a.back {
     url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85') center/cover;
 }
 
-.hero-content { max-width: 760px; }
+.hero-content {
+  max-width: 760px;
+}
 
 .eyebrow {
   text-transform: uppercase;
@@ -79,8 +84,15 @@ h1, h2, h3 {
   line-height: 1.2;
 }
 
-h1 { font-size: clamp(2.8rem, 6vw, 5rem); margin: 15px 0; }
-.hero p { max-width: 620px; font-size: 1.08rem; }
+h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  margin: 15px 0;
+}
+
+.hero p {
+  max-width: 620px;
+  font-size: 1.08rem;
+}
 
 .page-layout {
   max-width: 1250px;
@@ -115,7 +127,9 @@ nav.section-nav {
   border-bottom: 1px solid #eeece5;
 }
 
-.section-nav a:hover { color: var(--forest); }
+.section-nav a:hover {
+  color: var(--forest);
+}
 
 main section {
   padding: 0 0 65px;
@@ -156,6 +170,11 @@ section h3 {
   font-style: italic;
 }
 
+.zone-model-section iframe {
+  display: block;
+  max-width: 100%;
+}
+
 footer {
   background: var(--deep);
   color: #e8e8dc;
@@ -164,11 +183,35 @@ footer {
   font-size: .85rem;
 }
 
+#loading-message,
+#error-message {
+  color: var(--muted);
+  padding: 25px 0;
+}
+
+#error-message {
+  color: #9b4038;
+}
+
 @media (max-width: 800px) {
-  .page-layout { grid-template-columns: 1fr; gap: 30px; }
-  nav.section-nav { position: static; }
-  .section-nav a { display: inline-block; margin-right: 15px; }
-  .hero { min-height: 350px; padding: 75px 7%; }
+  .page-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  nav.section-nav {
+    position: static;
+  }
+
+  .section-nav a {
+    display: inline-block;
+    margin-right: 15px;
+  }
+
+  .hero {
+    min-height: 350px;
+    padding: 75px 7%;
+  }
 }
 </style>
 </head>
@@ -176,15 +219,20 @@ footer {
 <body>
 
 <header>
-  <a class="brand" href="index.html">Alexandra Washburn</a>
-  <a class="back" href="index.html">Home</a>
+  <a class="brand" href="../../index.html">Alexandra Washburn</a>
+  <a class="back" href="../../index.html">Home</a>
 </header>
 
 <div class="hero">
   <div class="hero-content">
     <div class="eyebrow">Ward, Colorado</div>
+
     <h1>Vegetation Change within the Indian Peaks Wilderness 1973 to 2024</h1>
-    <p>How has vegetation within the Indian Peaks Wilderness changed from 1973 to 2024 throughout droughts and wildfires?</p>
+
+    <p>
+      How has vegetation within the Indian Peaks Wilderness changed
+      from 1973 to 2024 throughout droughts and wildfires?
+    </p>
   </div>
 </div>
 
@@ -192,132 +240,23 @@ footer {
 
 <nav class="section-nav">
   <h3>Navigation</h3>
+
   <a href="#inspiration">Inspiration</a>
   <a href="#introduction">Introduction</a>
   <a href="#study-area">Indian Peaks Wilderness Area</a>
-  <a href="#methods">Precipitation and Drought</a>
-  <a href="#results">Wildfire</a>
+  <a href="#precipitation">Precipitation and Drought</a>
+  <a href="#wildfire">Wildfire</a>
   <a href="#discussion">Discussion</a>
-  <a href="#limitations">Limitations</a>
   <a href="#conclusion">Conclusion</a>
   <a href="#references">References</a>
 </nav>
 
-<main>
+<main id="research-content">
 
-<section id="the initial idea">
-  <div class="section-number">01 · The Initial Idea</div>
-  <h2>Inspiration</h2>
-  
-  <p>
-    The inspiration for this research came from running down Mount Audubon while listening to Us and Them by Pink Floyd. 
-  </p>
-
-  <p>
-    The area has made me change in ways that are not quantifiable. It is, in my opinion, the best place on Earth. The Indian Peaks Wilderness has existed long before me and will exist
-    long past me. Despite drinking the alpine water, embracing the ground with my bare feet, accidentally eating some branches, and leaving blood from falling on trails, 
-    a piece of me always remains in the Indian Peaks Wilderness every time I leave. Maybe it is ironic that we crave what we have destroyed and used for our own personal gain.
-  </p>
-  
-  <p>
-    My biggest curiosty lays in what used to be the Indian Peaks Wilderness, untouched by humans and the things we have created. How did it look when dinosaurs roamed the land? How did it
-    look during the First Epoch of the Paleocene when the Earth began to recover from the meteor hitting the land? How did it look when Native Americans took care of the land? 
-    And so many more questions.
-  </p>
-  
-  <p>
-    Thus, I grew curious as to how far back I can see the changes. Unfortuantely satellite imagery was not around during the creation of the Indian Peaks Wilderness area. <br>
-    Through many hours of researching data bases, forums, and research papers, I stumbled upon a variety of data. And that is simply the beginning.
-  </p>
-</section>
-
-<section id="introduction">
-  <div class="section-number">02 · Background Information</div>
-  <h2>Introduction</h2>
-  <p class="placeholder">Introduce the importance of alpine and subalpine ecosystems, environmental change, and the role of climate and disturbance in shaping vegetation.</p>
-  <h3>Research Question</h3>
-  <div class="callout">
-    How has vegetation changed in the Indian Peaks Wilderness from 1973–2024, and how has precipitation and wildfire influenced the vegetation?
-  </div>
-  <h3>Research Objectives</h3>
-  <p class="placeholder">Outline the main objectives of the project.</p>
-</section>
-
-<section id="study-area">
-  <div class="section-number">03 · Location</div>
-  <h2>Indian Peaks Wilderness Area</h2>
-  <p class="placeholder">Describe the Indian Peaks Wilderness, its location in Colorado's Front Range, topography, climate, vegetation, and elevation gradients.</p>
-  <h3>Location and Geography</h3>
-  <p class="placeholder">Add your study-area map and geographic description here.</p>
-  <h3>Ecological Zones</h3>
-  <p class="placeholder">Describe the montane, subalpine, and alpine zones used in this analysis.</p>
-  <div class="zone-model-section">
-  <h3>Explore the Ecological Zones in 3D</h3>
-  <p>
-    Explore the elevation gradients of the Indian Peaks Wilderness
-    and the distribution of its montane, subalpine, and alpine zones
-    below on the interactive 3D map!
-  </p>
-
-  <iframe
-    src="ipw-zones-3d.html"
-    title="Interactive 3D Ecological Zones of the Indian Peaks Wilderness"
-    width="100%"
-    height="650"
-    style="border: none; border-radius: 10px;"
-    loading="lazy">
-  </iframe>
-
-  <p><i>
-    I ran into some issues rendering the topographic lines ontop of the model, so this is a work in progress. It is almost accurate,
-    the only issue is along the tops of the peaks and the ridgelines. If you zoom into them you can see that the contour lines
-    have significant gaps and experience a zig-zagging.
-  <i></p>
-</div>
-</section>
-
-<section id="Precipitation">
-  <div class="section-number">04 · Drought Impacts</div>
-  <h2>1999 → 2003 Drought</h2>
-  <p class="placeholder">Explain the data sources, processing steps, and analytical methods used in the project.</p>
-  <h3>Satellite Imagery and NDVI</h3>
-  <p class="placeholder">Describe Landsat imagery, image selection, preprocessing, and NDVI calculations.</p>
-  <h3>Precipitation and Drought</h3>
-</section>
-
-<section id="Wildfire">
-  <div class="section-number">05 · Wildfire Impacts</div>
-  <h2>2023 Devil's Thumb Fire</h2>
-  <p class="placeholder">Present the findings from your analyses. Include maps, figures, tables, and statistical summaries.</p>
-  <h3>Long-Term Vegetation Change</h3>
-  <p class="placeholder">Add your long-term NDVI change results and maps.</p>
-  <h3>Drought Patterns</h3>
-  <p class="placeholder">Add precipitation anomaly results and drought-related vegetation comparisons.</p>
-  <h3>Wildfire Change</h3>
-  <p class="placeholder">Add your Devil's Thumb Fire NDVI and dNBR results.</p>
-  <h3>Vegetation Change by Elevation</h3>
-  <p class="placeholder">Add montane, subalpine, and alpine comparisons.</p>
-</section>
-
-<section id="discussion">
-  <div class="section-number">06 · Interpretation</div>
-  <h2>Discussion</h2>
-  <p class="placeholder">Interpret your findings in relation to existing research. Discuss potential influences of climate, drought, wildfire, and elevation, as well as uncertainties and limitations.</p>
-</section>
-
-<section id="conclusion">
-  <div class="section-number">07 · Takeaways</div>
-  <h2>Conclusion</h2>
-  <p class="placeholder">Summarize the major findings, answer your research question, and describe the broader significance of the project.</p>
-</section>
-
-<section id="references">
-  <div class="section-number">08 · Sources</div>
-  <h2>References</h2>
-  <p class="placeholder">Add your data citations, research articles, agency publications, and other sources here.</p>
-</section>
+  <p id="loading-message">Loading research sections...</p>
 
 </main>
+
 </div>
 
 <footer>
@@ -325,6 +264,56 @@ footer {
   <p>Boulder, Colorado</p>
 </footer>
 
+<script>
+const sectionFiles = [
+  'sections/Inspiration.html',
+  'sections/Introduction.html',
+  'sections/Study-Area.html',
+  'sections/Precipitation.html',
+  'sections/Wildfire.html',
+  'sections/Discussion.html',
+  'sections/Conclusion.html',
+  'sections/References.html'
+];
+
+async function loadResearchSections() {
+  const content = document.getElementById('research-content');
+
+  try {
+    const responses = await Promise.all(
+      sectionFiles.map(file => fetch(file))
+    );
+
+    for (let i = 0; i < responses.length; i++) {
+      if (!responses[i].ok) {
+        throw new Error(
+          'Could not load ' + sectionFiles[i] +
+          '. HTTP status: ' + responses[i].status
+        );
+      }
+    }
+
+    const sections = await Promise.all(
+      responses.map(response => response.text())
+    );
+
+    content.innerHTML = sections.join('\n');
+
+  } catch (error) {
+    console.error('Research page loading error:', error);
+
+    content.innerHTML = `
+      <p id="error-message">
+        There was a problem loading the research sections.
+        Please check that all eight HTML files are saved in the
+        sections folder with the correct filenames.
+      </p>
+    `;
+  }
+}
+
+loadResearchSections();
+</script>
+
 </body>
 </html>
-```
