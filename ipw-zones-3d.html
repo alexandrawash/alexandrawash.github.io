@@ -512,6 +512,103 @@ const elevationData = await elevationImage.readRasters({
   const terrain = new THREE.Mesh(geometry, material);
   scene.add(terrain);
 
+  // Optional 50 m topographic contour overlay
+  const contourGroup = new THREE.Group();
+  contourGroup.visible = false;
+  scene.add(contourGroup);
+
+  const contourToggle = document.getElementById('contour-toggle');
+
+  if (contourToggle) {
+    contourToggle.addEventListener('change', () => {
+      contourGroup.visible = contourToggle.checked;
+    });
+  }
+
+  async function loadContours() {
+    const response = await fetch('./IPW_Contours50m_Simplified.geojson');
+
+    if (!response.ok) {
+      throw new Error('Could not load contour GeoJSON');
+    }
+
+    const geojson = await response.json();
+
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+
+    function collectBounds(coords) {
+      if (typeof coords[0] === 'number') {
+        minLon = Math.min(minLon, coords[0]);
+        maxLon = Math.max(maxLon, coords[0]);
+        minLat = Math.min(minLat, coords[1]);
+        maxLat = Math.max(maxLat, coords[1]);
+      } else {
+        coords.forEach(collectBounds);
+      }
+    }
+
+    geojson.features.forEach(feature => {
+      collectBounds(feature.geometry.coordinates);
+    });
+
+    const contourMaterial = new THREE.LineBasicMaterial({
+      color: '#403d32',
+      transparent: true,
+      opacity: 0.75
+    });
+
+    function drawContourLine(coords) {
+      const points = coords.map(coord => {
+        const xRatio = (coord[0] - minLon) / (maxLon - minLon);
+        const zRatio = (coord[1] - minLat) / (maxLat - minLat);
+
+        const col = Math.max(
+          0,
+          Math.min(width - 1, Math.round(xRatio * (width - 1)))
+        );
+
+        const row = Math.max(
+          0,
+          Math.min(height - 1, Math.round((1 - zRatio) * (height - 1)))
+        );
+
+        const pixelIndex = (row * width + col) * 4;
+        const elevationValue = heightPixels[pixelIndex];
+
+        const y = elevationValue === 0
+          ? 0.02
+          : ((elevationValue - 1) / 254) *
+            elevationRange * verticalExaggeration + 0.02;
+
+        return new THREE.Vector3(
+          (xRatio - 0.5) * terrainWidth,
+          y,
+          (0.5 - zRatio) * terrainDepth
+        );
+      });
+
+      const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+      contourGroup.add(new THREE.Line(lineGeometry, contourMaterial));
+    }
+
+    geojson.features.forEach(feature => {
+      const geometry = feature.geometry;
+
+      if (geometry.type === 'LineString') {
+        drawContourLine(geometry.coordinates);
+      } else if (geometry.type === 'MultiLineString') {
+        geometry.coordinates.forEach(drawContourLine);
+      }
+    });
+  }
+
+  loadContours().catch(error => {
+    console.error('Could not load optional contours:', error);
+  });
+  
   // Interactive elevation readout
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
