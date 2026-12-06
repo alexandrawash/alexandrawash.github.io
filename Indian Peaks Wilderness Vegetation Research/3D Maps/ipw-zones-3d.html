@@ -351,8 +351,9 @@ proj4.defs(
   
 async function buildModel() {
   const [heightImage, zoneImage] = await Promise.all([
-    loadImage('./IPW_Heightmap_30m.png'),
-    loadImage('./IPW_Alpine_Zones_30m.png')
+    loadImage('../Map%20Base%20Layers/IPW_Heightmap_30m.png'),
+    loadImage('../Map%20Base%20Layers/IPW_Alpine_Zones_30m.png')
+    
   ]);
 
   if (
@@ -369,8 +370,7 @@ async function buildModel() {
 
   // Load the actual elevation raster in meters
 const elevationResponse = await fetch(
-  './IPW_Elevation_30m_Meters.tif'
-);
+  '../Map%20Base%20Layers/IPW_Elevation_30m_Meters.tif');
 
 if (!elevationResponse.ok) {
   throw new Error('Could not load elevation GeoTIFF');
@@ -527,8 +527,7 @@ const elevationData = await elevationImage.readRasters({
   }
 
   async function loadContours() {
-    const response = await fetch('./IPW_Contours50m_Simplified.geojson');
-
+    const response = await fetch('../Map%20Base%20Layers/IPW_Contours50m_Simplified.geojson'); 
     if (!response.ok) {
       throw new Error('Could not load contour GeoJSON');
     }
