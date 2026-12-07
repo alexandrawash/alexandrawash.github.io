@@ -183,46 +183,6 @@ if (canvas && hero) {
     drawLeaf(x, y, angle, 43 + (i % 3) * 5, color);
     if (i % 2 === 0) drawLeaf(x + 22, y + 2, 1.05, 27, leafColors[(i + 2) % leafColors.length]);
   }
-  const drawFish = (x, y, scale, flip = 1) => {
-    lx.save(); lx.translate(x, y); lx.scale(scale * flip, scale);
-    // Streamlined trout body with a rounded head, tapered tail, and speckled back.
-    lx.beginPath(); lx.moveTo(-34, 0);
-    lx.quadraticCurveTo(-22, -15, 2, -13);
-    lx.quadraticCurveTo(24, -10, 31, 0);
-    lx.quadraticCurveTo(21, 11, 1, 13);
-    lx.quadraticCurveTo(-22, 14, -34, 0);
-    const bodyGrad = lx.createLinearGradient(0, -14, 0, 14);
-    bodyGrad.addColorStop(0, '#526f59');
-    bodyGrad.addColorStop(.48, '#8d9b72');
-    bodyGrad.addColorStop(1, '#d5c9a2');
-    lx.fillStyle = bodyGrad; lx.fill();
-    // Forked tail and characteristic fins.
-    lx.beginPath(); lx.moveTo(-30, 0); lx.lineTo(-47, -12); lx.quadraticCurveTo(-42, 0, -47, 12); lx.closePath();
-    lx.fillStyle = '#587b69'; lx.fill();
-    lx.beginPath(); lx.moveTo(-5, -11); lx.lineTo(4, -21); lx.lineTo(13, -10); lx.closePath();
-    lx.fillStyle = '#587b69'; lx.fill();
-    lx.beginPath(); lx.moveTo(-10, 11); lx.lineTo(1, 20); lx.lineTo(9, 10); lx.closePath();
-    lx.fillStyle = '#78927a'; lx.fill();
-    lx.beginPath(); lx.moveTo(10, 9); lx.lineTo(20, 17); lx.lineTo(23, 7); lx.closePath();
-    lx.fillStyle = '#78927a'; lx.fill();
-    // Small adipose fin near the tail, a recognizable trout feature.
-    lx.beginPath(); lx.moveTo(-21, -9); lx.quadraticCurveTo(-16, -16, -11, -9); lx.closePath();
-    lx.fillStyle = '#6f8b70'; lx.fill();
-    // Dark olive and muted red-brown speckles along the back and flank.
-    for (let i = 0; i < 13; i++) {
-      const sx = -23 + (i % 7) * 7 + (Math.floor(i / 7) * 2);
-      const sy = (i % 2 === 0 ? -1 : 1) * (4 + (i % 3) * 2);
-      lx.beginPath(); lx.arc(sx, sy, i % 4 === 0 ? 1.5 : 1.05, 0, Math.PI * 2);
-      lx.fillStyle = i % 3 === 0 ? '#a66e58' : '#344c3d'; lx.fill();
-    }
-    lx.beginPath(); lx.arc(24, -2, 1.8, 0, Math.PI * 2);
-    lx.fillStyle = '#f5f2e9'; lx.fill();
-    lx.beginPath(); lx.arc(24, -2, .8, 0, Math.PI * 2);
-    lx.fillStyle = '#203b32'; lx.fill();
-    lx.restore();
-  };
-  drawFish(405, 91, .92, 1);
-  drawFish(790, 111, .82, -1);
   const lTex = new THREE.CanvasTexture(lc); lTex.colorSpace = THREE.SRGBColorSpace;
   const lMat = new THREE.MeshBasicMaterial({ map: lTex, transparent: true, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
   const leafGarland = new THREE.Mesh(new THREE.PlaneGeometry(112, 16.8), lMat);
