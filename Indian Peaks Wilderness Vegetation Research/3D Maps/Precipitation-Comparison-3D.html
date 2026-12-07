@@ -345,7 +345,6 @@ body{
 
   <div id="comparison-controls">
     <div class="layer-options" aria-label="Visible precipitation layers">
-      <label><input type="checkbox" id="baseline-toggle" checked> Historical mean (1980–1998)</label>
       <label><input type="checkbox" id="anomaly-toggle" checked> Precipitation change (1999–2006)</label>
       <div id="year-controls">
         <div id="year-heading">Year: <span id="year-display">1999</span></div>
@@ -355,9 +354,10 @@ body{
           <span>2003</span><span>2004</span><span>2005</span><span>2006</span>
         </div>
       </div>
+      <label><input type="checkbox" id="baseline-toggle" checked> Historical mean (1980–1998)</label>
     </div>
     <div class="opacity-control">
-      <label for="opacity-slider">Change opacity <strong id="opacity-display">65%</strong></label>
+      <label for="opacity-slider">Layer opacity <strong id="opacity-display">65%</strong></label>
       <input type="range" id="opacity-slider" min="0" max="100" step="1" value="65">
       <div class="opacity-labels"><span>Transparent</span><span>Opaque</span></div>
     </div>
@@ -900,12 +900,18 @@ async function buildModel(){
     blendContext.clearRect(0,0,width,height);
     blendContext.globalAlpha = 1;
 
-    if(baselineToggle.checked){
+    // With both layers enabled, precipitation change is the upper overlay.
+    // If only one layer is enabled, opacity applies to that visible layer.
+    if(baselineToggle.checked && anomalyToggle.checked){
       blendContext.drawImage(baselineImage,0,0);
-    }
-    if(anomalyToggle.checked){
+      drawBlendedYear(activeYear,activeOpacity);
+    }else if(baselineToggle.checked){
+      blendContext.globalAlpha = activeOpacity;
+      blendContext.drawImage(baselineImage,0,0);
+    }else if(anomalyToggle.checked){
       drawBlendedYear(activeYear,activeOpacity);
     }
+
     blendContext.globalAlpha = 1;
   }
   drawActiveLayer();
