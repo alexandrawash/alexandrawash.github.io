@@ -316,8 +316,8 @@
 
     if (canvas && hero && !reduceMotion) {
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#b9d0d5');
-      scene.fog = new THREE.FogExp2('#b9d0d5', 0.0036);
+      scene.background = new THREE.Color('#78add3');
+      scene.fog = new THREE.FogExp2('#9fc5d9', 0.0028);
 
       const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 700);
       camera.position.set(0, 17, 92);
@@ -334,79 +334,74 @@
       sun.position.set(-65, 100, 45);
       scene.add(sun);
 
-      // A graduated alpine sky, warm sun disc, and soft drifting cloud banks.
-      const skyGeometry = new THREE.SphereGeometry(480, 40, 24);
+      // Clear Colorado-blue alpine sky with a warm, visible morning sun.
+      const skyGeometry = new THREE.SphereGeometry(480, 48, 32);
       const skyColors = [];
       const skyPositions = skyGeometry.attributes.position;
-      const horizonSky = new THREE.Color('#dce9e8');
-      const zenithSky = new THREE.Color('#5e91b4');
-      for (let i = 0; i < skyPositions.count; i++) {
-        const h = THREE.MathUtils.clamp((skyPositions.getY(i) / 480 + .08) / .92, 0, 1);
-        const col = horizonSky.clone().lerp(zenithSky, Math.pow(h, .72));
-        skyColors.push(col.r, col.g, col.b);
+      const horizonSky = new THREE.Color('#c4dfe8');
+      const zenithSky = new THREE.Color('#4b91c4');
+      for (let i=0;i<skyPositions.count;i++) {
+        const h=THREE.MathUtils.clamp((skyPositions.getY(i)/480+.04)/.96,0,1);
+        const col=horizonSky.clone().lerp(zenithSky,Math.pow(h,.78));
+        skyColors.push(col.r,col.g,col.b);
       }
-      skyGeometry.setAttribute('color', new THREE.Float32BufferAttribute(skyColors, 3));
-      const sky = new THREE.Mesh(skyGeometry, new THREE.MeshBasicMaterial({
-        vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false
+      skyGeometry.setAttribute('color',new THREE.Float32BufferAttribute(skyColors,3));
+      const sky=new THREE.Mesh(skyGeometry,new THREE.MeshBasicMaterial({
+        vertexColors:true,side:THREE.BackSide,depthWrite:false,depthTest:false,
+        fog:false,toneMapped:false
       }));
-      sky.renderOrder = -10;
+      sky.renderOrder=-20;
       scene.add(sky);
-      scene.background = null;
 
-      const sunDisc = new THREE.Mesh(
-        new THREE.SphereGeometry(7.5, 24, 16),
-        new THREE.MeshBasicMaterial({ color: '#fff0c8' })
+      const sunDisc=new THREE.Mesh(
+        new THREE.SphereGeometry(6.5,32,20),
+        new THREE.MeshBasicMaterial({color:'#ffd77e',toneMapped:false,depthTest:false})
       );
-      sunDisc.position.set(-92, 91, -205);
+      sunDisc.position.set(-38,66,-145);
+      sunDisc.renderOrder=8;
       scene.add(sunDisc);
-
-      const sunGlowCanvas = document.createElement('canvas');
-      sunGlowCanvas.width = sunGlowCanvas.height = 128;
-      const glowCtx = sunGlowCanvas.getContext('2d');
-      const glow = glowCtx.createRadialGradient(64,64,3,64,64,64);
-      glow.addColorStop(0,'rgba(255,238,190,0.65)');
-      glow.addColorStop(.35,'rgba(255,232,190,0.22)');
-      glow.addColorStop(1,'rgba(255,232,190,0)');
-      glowCtx.fillStyle = glow;
-      glowCtx.fillRect(0,0,128,128);
-      const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: new THREE.CanvasTexture(sunGlowCanvas), transparent:true,
-        depthWrite:false, blending:THREE.AdditiveBlending
+      const sunGlowCanvas=document.createElement('canvas');
+      sunGlowCanvas.width=sunGlowCanvas.height=128;
+      const glowCtx=sunGlowCanvas.getContext('2d');
+      const glow=glowCtx.createRadialGradient(64,64,2,64,64,64);
+      glow.addColorStop(0,'rgba(255,224,151,0.82)');
+      glow.addColorStop(.28,'rgba(255,222,153,0.38)');
+      glow.addColorStop(1,'rgba(255,222,153,0)');
+      glowCtx.fillStyle=glow;glowCtx.fillRect(0,0,128,128);
+      const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({
+        map:new THREE.CanvasTexture(sunGlowCanvas),transparent:true,
+        depthWrite:false,depthTest:false,fog:false,toneMapped:false
       }));
       sunGlow.position.copy(sunDisc.position);
-      sunGlow.scale.set(62,62,1);
+      sunGlow.scale.set(52,52,1);
+      sunGlow.renderOrder=7;
       scene.add(sunGlow);
 
-      const cloudCanvas = document.createElement('canvas');
-      cloudCanvas.width = 256;
-      cloudCanvas.height = 128;
-      const cloudCtx = cloudCanvas.getContext('2d');
-      const cloudGrad = cloudCtx.createRadialGradient(128,70,8,128,70,116);
-      cloudGrad.addColorStop(0,'rgba(255,255,255,0.82)');
-      cloudGrad.addColorStop(.42,'rgba(255,255,255,0.55)');
-      cloudGrad.addColorStop(1,'rgba(255,255,255,0)');
-      cloudCtx.fillStyle = cloudGrad;
-      cloudCtx.fillRect(0,0,256,128);
-      for (const puff of [[58,74,42],[91,54,48],[130,64,55],[169,76,42],[205,80,30]]) {
-        const g = cloudCtx.createRadialGradient(puff[0],puff[1],3,puff[0],puff[1],puff[2]);
-        g.addColorStop(0,'rgba(255,255,255,0.78)');
+      // Bright, soft-edged cloud forms positioned above the visible mountain ridges.
+      const cloudCanvas=document.createElement('canvas');
+      cloudCanvas.width=320;cloudCanvas.height=160;
+      const cloudCtx=cloudCanvas.getContext('2d');
+      const cloudPuffs=[[55,95,48],[102,70,58],[158,82,65],[214,96,52],[265,103,38]];
+      for(const puff of cloudPuffs){
+        const g=cloudCtx.createRadialGradient(puff[0],puff[1],3,puff[0],puff[1],puff[2]);
+        g.addColorStop(0,'rgba(255,255,255,0.96)');
+        g.addColorStop(.58,'rgba(255,255,255,0.78)');
         g.addColorStop(1,'rgba(255,255,255,0)');
-        cloudCtx.fillStyle = g;
-        cloudCtx.beginPath();
-        cloudCtx.arc(puff[0],puff[1],puff[2],0,Math.PI*2);
-        cloudCtx.fill();
+        cloudCtx.fillStyle=g;cloudCtx.beginPath();
+        cloudCtx.arc(puff[0],puff[1],puff[2],0,Math.PI*2);cloudCtx.fill();
       }
-      const cloudTexture = new THREE.CanvasTexture(cloudCanvas);
-      const cloudSprites = [];
-      [[-48,104,-112,76,28],[36,118,-165,88,31],[105,98,-238,72,25],[-135,116,-265,95,32],[8,92,-285,62,22]].forEach((p,i) => {
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-          map:cloudTexture, transparent:true, opacity:.66, depthWrite:false, fog:false
+      const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
+      const cloudSprites=[];
+      [[-48,65,-130,58,25],[-5,76,-165,68,28],[43,62,-145,55,23],[70,73,-205,72,30],[-82,57,-195,62,25]].forEach((p,i)=>{
+        const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+          map:cloudTexture,color:'#ffffff',transparent:true,opacity:.94,
+          depthWrite:false,depthTest:false,fog:false,toneMapped:false
         }));
         sprite.position.set(p[0],p[1],p[2]);
         sprite.scale.set(p[3],p[4],1);
-        sprite.userData.drift = .7 + i*.13;
-        cloudSprites.push(sprite);
-        scene.add(sprite);
+        sprite.userData.drift=.45+i*.12;
+        sprite.renderOrder=6;
+        cloudSprites.push(sprite);scene.add(sprite);
       });
 
       function ridgeHeight(x, z, index) {
@@ -525,17 +520,17 @@
 
 
 
-      // Rocky creek and winding footpath, edged with scattered granite stones.
-      function makeRibbon(points, width, y, material, segments = 160) {
-        const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0],y,p[1])));
-        const verts=[], uvs=[], faces=[];
+      // A broad, winding alpine creek and a clearly defined dirt trail.
+      function makeRibbon(points,width,y,material,segments=180){
+        const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],y,p[1])));
+        const verts=[],uvs=[],faces=[];
         for(let i=0;i<=segments;i++){
-          const t=i/segments, point=curve.getPoint(t), tangent=curve.getTangent(t);
+          const t=i/segments,point=curve.getPoint(t),tangent=curve.getTangent(t);
           const side=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
-          const w=width*(.82+.18*Math.sin(t*Math.PI*7));
-          verts.push(point.x-side.x*w/2,y+.025,point.z-side.z*w/2);
-          verts.push(point.x+side.x*w/2,y+.025,point.z+side.z*w/2);
-          uvs.push(0,t*8,1,t*8);
+          const w=width*(.9+.1*Math.sin(t*Math.PI*6));
+          verts.push(point.x-side.x*w/2,y+.035,point.z-side.z*w/2);
+          verts.push(point.x+side.x*w/2,y+.035,point.z+side.z*w/2);
+          uvs.push(0,t*10,1,t*10);
           if(i<segments){const a=i*2;faces.push(a,a+2,a+1,a+1,a+2,a+3);}
         }
         const geo=new THREE.BufferGeometry();
@@ -545,31 +540,76 @@
         const mesh=new THREE.Mesh(geo,material);scene.add(mesh);return mesh;
       }
 
-      const creekMaterial=new THREE.MeshStandardMaterial({
-        color:'#719eaa',roughness:.22,metalness:.12,transparent:true,opacity:.92,side:THREE.DoubleSide
+      const creekMaterial=new THREE.MeshPhysicalMaterial({
+        color:'#5b9fb9',roughness:.16,metalness:.08,clearcoat:.9,
+        clearcoatRoughness:.12,side:THREE.DoubleSide
       });
-      makeRibbon([[-18,30],[-13,4],[-7,-22],[-11,-52],[-4,-82],[2,-112],[10,-145],[7,-180],[15,-220]],3.8,-.92,creekMaterial);
-      const riffleMaterial=new THREE.MeshBasicMaterial({color:'#d8e7e4',transparent:true,opacity:.42,side:THREE.DoubleSide});
-      const riffles=makeRibbon([[-17,23],[-12,1],[-8,-23],[-10,-48],[-4,-78],[1,-108],[9,-142],[8,-176],[14,-212]],.38,-.86,riffleMaterial,120);
-      const trailMaterial=new THREE.MeshStandardMaterial({color:'#a38b6d',roughness:1,side:THREE.DoubleSide});
-      makeRibbon([[-4,28],[1,7],[7,-17],[10,-43],[5,-70],[12,-100],[17,-130],[13,-163],[20,-205]],2.7,-.88,trailMaterial,150);
+      makeRibbon([[-18,30],[-13,4],[-7,-22],[-11,-52],[-4,-82],[2,-112],[10,-145],[7,-180],[15,-220]],9.5,-1.02,creekMaterial);
+      const riffleMaterial=new THREE.MeshBasicMaterial({
+        color:'#e5f5f5',transparent:true,opacity:.76,side:THREE.DoubleSide,
+        depthWrite:false
+      });
+      const riffles=makeRibbon([[-17,23],[-12,1],[-8,-23],[-10,-48],[-4,-78],[1,-108],[9,-142],[8,-176],[14,-212]],1.15,-.96,riffleMaterial,160);
+      const trailMaterial=new THREE.MeshStandardMaterial({
+        color:'#b69a72',roughness:1,side:THREE.DoubleSide
+      });
+      makeRibbon([[-4,28],[1,7],[7,-17],[10,-43],[5,-70],[12,-100],[17,-130],[13,-163],[20,-205]],6.2,-.99,trailMaterial,180);
 
+      // Natural granite stones and low alpine grasses mark the creek banks.
       const stoneGeo=new THREE.DodecahedronGeometry(1,0);
-      const stoneMat=new THREE.MeshStandardMaterial({color:'#777d78',roughness:1,flatShading:true});
-      const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,70);
+      const stoneMat=new THREE.MeshStandardMaterial({color:'#85877f',roughness:1,flatShading:true});
+      const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,90);
       const stoneDummy=new THREE.Object3D();
-      for(let i=0;i<70;i++){
-        const z=24-i*3.55,side=i%2?1:-1;
-        const x=(i%5)*.8*side+(side<0?-19:5)+Math.sin(i*1.7)*2;
-        const s=.35+(i%4)*.16;
-        stoneDummy.position.set(x,-.55,z);
-        stoneDummy.scale.set(s*1.3,s*.7,s);
+      for(let i=0;i<90;i++){
+        const z=26-i*2.75,side=i%2?1:-1;
+        const x=(side<0?-18:8)+Math.sin(i*1.7)*3+(i%4)*.6*side;
+        const s=.32+(i%5)*.14;
+        stoneDummy.position.set(x,-.72,z);
+        stoneDummy.scale.set(s*1.35,s*.78,s);
         stoneDummy.rotation.set(i*.31,i*.72,i*.2);
         stoneDummy.updateMatrix();stones.setMatrixAt(i,stoneDummy.matrix);
       }
       stones.instanceMatrix.needsUpdate=true;scene.add(stones);
 
-      // A small dark-coated black bear walks naturally along the creekside trail.
+      // Clusters of small native-looking alpine wildflowers beside the path.
+      const flowerColors=['#d9b7e8','#f3d66f','#fff5e5','#d88fa8'];
+      const flowerPetalGeometries=flowerColors.map(()=>new THREE.SphereGeometry(.16,8,6));
+      const flowerMaterials=flowerColors.map(color=>new THREE.MeshStandardMaterial({
+        color,roughness:.8,emissive:color,emissiveIntensity:.06
+      }));
+      const flowerCenterMat=new THREE.MeshStandardMaterial({color:'#e9b84e',roughness:.8});
+      const stemMat=new THREE.MeshStandardMaterial({color:'#56764b',roughness:1});
+      const flowerGroup=new THREE.Group();
+      for(let i=0;i<58;i++){
+        const side=i%2?1:-1;
+        const z=20-(i*1.62);
+        const x=side*(8.5+((i*7)%8))+(Math.sin(i*2.3)*1.2);
+        const clump=new THREE.Group();
+        clump.position.set(x,-1.08,z);
+        const count=2+(i%3);
+        for(let j=0;j<count;j++){
+          const stemHeight=.42+(j%3)*.12;
+          const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,stemHeight,5),stemMat);
+          stem.position.set((j-count/2)*.13,stemHeight/2,0);
+          clump.add(stem);
+          const head=new THREE.Group();
+          head.position.set((j-count/2)*.13,stemHeight,0);
+          const colorIndex=(i+j)%flowerColors.length;
+          for(let k=0;k<5;k++){
+            const angle=k*Math.PI*2/5;
+            const petal=new THREE.Mesh(flowerPetalGeometries[colorIndex],flowerMaterials[colorIndex]);
+            petal.position.set(Math.cos(angle)*.17,.015,Math.sin(angle)*.17);
+            petal.scale.set(1,.62,1);
+            head.add(petal);
+          }
+          const center=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),flowerCenterMat);
+          center.position.y=.04;head.add(center);clump.add(head);
+        }
+        flowerGroup.add(clump);
+      }
+      scene.add(flowerGroup);
+
+      // A small black bear, scaled to the landscape, walking beside the creek.
       const bear=new THREE.Group();
       const bearCoat=new THREE.MeshStandardMaterial({color:'#211f1b',roughness:.96});
       const bearHighlight=new THREE.MeshStandardMaterial({color:'#39352d',roughness:1});
@@ -578,8 +618,8 @@
         const mesh=new THREE.Mesh(geometry,material);
         mesh.position.set(...position);mesh.scale.set(...scale);parent.add(mesh);return mesh;
       }
-      bearPart(bear,new THREE.SphereGeometry(1,16,12),bearCoat,[0,2.05,0],[1.9,1.05,1.05]);
-      bearPart(bear,new THREE.SphereGeometry(1,16,12),bearCoat,[0,2.72,-1.18],[.78,.78,.76]);
+      bearPart(bear,new THREE.SphereGeometry(1,18,14),bearCoat,[0,2.05,0],[1.9,1.05,1.05]);
+      bearPart(bear,new THREE.SphereGeometry(1,18,14),bearCoat,[0,2.72,-1.18],[.78,.78,.76]);
       bearPart(bear,new THREE.SphereGeometry(1,12,8),bearHighlight,[-.48,3.28,-1.42],[.22,.25,.2]);
       bearPart(bear,new THREE.SphereGeometry(1,12,8),bearHighlight,[.48,3.28,-1.42],[.22,.25,.2]);
       bearPart(bear,new THREE.SphereGeometry(1,12,8),bearMuzzle,[0,2.43,-1.84],[.38,.28,.35]);
@@ -593,9 +633,9 @@
           legs.push(leg);
         }
       }
-      bear.position.set(2.2,-.15,-7);
+      bear.position.set(11,-1.42,-18);
       bear.rotation.y=-.28;
-      bear.scale.setScalar(.72);
+      bear.scale.setScalar(.82);
       scene.add(bear);
 
       // A quiet alpine valley floor gives the forward camera movement a clear sense of depth.
@@ -627,15 +667,17 @@
         camera.position.z = 92 - eased * 42;
         camera.position.y = 17 + Math.sin(t * .18) * .8;
         camera.position.x = Math.sin(t * .12) * 2.2;
-        camera.lookAt(Math.sin(t * .1) * 1.5, 19, -75);
+        camera.lookAt(Math.sin(t * .1) * 1.5, 7, -75);
         cloudSprites.forEach((cloud,i) => {
           cloud.position.x += Math.sin(t*.045+i)*.002*cloud.userData.drift;
         });
-        bear.position.z=-7-Math.min(t*.48,23);
-        bear.position.x=2.2+Math.sin(t*.42)*.85;
-        bear.position.y=-.15+Math.abs(Math.sin(t*4.2))*.055;
-        legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*4.2+(i%2)*Math.PI)*.34;});
-        riffles.material.opacity=.32+(Math.sin(t*2.1)+1)*.09;
+        bear.position.z=-18-Math.min(t*.34,20);
+        bear.position.x=11+Math.sin(t*.28)*.7;
+        bear.position.y=-1.42+Math.abs(Math.sin(t*3.6))*.045;
+        legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*3.6+(i%2)*Math.PI)*.32;});
+        cloudSprites.forEach((cloud,i)=>{cloud.position.x+=.0025*cloud.userData.drift;});
+        riffles.position.z+=0;
+        riffles.material.opacity=.58+(Math.sin(t*2.4)+1)*.12;
         renderer.render(scene, camera);
       }
       animate();
