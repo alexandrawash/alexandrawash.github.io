@@ -1,3 +1,24 @@
+<style>
+  .precipitation-map {
+    width: 100%;
+    margin: 22px 0 34px;
+    overflow: hidden;
+    border: 1px solid rgba(32,59,50,.18);
+    border-radius: 14px;
+    background: #34434a;
+    box-shadow: 0 10px 26px rgba(32,59,50,.10);
+  }
+  .precipitation-map iframe {
+    display: block;
+    width: 100%;
+    height: 760px;
+    border: 0;
+  }
+  @media (max-width: 700px) {
+    .precipitation-map iframe { height: 620px; }
+  }
+</style>
+
 
 <section id="precipitation">
   <div class="section-number">04 · Drought Impacts</div>
@@ -39,6 +60,46 @@
     progression of drought conditions and their potential influence
     on vegetation.
   </p>
+
+
+  <h3>1980–1998 Mean July Precipitation</h3>
+
+  <p>
+    The interactive 3D map below displays mean July precipitation across
+    the Indian Peaks Wilderness during the 1980–1998 baseline period.
+    Rotate and zoom the terrain, and move your cursor over the map to
+    explore precipitation values, elevation, and geographic coordinates.
+  </p>
+
+  <div class="precipitation-map">
+    <iframe
+      title="Interactive 3D map of mean July precipitation, 1980–1998"
+      src="../3D%20Maps/1980-1998PrecpMap.html"
+      loading="lazy"
+      allow="fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+  </div>
+
+  <h3>Annual Precipitation Change, 1999–2006</h3>
+
+  <p>
+    This interactive map compares annual July precipitation with the
+    1980–1998 baseline mean. Use the year slider to explore precipitation
+    differences from 1999 through 2006. Negative values indicate
+    precipitation below the baseline mean, while positive values indicate
+    precipitation above it.
+  </p>
+
+  <div class="precipitation-map">
+    <iframe
+      title="Interactive 3D map of annual July precipitation differences, 1999–2006"
+      src="../3D%20Maps/Drought-Precipitation-Change.html"
+      loading="lazy"
+      allow="fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+  </div>
 
   <h3>Satellite Imagery and NDVI</h3>
 
