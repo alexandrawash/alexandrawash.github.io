@@ -958,7 +958,7 @@ async function buildModel(){
       Math.min(2006,Number(year))
     );
 
-    if(activeLayer === 'anomaly') drawActiveLayer();
+    if(anomalyToggle.checked) drawActiveLayer();
 
     texture.needsUpdate = true;
 
