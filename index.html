@@ -261,8 +261,8 @@
       scene.fog = new THREE.FogExp2('#9fc5d9', 0.0028);
 
       const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 700);
-      camera.position.set(0, 17, 92);
-      camera.lookAt(0, 18, -75);
+      camera.position.set(0, 29, 92);
+      camera.lookAt(0, 7, -65);
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -520,16 +520,16 @@
         color:'#5b9fb9',roughness:.16,metalness:.08,clearcoat:.9,
         clearcoatRoughness:.12,side:THREE.DoubleSide
       });
-      makeRibbon([[-17,28],[-13,12],[-6,-4],[-10,-22],[-4,-40],[1,-58]],8.8,-.82,creekMaterial,150);
+      makeRibbon([[-17,30],[-13,14],[-6,-2],[-10,-19],[-4,-37],[1,-54]],13.5,-.35,creekMaterial,150);
       const riffleMaterial=new THREE.MeshBasicMaterial({
         color:'#e5f5f5',transparent:true,opacity:.76,side:THREE.DoubleSide,
         depthWrite:false
       });
-      const riffles=makeRibbon([[-16,24],[-12,10],[-7,-5],[-9,-22],[-4,-39],[0,-55]],1.15,-.77,riffleMaterial,140);
+      const riffles=makeRibbon([[-16,26],[-12,12],[-7,-3],[-9,-19],[-4,-36],[0,-52]],2.1,-.29,riffleMaterial,140);
       const trailMaterial=new THREE.MeshStandardMaterial({
         color:'#b69a72',roughness:1,side:THREE.DoubleSide
       });
-      makeRibbon([[5,28],[10,12],[14,-4],[16,-22],[12,-40],[18,-58]],5.8,-.9,trailMaterial,150);
+      makeRibbon([[5,30],[10,14],[14,-2],[16,-19],[12,-37],[18,-54]],7.4,-.48,trailMaterial,150);
 
       // Natural granite stones and low alpine grasses mark the creek banks.
       const stoneGeo=new THREE.DodecahedronGeometry(1,0);
@@ -558,7 +558,7 @@
       const flowerGroup=new THREE.Group();
       for(let i=0;i<70;i++){
         const side=i%2?1:-1;
-        const z=18-((i*3.1)%68);
+        const z=27-((i*2.65)%58);
         const byTrees=i%4===0;
         const x=byTrees
           ? side*(34+((i*7)%13))+(Math.sin(i*2.3)*1.1)
@@ -585,6 +585,8 @@
           const center=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),flowerCenterMat);
           center.position.y=.04;head.add(center);clump.add(head);
         }
+        clump.scale.setScalar(1.55);
+        clump.userData.sway=i*.73;
         flowerGroup.add(clump);
       }
       scene.add(flowerGroup);
@@ -616,7 +618,7 @@
       const bearGroundY = Math.max(-1.05, ridgeHeight(17, 5, 0) - .39);
       bear.position.set(17,bearGroundY,5);
       bear.rotation.y=-.28;
-      bear.scale.setScalar(.82);
+      bear.scale.setScalar(1.18);
       scene.add(bear);
 
       // A quiet alpine valley floor gives the forward camera movement a clear sense of depth.
@@ -650,9 +652,12 @@
         const progress = Math.min(t / 22, 1);
         const eased = progress * progress * (3 - 2 * progress);
         camera.position.z = 92 - eased * 42;
-        camera.position.y = 17 + Math.sin(t * .18) * .8;
+        camera.position.y = 29 + Math.sin(t * .18) * .8;
         camera.position.x = Math.sin(t * .12) * 2.2;
-        camera.lookAt(Math.sin(t * .1) * 1.5, 7, -75);
+        camera.lookAt(Math.sin(t * .1) * 1.5, 7, -65);
+        flowerGroup.children.forEach((clump) => {
+          clump.rotation.z = Math.sin(t * 1.15 + clump.userData.sway) * .055;
+        });
         cloudSprites.forEach((cloud,i) => {
           cloud.position.x += .0025 * cloud.userData.drift + Math.sin(t*.045+i)*.002*cloud.userData.drift;
         });
