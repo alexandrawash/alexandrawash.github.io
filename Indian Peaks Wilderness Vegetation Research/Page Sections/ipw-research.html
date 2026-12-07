@@ -20,7 +20,7 @@ header { min-height:82px; background:var(--alpine-blue); padding:16px 7%; displa
 .site-nav a:hover { transform:translateY(-2px); }
 .hero { height:370px; min-height:320px; position:relative; overflow:hidden; padding:70px 8%; display:flex; align-items:center; color:var(--cream); background:linear-gradient(#9fc8e0,#d8e6e4); }
 #ipw-mountain-scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(24,46,39,.76),rgba(24,46,39,.12)); pointer-events:none; }
+.hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(24,46,39,.68),rgba(24,46,39,.08)); pointer-events:none; }
 .hero-content { position:relative; z-index:1; max-width:800px; }
 .eyebrow { text-transform:uppercase; letter-spacing:.18em; font-size:.75rem; font-weight:700; color:#e5e9d9; }
 h1,h2,h3 { font-family:'DM Sans',sans-serif; font-weight:700; line-height:1.2; }
@@ -60,7 +60,7 @@ footer p { margin:4px 0; }
   </nav>
 </header>
 
-<div class="hero" id="ipw-hero">\n  <canvas id="ipw-mountain-scene" aria-label="Animated miniature 3D alpine mountain landscape with forest, wildflowers, creek, trail, and walking black bear"></canvas>
+<div class="hero" id="ipw-hero">\n  <canvas id="ipw-mountain-scene" aria-label="Animated alpine meadow with grasses and wildflowers swaying gently in the breeze"></canvas>
   <div class="hero-content">
     <div class="eyebrow">Ward, Colorado</div>
 
@@ -154,227 +154,117 @@ loadResearchSections();
 
 \n<script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#ipw-mountain-scene');
+const hero=document.querySelector('#ipw-hero');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const canvas = document.querySelector('#ipw-mountain-scene');
-const hero = document.querySelector('#ipw-hero');
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(canvas&&hero){
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color('#c7dfe4');
+  scene.fog=new THREE.Fog('#c7dfe4',24,78);
+  const camera=new THREE.PerspectiveCamera(42,1,.1,140);
+  camera.position.set(0,7.5,25);
+  camera.lookAt(0,3.2,-12);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  scene.add(new THREE.HemisphereLight('#eaf5f1','#49613e',1.9));
+  const sunlight=new THREE.DirectionalLight('#fff0ce',2.1);
+  sunlight.position.set(-12,22,10);
+  scene.add(sunlight);
 
-if (canvas && hero) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#a9cddd');
-  scene.fog = new THREE.Fog('#a9cddd', 105, 310);
-
-  const camera = new THREE.PerspectiveCamera(43, 1, .1, 500);
-  camera.position.set(0, 27, 92);
-  camera.lookAt(0, 19, -62);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
-
-  scene.add(new THREE.HemisphereLight('#e6f4fa', '#405444', 1.65));
-  const sun = new THREE.DirectionalLight('#ffe5bd', 2.3);
-  sun.position.set(-90, 115, 45);
-  scene.add(sun);
-
-  // A quiet high-alpine basin, with a broad ridgeline rather than the
-  // homepage's close valley, winding creek, trail, and walking bear.
-  const peaks = [
-    [-132, -112, 43, 32], [-88, -142, 66, 39], [-38, -125, 54, 34],
-    [18, -151, 76, 42], [76, -128, 58, 36], [126, -145, 63, 38]
-  ];
-  const smooth = (a,b,x) => { const t = THREE.MathUtils.clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
-  const noise = (x,z) => (Math.sin(x*.071+z*.033)*.42 + Math.sin(x*.027-z*.052+1.8)*.31 + Math.sin(x*.13+z*.11)*.14);
-  function heightAt(x,z) {
-    let h = .5 + noise(x,z)*2.0;
-    const far = smooth(-32,-115,-z);
-    h += far * (4 + Math.abs(noise(x*1.8,z*1.8))*4);
-    for (const [px,pz,ph,pr] of peaks) {
-      const d = Math.hypot((x-px)*.88,z-pz);
-      if (d < pr) {
-        const ridge = Math.pow(1-d/pr,1.15);
-        h += ph*ridge*(.82 + .18*Math.sin(x*.09+z*.04));
-      }
-    }
-    // Open glacial basin, gently rising toward the distant cirque.
-    h += smooth(-10,-105,-z)*5;
-    return h;
+  // A close, gently rolling alpine meadow: flowers and grasses only.
+  const groundGeo=new THREE.PlaneGeometry(100,100,90,90);
+  groundGeo.rotateX(-Math.PI/2);
+  const gp=groundGeo.attributes.position,groundColors=[];
+  const greenA=new THREE.Color('#567c43'),greenB=new THREE.Color('#819957');
+  for(let i=0;i<gp.count;i++){
+    const x=gp.getX(i),z=gp.getZ(i);
+    const y=.18*Math.sin(x*.13+z*.08)+.12*Math.cos(z*.19-x*.05);
+    gp.setY(i,y);
+    const c=greenA.clone().lerp(greenB,.5+.5*Math.sin(x*.12+z*.1));
+    groundColors.push(c.r,c.g,c.b);
   }
+  groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(groundColors,3));
+  groundGeo.computeVertexNormals();
+  scene.add(new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide})));
 
-  // Soft sky gradient.
-  const skyGeo = new THREE.SphereGeometry(360,32,20);
-  const skyPos = skyGeo.attributes.position;
-  const skyColors = [];
-  const low = new THREE.Color('#e2edf0'), high = new THREE.Color('#78a9c6');
-  for (let i=0;i<skyPos.count;i++) {
-    const f = THREE.MathUtils.clamp((skyPos.getY(i)/360+.08)/1.02,0,1);
-    const c = low.clone().lerp(high,Math.pow(f,.8));
-    skyColors.push(c.r,c.g,c.b);
-  }
-  skyGeo.setAttribute('color',new THREE.Float32BufferAttribute(skyColors,3));
-  const sky = new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,depthWrite:false,fog:false}));
-  sky.renderOrder = -5;
-  scene.add(sky);
-
-  const sunGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(5.5,24,16),
-    new THREE.MeshBasicMaterial({color:'#ffe0a0',fog:false})
-  );
-  sunGlow.position.set(-76,88,-190);
-  scene.add(sunGlow);
-
-  // Distant granite and snow-covered peaks.
-  const terrainGeo = new THREE.PlaneGeometry(310,270,240,210);
-  terrainGeo.rotateX(-Math.PI/2);
-  const tp = terrainGeo.attributes.position;
-  const colors = [];
-  const meadow = new THREE.Color('#718b57');
-  const alpine = new THREE.Color('#8d987e');
-  const stone = new THREE.Color('#777d7b');
-  const snow = new THREE.Color('#f3f5f1');
-  for (let i=0;i<tp.count;i++) {
-    const x=tp.getX(i), z=tp.getZ(i)-74, y=heightAt(x,z);
-    tp.setY(i,y);
-    const c = meadow.clone().lerp(alpine,smooth(3,17,y));
-    c.lerp(stone,smooth(17,35,y));
-    c.lerp(snow,smooth(48,67,y)*(.78+.22*Math.sin(x*.08+z*.06)));
-    const shade = .91 + .09*(noise(x*2,z*2)+1)/2;
-    c.multiplyScalar(shade);
-    colors.push(c.r,c.g,c.b);
-  }
-  terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  terrainGeo.computeVertexNormals();
-  const terrain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));
-  terrain.receiveShadow = true;
-  scene.add(terrain);
-
-  // A still alpine tarn is the focal point of this separate composition.
-  const lake = new THREE.Mesh(
-    new THREE.CircleGeometry(24,80),
-    new THREE.MeshPhysicalMaterial({color:'#5d9fb0',roughness:.22,metalness:.05,clearcoat:.7,clearcoatRoughness:.18,transparent:true,opacity:.94})
-  );
-  lake.rotation.x=-Math.PI/2;
-  lake.scale.set(1.45,.64,1);
-  lake.position.set(12,.92,-30);
-  scene.add(lake);
-
-  const lakeRim = new THREE.Mesh(
-    new THREE.RingGeometry(23.8,25.3,80),
-    new THREE.MeshStandardMaterial({color:'#a9a18b',roughness:1,side:THREE.DoubleSide})
-  );
-  lakeRim.rotation.x=-Math.PI/2;
-  lakeRim.scale.copy(lake.scale);
-  lakeRim.position.set(12,.78,-30);
-  scene.add(lakeRim);
-
-  // Scattered granite outcrops frame the tarn.
-  let seed=27;
+  let seed=83;
   const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-  const rocks=new THREE.InstancedMesh(
-    new THREE.DodecahedronGeometry(1,0),
-    new THREE.MeshStandardMaterial({color:'#85877f',roughness:1,flatShading:true}),
-    110
-  );
+  const grassColors=['#789451','#91a85d','#a4ad68','#607f45','#b2b875'];
+  const grassMats=grassColors.map(color=>new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));
+  const grassGeometry=new THREE.ConeGeometry(.075,1.15,4);
+  const grassCounts=grassMats.map(()=>0);
+  const grassMeshes=grassMats.map(mat=>new THREE.InstancedMesh(grassGeometry,mat,2200));
   const dummy=new THREE.Object3D();
-  for(let i=0;i<110;i++){
-    const x=-115+random()*230, z=-8-random()*78;
-    if(Math.hypot((x-12)/1.45,z+30)<28) continue;
-    const s=.35+random()*1.45;
-    dummy.position.set(x,heightAt(x,z)+.1,z);
-    dummy.scale.set(s*1.35,s*.75,s);
-    dummy.rotation.set(random()*.4,random()*6,random()*.3);
+  for(let i=0;i<1900;i++){
+    const x=-32+random()*64,z=-28+random()*38;
+    const y=.18*Math.sin(x*.13+z*.08)+.12*Math.cos(z*.19-x*.05);
+    const idx=Math.floor(random()*grassMeshes.length),n=grassCounts[idx]++;
+    const h=.48+random()*1.05;
+    dummy.position.set(x,y+h*.43,z);
+    dummy.scale.set(.55+random()*.65,h,.55+random()*.65);
+    dummy.rotation.set((random()-.5)*.34,random()*Math.PI,(random()-.5)*.34);
     dummy.updateMatrix();
-    rocks.setMatrixAt(i,dummy.matrix);
+    grassMeshes[idx].setMatrixAt(n,dummy.matrix);
   }
-  rocks.instanceMatrix.needsUpdate=true;
-  scene.add(rocks);
+  grassMeshes.forEach((mesh,i)=>{mesh.count=grassCounts[i];mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);});
 
-  // A sparse band of subalpine fir, opening into tundra around the lake.
-  const treeMat = [
-    new THREE.MeshStandardMaterial({color:'#294b3b',roughness:1}),
-    new THREE.MeshStandardMaterial({color:'#365c48',roughness:1})
-  ];
-  const treeCount=430;
-  const trees=treeMat.map((mat,layer)=>new THREE.InstancedMesh(
-    new THREE.ConeGeometry(layer===0?1.9:1.35,layer===0?7.2:5.5,7),
-    mat,treeCount
-  ));
-  let placed=0, tries=0;
-  while(placed<treeCount && tries<9000){
-    tries++;
-    const x=-145+random()*290, z=-8-random()*110, y=heightAt(x,z);
-    const lakeDist=Math.hypot((x-12)/1.45,z+30);
-    if(y<1||y>28||lakeDist<30||random()>.72) continue;
-    const scale=.55+random()*.65;
-    for(let layer=0;layer<2;layer++){
-      const m=trees[layer], h=layer===0?7.2:5.5;
-      dummy.position.set(x,y+h*scale*(layer===0?.52:.84),z);
-      dummy.scale.set(scale,scale,scale);
-      dummy.rotation.y=random()*Math.PI;
-      dummy.updateMatrix();
-      m.setMatrixAt(placed,dummy.matrix);
+  // Small, colorful five-petal alpine flowers sway gently in the breeze.
+  const stemMat=new THREE.MeshStandardMaterial({color:'#526f3c',roughness:1});
+  const petalPalette=['#f3e9d4','#e9c65b','#d68a91','#b4b5d9','#e8edf0','#d7a5bd'];
+  const flowerGroups=[];
+  const stemGeo=new THREE.CylinderGeometry(.025,.04,.8,5);
+  const petalGeo=new THREE.SphereGeometry(1,9,6);
+  const centerGeo=new THREE.SphereGeometry(1,8,6);
+  for(let i=0;i<185;i++){
+    const x=-31+random()*62,z=-24+random()*35;
+    const y=.18*Math.sin(x*.13+z*.08)+.12*Math.cos(z*.19-x*.05);
+    const group=new THREE.Group();
+    group.position.set(x,y,z);
+    const height=.55+random()*.72;
+    const stem=new THREE.Mesh(stemGeo,stemMat);
+    stem.position.y=height*.5;
+    group.add(stem);
+    const blossom=new THREE.Group();
+    blossom.position.y=height;
+    const petalMat=new THREE.MeshStandardMaterial({color:petalPalette[Math.floor(random()*petalPalette.length)],roughness:.78});
+    for(let p=0;p<5;p++){
+      const angle=p*Math.PI*2/5;
+      const petal=new THREE.Mesh(petalGeo,petalMat);
+      petal.position.set(Math.cos(angle)*.16,.015,Math.sin(angle)*.16);
+      petal.scale.set(.15,.075,.095);
+      petal.rotation.y=-angle;
+      blossom.add(petal);
     }
-    placed++;
+    const center=new THREE.Mesh(centerGeo,new THREE.MeshStandardMaterial({color:'#dcae4e',roughness:.8}));
+    center.scale.set(.095,.085,.095);
+    blossom.add(center);
+    group.add(blossom);
+    group.userData={phase:random()*Math.PI*2,amount:.025+random()*.035,blossom};
+    flowerGroups.push(group);
+    scene.add(group);
   }
-  trees.forEach(m=>{m.count=placed;m.instanceMatrix.needsUpdate=true;scene.add(m);});
 
-  // Low alpine flowers and grasses, concentrated in the foreground.
-  const flowerColors=['#e6d6c2','#e5c34f','#a7a9d6','#d48c91','#f0eee2'];
-  const flowerMat=flowerColors.map(color=>new THREE.MeshBasicMaterial({color}));
-  const flowers=flowerMat.map(mat=>new THREE.InstancedMesh(new THREE.SphereGeometry(.22,7,5),mat,520));
-  const flowerCounts=flowerMat.map(()=>0);
-  const grass=new THREE.InstancedMesh(
-    new THREE.ConeGeometry(.075,.8,4),
-    new THREE.MeshStandardMaterial({color:'#78915a',roughness:1}),
-    1200
-  );
-  let nf=0, ng=0;
-  for(let i=0;i<6500;i++){
-    const x=-145+random()*290,z=4+random()*48,y=heightAt(x,z);
-    if(Math.hypot((x-12)/1.45,z+30)<29) continue;
-    if(y<.5||y>15) continue;
-    if(random()<.3 && ng<1200){
-      dummy.position.set(x,y+.32,z);
-      dummy.scale.set(.7,.55,.7);
-      dummy.rotation.z=(random()-.5)*.5;
-      dummy.updateMatrix();grass.setMatrixAt(ng++,dummy.matrix);
-    }
-    if(random()<.22 && nf<520){
-      const idx=Math.floor(random()*flowers.length),m=flowers[idx],fi=flowerCounts[idx];
-      if(fi<520){
-        dummy.position.set(x,y+.45,z);
-        const s=.55+random()*.7;
-        dummy.scale.set(s,s*.8,s);
-        dummy.rotation.y=random()*6.28;
-        dummy.updateMatrix();m.setMatrixAt(fi,dummy.matrix);
-        flowerCounts[idx]++;nf++;
-      }
-    }
-  }
-  grass.count=ng;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
-  flowers.forEach((m,i)=>{m.count=flowerCounts[i];m.instanceMatrix.needsUpdate=true;scene.add(m);});
-
-  // A few thin cloud banks drift slowly across the high ridgeline.
-  const cloudCanvas=document.createElement('canvas');
-  cloudCanvas.width=256;cloudCanvas.height=128;
-  const ctx=cloudCanvas.getContext('2d');
-  for(let i=0;i<18;i++){
-    const x=25+random()*206,y=35+random()*58,r=18+random()*27;
-    const grad=ctx.createRadialGradient(x,y,2,x,y,r);
-    grad.addColorStop(0,'rgba(255,255,255,.82)');
-    grad.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  }
-  const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
-  const clouds=[];
-  for(let i=0;i<4;i++){
-    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTexture,transparent:true,opacity:.48,depthWrite:false,fog:false}));
-    sprite.position.set(-105+i*68,58+(i%2)*12,-158-i*5);
-    sprite.scale.set(70,25,1);
-    sprite.userData.speed=.003+i*.0008;
-    clouds.push(sprite);scene.add(sprite);
+  // Taller grasses near the camera give the meadow a soft foreground edge.
+  const foreground=[];
+  for(let i=0;i<42;i++){
+    const x=-30+random()*60,z=7+random()*7;
+    const group=new THREE.Group();
+    group.position.set(x,0,z);
+    const h=1.1+random()*1.25;
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.045,h,5),stemMat);
+    stem.position.y=h/2;
+    group.add(stem);
+    const blade=new THREE.Mesh(new THREE.ConeGeometry(.11,h*.55,4),grassMats[Math.floor(random()*grassMats.length)]);
+    blade.position.set((random()-.5)*.22,h*.72,0);
+    blade.rotation.z=(random()-.5)*.8;
+    group.add(blade);
+    group.userData={phase:random()*Math.PI*2,amount:.035+random()*.035};
+    foreground.push(group);
+    scene.add(group);
   }
 
   function resize(){
@@ -384,15 +274,17 @@ if (canvas && hero) {
   }
   new ResizeObserver(resize).observe(hero);
   resize();
-
   const clock=new THREE.Clock();
   function animate(){
-    if(!reduceMotion) requestAnimationFrame(animate);
+    if(!reduceMotion)requestAnimationFrame(animate);
     const t=reduceMotion?0:clock.getElapsedTime();
-    clouds.forEach(cloud=>{cloud.position.x+=cloud.userData.speed;if(cloud.position.x>155)cloud.position.x=-155;});
-    lake.material.roughness=.2+.035*Math.sin(t*.7);
-    camera.position.x=Math.sin(t*.08)*1.8;
-    camera.lookAt(0,19,-62);
+    flowerGroups.forEach(group=>{
+      group.rotation.z=Math.sin(t*.9+group.userData.phase)*group.userData.amount;
+      group.userData.blossom.rotation.x=Math.sin(t*.7+group.userData.phase)*.035;
+    });
+    foreground.forEach(group=>{group.rotation.z=Math.sin(t*.8+group.userData.phase)*group.userData.amount;});
+    camera.position.x=Math.sin(t*.12)*.22;
+    camera.lookAt(0,3.2,-12);
     renderer.render(scene,camera);
   }
   animate();
