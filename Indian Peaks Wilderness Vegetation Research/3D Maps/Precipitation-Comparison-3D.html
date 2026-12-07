@@ -957,7 +957,7 @@ async function buildModel(){
     yearControls.style.display = anomalyToggle.checked ? 'block' : 'none';
     legendTitle.textContent = anomalyToggle.checked
       ? 'Difference from July 1980–1998 mean precipitation (mm)'
-      : (baselineToggle.checked ? 'Precipitation' : 'Precipitation');
+      : 'Precipitation';
     legendUnit.innerHTML = anomalyToggle.checked
       ? 'Negative = below baseline · Positive = above baseline<br>Legend display range: −150 to +160 mm'
       : 'Historical baseline: average July precipitation, 1980–1998';
