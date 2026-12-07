@@ -395,7 +395,7 @@ if (canvas && hero) {
     if (!reduceMotion) requestAnimationFrame(animate);
     const t = reduceMotion ? 20 : clock.getElapsedTime();
 
-    const wp = reduceMotion ? 1 : Math.min(t / 4.4, 1), we = wp * wp * (3 - 2 * wp);
+    const wp = reduceMotion ? 1 : Math.min(t / 1.5, 1), we = wp * wp * (3 - 2 * wp);
     welcome.position.y = 10 + we * 45; wMat.opacity = .25 + we * .75;
 
     const p = Math.min(t / 20, 1), e = p * p * (3 - 2 * p);
