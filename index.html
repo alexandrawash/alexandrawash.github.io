@@ -36,32 +36,61 @@
       height: 82px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding: 0 7%;
       background: var(--alpine-blue);
-    }
-
-    .logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 23px;
-      color: var(--forest);
-      text-decoration: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      animation: navReveal .9s 4.45s ease-out forwards;
     }
 
     nav ul {
       display: flex;
+      align-items: center;
       list-style: none;
-      gap: 32px;
+      gap: 12px;
     }
 
     nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 19px;
+      border: 1px solid rgba(32,59,50,.42);
+      border-radius: 999px;
+      background: rgba(245,242,233,.34);
       color: var(--forest);
       text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 1px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.15px;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
     }
 
-    nav a:hover { opacity: .65; }
+    nav a:hover {
+      background: var(--forest);
+      color: var(--cream);
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    @keyframes navReveal {
+      to { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     .hero {
       min-height: min(790px, calc(100vh - 82px));
@@ -96,33 +125,7 @@
       background: linear-gradient(180deg, rgba(20,43,43,.08), transparent 35%, rgba(15,35,32,.20));
     }
 
-    .hero-content {
-      width: 100%;
-      max-width: none;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      animation: welcomeReveal 2.2s 1.1s both;
-      pointer-events: none;
-    }
-
-    h1 {
-      font-family: 'Fredoka', 'DM Sans', sans-serif;
-      font-weight: 600;
-      font-size: clamp(76px, 13vw, 172px);
-      line-height: .95;
-      letter-spacing: .015em;
-      color: transparent;
-      -webkit-text-stroke: clamp(2px, .28vw, 4px) #fff8e9;
-      paint-order: stroke fill;
-      filter: drop-shadow(0 5px 18px rgba(21,43,39,.28));
-      margin: 0;
-    }
-
-    @keyframes welcomeReveal {
-      from { opacity: 0; transform: translateY(18px) scale(.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .hero-content { display: none; }
 
     section { padding: 95px 10%; }
 
@@ -207,17 +210,14 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .hero-content { animation: none; opacity: 1; transform: none; }
+      nav { animation: none; opacity: 1; transform: none; pointer-events: auto; }
     }
 
     @media (max-width: 700px) {
-      nav { height: auto; padding: 24px 6%; align-items: flex-start; }
-      nav ul { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
-      nav a { font-size: 10px; }
+      nav { height: auto; min-height: 76px; padding: 18px 5%; align-items: center; }
+      nav ul { gap: 7px; flex-wrap: wrap; justify-content: center; }
+      nav a { min-height: 36px; padding: 0 11px; font-size: 9px; letter-spacing: .7px; }
       .hero { min-height: 620px; height: 72vh; padding: 0 7%; }
-      h1 { font-size: clamp(68px, 17vw, 118px); -webkit-text-stroke-width: 2px; }
-      section { padding: 70px 7%; }
-      .research-grid { grid-template-columns: 1fr; }
       footer { flex-direction: column; }
     }
   </style>
@@ -225,81 +225,18 @@
 
 <body>
 
-  <nav>
-    <a class="logo" href="#">Alexandra Wash</a>
+  <nav aria-label="Main navigation">
     <ul>
       <li><a href="#home">HOME</a></li>
       <li><a href="Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a></li>
-      <li><a href="#about">ABOUT</a></li>
+      <li><a href="About/About.html">ABOUT</a></li>
     </ul>
   </nav>
 
   <header class="hero" id="home">
-    <canvas id="mountain-scene" aria-label="Animated three-dimensional alpine mountain landscape"></canvas>
-    <div class="hero-content">
-      <h1>WELCOME!</h1>
-    </div>
+    <canvas id="mountain-scene" aria-label="Animated alpine landscape with mountains, clouds, creek, hiking trail, bear, and wildflowers"></canvas>
+    <h1 class="sr-only">WELCOME!</h1>
   </header>
-
-  <section>
-    <div class="section-label">Welcome</div>
-    <h2>Science rooted in place.</h2>
-    <p class="intro">
-      This portfolio brings together environmental research,
-      geographic information systems, and landscape analysis.
-      Through satellite imagery, spatial data, and field-based
-      perspectives, I explore how mountain ecosystems respond
-      to environmental change.
-    </p>
-  </section>
-
-  <section class="research" id="research">
-    <div class="section-label">Research</div>
-    <h2>Vegetation Change within the Indian Peaks Wilderness.</h2>
-    <p class="intro">
-      Analysis on the last 50 years of the Indian Peaks Wilderness' vegetation throughout drought and wildfires.
-    </p>
-
-    <div class="research-grid">
-      <article class="research-card">
-        <span>01 / dNDVI</span>
-        <h3>Indian Peaks Wilderness</h3>
-        <p>
-          Investigating vegetation change, NDVI trends, elevation,
-          drought, and wildfire from 1973 to 2024.
-        </p>
-      </article>
-
-      <article class="research-card">
-        <span>02 / CLIMATE</span>
-        <h3>Drought & Precipitation</h3>
-        <p>
-          Examining long-term precipitation patterns and drought
-          conditions across alpine landscapes.
-        </p>
-      </article>
-
-      <article class="research-card">
-        <span>03 / GIS</span>
-        <h3>Spatial Analysis</h3>
-        <p>
-          Using remote sensing, terrain analysis, and geospatial
-          tools to understand landscape dynamics.
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <section class="about" id="about">
-    <div class="section-label">About</div>
-    <h2>Curiosity about the natural world.</h2>
-    <p class="intro">
-      I am interested in the intersection of environmental science,
-      geography, and geospatial technology. This portfolio is a
-      growing collection of research and projects exploring
-      the landscapes of the American West.
-    </p>
-  </section>
 
   <footer>
     <span>© 2026 Alexandra Washburn</span>
@@ -314,7 +251,7 @@
     const hero = document.querySelector('.hero');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (canvas && hero && !reduceMotion) {
+    if (canvas && hero) {
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#78add3');
       scene.fog = new THREE.FogExp2('#9fc5d9', 0.0028);
@@ -377,7 +314,7 @@
       sunGlow.renderOrder=7;
       scene.add(sunGlow);
 
-      // Bright, soft-edged cloud forms positioned above the visible mountain ridges.
+      // Soft clouds sit well behind the distant mountain ridges and are depth-occluded by them.
       const cloudCanvas=document.createElement('canvas');
       cloudCanvas.width=320;cloudCanvas.height=160;
       const cloudCtx=cloudCanvas.getContext('2d');
@@ -392,15 +329,14 @@
       }
       const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
       const cloudSprites=[];
-      [[-48,65,-130,58,25],[-5,76,-165,68,28],[43,62,-145,55,23],[70,73,-205,72,30],[-82,57,-195,62,25]].forEach((p,i)=>{
+      [[-48,78,-315,58,25],[-5,91,-345,68,28],[43,75,-325,55,23],[70,88,-370,72,30],[-82,72,-355,62,25]].forEach((p,i)=>{
         const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
           map:cloudTexture,color:'#ffffff',transparent:true,opacity:.94,
-          depthWrite:false,depthTest:false,fog:false,toneMapped:false
+          depthWrite:false,depthTest:true,fog:true,toneMapped:false
         }));
         sprite.position.set(p[0],p[1],p[2]);
         sprite.scale.set(p[3],p[4],1);
         sprite.userData.drift=.45+i*.12;
-        sprite.renderOrder=6;
         cloudSprites.push(sprite);scene.add(sprite);
       });
 
@@ -418,7 +354,14 @@
         const depth = Math.exp(-Math.pow((z - ridgeZ) / (index === 0 ? 36 : 48), 2) * 0.5);
         const texture = (Math.sin(x * .095 + z * .038) + Math.sin(x * .19 - z * .052) * .42) * 2.1;
         const rockyRidge = Math.sin(x * .31 + z * .075) * 1.1 * depth;
-        return 1.2 + h * depth + texture * (0.25 + depth) + rockyRidge;
+        const terrainHeight = 1.2 + h * depth + texture * (0.25 + depth) + rockyRidge;
+        if (index === 0) {
+          const corridorX = Math.exp(-Math.pow(x / 25, 2));
+          const corridorZ = 1 - THREE.MathUtils.smoothstep(Math.abs(z + 8), 36, 68);
+          const corridor = corridorX * corridorZ;
+          return THREE.MathUtils.lerp(terrainHeight, -1.52, corridor);
+        }
+        return terrainHeight;
       }
 
       function makeRange(index, color, sideColor) {
@@ -460,6 +403,35 @@
       makeRange(2, '#78918c', '#526e6a');
       makeRange(1, '#607d79', '#405d59');
       makeRange(0, '#405f5b', '#294944');
+
+      // World-space lettering is placed behind the nearest ridgeline so the mountains mask it.
+      const welcomeCanvas = document.createElement('canvas');
+      welcomeCanvas.width = 1600;
+      welcomeCanvas.height = 360;
+      const welcomeContext = welcomeCanvas.getContext('2d');
+      welcomeContext.clearRect(0, 0, 1600, 360);
+      welcomeContext.textAlign = 'center';
+      welcomeContext.textBaseline = 'middle';
+      welcomeContext.font = '700 220px "Trebuchet MS", sans-serif';
+      welcomeContext.lineJoin = 'round';
+      welcomeContext.lineWidth = 13;
+      welcomeContext.strokeStyle = '#fff8e9';
+      welcomeContext.shadowColor = 'rgba(21,43,39,.42)';
+      welcomeContext.shadowBlur = 18;
+      welcomeContext.shadowOffsetY = 8;
+      welcomeContext.strokeText('WELCOME!', 800, 178);
+      welcomeContext.shadowColor = 'transparent';
+      welcomeContext.fillStyle = 'rgba(255,248,233,.08)';
+      welcomeContext.fillText('WELCOME!', 800, 178);
+      const welcomeTexture = new THREE.CanvasTexture(welcomeCanvas);
+      welcomeTexture.colorSpace = THREE.SRGBColorSpace;
+      const welcomeMaterial = new THREE.MeshBasicMaterial({
+        map: welcomeTexture, transparent: true, opacity: 1,
+        depthTest: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide
+      });
+      const welcomeMesh = new THREE.Mesh(new THREE.PlaneGeometry(150, 34), welcomeMaterial);
+      welcomeMesh.position.set(0, -8, -98);
+      scene.add(welcomeMesh);
 
       // Evergreen forests frame the valley, with layered conifer silhouettes at varied heights.
       const treePositions = [];
@@ -544,16 +516,16 @@
         color:'#5b9fb9',roughness:.16,metalness:.08,clearcoat:.9,
         clearcoatRoughness:.12,side:THREE.DoubleSide
       });
-      makeRibbon([[-18,30],[-13,4],[-7,-22],[-11,-52],[-4,-82],[2,-112],[10,-145],[7,-180],[15,-220]],9.5,-1.02,creekMaterial);
+      makeRibbon([[-17,28],[-13,12],[-6,-4],[-10,-22],[-4,-40],[1,-58]],8.8,-.82,creekMaterial,150);
       const riffleMaterial=new THREE.MeshBasicMaterial({
         color:'#e5f5f5',transparent:true,opacity:.76,side:THREE.DoubleSide,
         depthWrite:false
       });
-      const riffles=makeRibbon([[-17,23],[-12,1],[-8,-23],[-10,-48],[-4,-78],[1,-108],[9,-142],[8,-176],[14,-212]],1.15,-.96,riffleMaterial,160);
+      const riffles=makeRibbon([[-16,24],[-12,10],[-7,-5],[-9,-22],[-4,-39],[0,-55]],1.15,-.77,riffleMaterial,140);
       const trailMaterial=new THREE.MeshStandardMaterial({
         color:'#b69a72',roughness:1,side:THREE.DoubleSide
       });
-      makeRibbon([[-4,28],[1,7],[7,-17],[10,-43],[5,-70],[12,-100],[17,-130],[13,-163],[20,-205]],6.2,-.99,trailMaterial,180);
+      makeRibbon([[5,28],[10,12],[14,-4],[16,-22],[12,-40],[18,-58]],5.8,-.9,trailMaterial,150);
 
       // Natural granite stones and low alpine grasses mark the creek banks.
       const stoneGeo=new THREE.DodecahedronGeometry(1,0);
@@ -561,8 +533,8 @@
       const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,90);
       const stoneDummy=new THREE.Object3D();
       for(let i=0;i<90;i++){
-        const z=26-i*2.75,side=i%2?1:-1;
-        const x=(side<0?-18:8)+Math.sin(i*1.7)*3+(i%4)*.6*side;
+        const z=25-i*.88,side=i%2?1:-1;
+        const x=(side<0?-19:7)+Math.sin(i*1.7)*2.4+(i%4)*.5*side;
         const s=.32+(i%5)*.14;
         stoneDummy.position.set(x,-.72,z);
         stoneDummy.scale.set(s*1.35,s*.78,s);
@@ -571,7 +543,7 @@
       }
       stones.instanceMatrix.needsUpdate=true;scene.add(stones);
 
-      // Clusters of small native-looking alpine wildflowers beside the path.
+      // Bright alpine flower clusters sit beside the tree line and along both creek banks.
       const flowerColors=['#d9b7e8','#f3d66f','#fff5e5','#d88fa8'];
       const flowerPetalGeometries=flowerColors.map(()=>new THREE.SphereGeometry(.16,8,6));
       const flowerMaterials=flowerColors.map(color=>new THREE.MeshStandardMaterial({
@@ -580,15 +552,18 @@
       const flowerCenterMat=new THREE.MeshStandardMaterial({color:'#e9b84e',roughness:.8});
       const stemMat=new THREE.MeshStandardMaterial({color:'#56764b',roughness:1});
       const flowerGroup=new THREE.Group();
-      for(let i=0;i<58;i++){
+      for(let i=0;i<70;i++){
         const side=i%2?1:-1;
-        const z=20-(i*1.62);
-        const x=side*(16+((i*7)%7)*.8)+(Math.sin(i*2.3)*1.1);
+        const z=18-((i*3.1)%68);
+        const byTrees=i%4===0;
+        const x=byTrees
+          ? side*(34+((i*7)%13))+(Math.sin(i*2.3)*1.1)
+          : side*(18+((i*5)%5)*1.15)+(Math.sin(i*2.3)*.8);
         const clump=new THREE.Group();
-        clump.position.set(x,-1.08,z);
-        const count=2+(i%3);
+        clump.position.set(x,Math.max(-1.02,ridgeHeight(x,z,0)+.12),z);
+        const count=3+(i%3);
         for(let j=0;j<count;j++){
-          const stemHeight=.42+(j%3)*.12;
+          const stemHeight=.52+(j%3)*.15;
           const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,stemHeight,5),stemMat);
           stem.position.set((j-count/2)*.13,stemHeight/2,0);
           clump.add(stem);
@@ -598,6 +573,7 @@
           for(let k=0;k<5;k++){
             const angle=k*Math.PI*2/5;
             const petal=new THREE.Mesh(flowerPetalGeometries[colorIndex],flowerMaterials[colorIndex]);
+            petal.scale.set(1.45,.82,1.45);
             petal.position.set(Math.cos(angle)*.17,.015,Math.sin(angle)*.17);
             petal.scale.set(1,.62,1);
             head.add(petal);
@@ -633,7 +609,8 @@
           legs.push(leg);
         }
       }
-      bear.position.set(11,-1.42,-18);
+      const bearGroundY = Math.max(-1.05, ridgeHeight(17, 5, 0) - .39);
+      bear.position.set(17,bearGroundY,5);
       bear.rotation.y=-.28;
       bear.scale.setScalar(.82);
       scene.add(bear);
@@ -645,7 +622,7 @@
         new THREE.MeshStandardMaterial({ color: '#526f68', roughness: 1 })
       );
       valley.rotation.x = -Math.PI / 2;
-      valley.position.set(0, -1.2, -95);
+      valley.position.set(0, -1.56, -5);
       scene.add(valley);
 
       function resize() {
@@ -660,8 +637,12 @@
 
       const clock = new THREE.Clock();
       function animate() {
-        requestAnimationFrame(animate);
+        if (!reduceMotion) requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
+        const welcomeProgress = reduceMotion ? 1 : Math.min(t / 4.4, 1);
+        const welcomeEase = welcomeProgress * welcomeProgress * (3 - 2 * welcomeProgress);
+        welcomeMesh.position.y = -8 + welcomeEase * 52;
+        welcomeMaterial.opacity = .25 + welcomeEase * .75;
         const progress = Math.min(t / 22, 1);
         const eased = progress * progress * (3 - 2 * progress);
         camera.position.z = 92 - eased * 42;
@@ -669,24 +650,17 @@
         camera.position.x = Math.sin(t * .12) * 2.2;
         camera.lookAt(Math.sin(t * .1) * 1.5, 7, -75);
         cloudSprites.forEach((cloud,i) => {
-          cloud.position.x += Math.sin(t*.045+i)*.002*cloud.userData.drift;
+          cloud.position.x += .0025 * cloud.userData.drift + Math.sin(t*.045+i)*.002*cloud.userData.drift;
         });
-        bear.position.z=-18-Math.min(t*.34,20);
-        bear.position.x=11+Math.sin(t*.28)*.7;
-        bear.position.y=-1.42+Math.abs(Math.sin(t*3.6))*.045;
+        bear.position.z=5-Math.min(t*.22,10);
+        bear.position.x=17+Math.sin(t*.28)*.7;
+        bear.position.y=bearGroundY+Math.abs(Math.sin(t*3.6))*.045;
         legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*3.6+(i%2)*Math.PI)*.32;});
-        cloudSprites.forEach((cloud,i)=>{cloud.position.x+=.0025*cloud.userData.drift;});
         riffles.position.z+=0;
         riffles.material.opacity=.58+(Math.sin(t*2.4)+1)*.12;
         renderer.render(scene, camera);
       }
       animate();
-    } else if (canvas) {
-      // Static 3D fallback for visitors who prefer reduced motion.
-      canvas.style.display = 'none';
-      hero.style.backgroundImage = "url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=90')";
-      hero.style.backgroundSize = 'cover';
-      hero.style.backgroundPosition = 'center 48%';
     }
   </script>
 
