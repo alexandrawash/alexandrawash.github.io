@@ -196,6 +196,58 @@ h1 {
 }
 .detail-symbol { width:25px; flex:0 0 25px; color:var(--stem); font-size:1.2rem; text-align:center; }
 .detail p { margin:0; }
+.adventure-feature {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);
+  gap:28px;
+  align-items:center;
+  margin-top:22px;
+  padding:30px;
+  border:1px solid rgba(32,59,50,.12);
+  border-radius:18px;
+  background:var(--cream);
+  box-shadow:0 12px 32px rgba(32,59,50,.06);
+}
+.feature-eyebrow {
+  color:var(--stem);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.adventure-feature h2 { margin:8px 0 10px; color:var(--forest); font-size:1.65rem; }
+.adventure-feature p { margin:0 0 18px; }
+.adventure-link {
+  display:inline-flex;
+  gap:10px;
+  align-items:center;
+  padding:11px 16px;
+  border:1px solid var(--stem);
+  border-radius:999px;
+  background:var(--stem);
+  color:var(--cream);
+  text-decoration:none;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  transition:background .2s,transform .2s;
+}
+.adventure-link:hover { background:var(--forest); transform:translateY(-2px); }
+.adventure-photo-placeholder {
+  min-height:185px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px dashed rgba(82,111,72,.38);
+  border-radius:14px;
+  background:rgba(215,236,246,.55);
+  color:var(--stem);
+  text-align:center;
+}
+.adventure-photo-placeholder span { font-size:2.2rem; }
+.adventure-photo-placeholder p { margin:0; font-size:.88rem; font-weight:600; }
 footer {
   padding:28px 7%;
   background:var(--deep);
@@ -215,6 +267,7 @@ footer p { margin:4px 0; }
   .page-content { width:min(100% - 32px,560px); margin-bottom:45px; }
   .info-grid { grid-template-columns:1fr; gap:14px; }
   .info-card { padding:24px; }
+  .adventure-feature { grid-template-columns:1fr; padding:24px; gap:20px; }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
@@ -229,6 +282,7 @@ footer p { margin:4px 0; }
   <nav class="site-nav" aria-label="Main navigation">
     <a href="../index.html">HOME</a>
     <a href="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a>
+    <a href="../Adventures/Adventures.html">ADVENTURES</a>
     <a href="About.html" aria-current="page">ABOUT</a>
   </nav>
 </header>
@@ -253,10 +307,6 @@ footer p { margin:4px 0; }
         <h2>About Me</h2>
         <p>I do a little bit of everything! On this page, you'll primarily find my research.</p>
         <p>I'm currently studying at the University of Colorado Boulder and work for La Sportiva and Sap's Originals. I'm passionate about the outdoors, numbers, people, and endurance sport nutrition.</p>
-        <span class="skills-label">Technical Skills</span>
-        <div class="skill-list" aria-label="Technical skills">
-          <span>Excel</span><span>Python</span><span>R</span><span>QGIS</span><span>ArcGIS Pro</span>
-        </div>
       </article>
 
       <article class="info-card">
@@ -264,7 +314,7 @@ footer p { margin:4px 0; }
         <h2>Location</h2>
         <div class="detail">
           <span class="detail-symbol" aria-hidden="true">↟</span>
-          <p>Boulder, Colorado</p>
+          <p>Probably outside exploring</p>
         </div>
       </article>
 
@@ -286,6 +336,36 @@ footer p { margin:4px 0; }
         </div>
       </article>
     </div>
+
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">⌘</span>
+        <h2>My Toolkit</h2>
+        <p>A few of the tools I use to turn questions into maps, numbers, and ideas.</p>
+        <div class="skill-list" aria-label="Technical skills">
+          <span>Excel</span><span>Python</span><span>R</span><span>QGIS</span><span>ArcGIS Pro</span>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">✳</span>
+        <h2>Things I'm Currently Obsessed With</h2>
+        <div class="skill-list" aria-label="Current interests">
+          <span>Marmots</span><span>Chai lattes with oat milk</span><span>QGIS</span><span>Ultra-light backpacking</span>
+        </div>
+      </article>
+
+    <section class="adventure-feature" aria-labelledby="adventure-feature-title">
+      <div class="adventure-feature-copy">
+        <span class="feature-eyebrow">A little more time outside</span>
+        <h2 id="adventure-feature-title">Adventures</h2>
+        <p>Hikes, climbs, mountain days, and all the little moments in between. The photo gallery is still in the works, but the next adventure is already out there.</p>
+        <a class="adventure-link" href="../Adventures/Adventures.html">EXPLORE MY ADVENTURES <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="adventure-photo-placeholder" aria-label="Adventure photo gallery coming soon">
+        <span aria-hidden="true">↟</span>
+        <p>Photos coming soon</p>
+      </div>
+    </section>
   </section>
 </main>
 
