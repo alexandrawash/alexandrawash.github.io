@@ -9,212 +9,41 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --forest: #243d32;
-  --deep: #172b23;
-  --sage: #879b83;
-  --cream: #f5f2e9;
-  --paper: #f5f2e9;
-  --alpine-blue: #D7ECF6;
-  --cloud-blue: #EAF5FA;
-  --text: #34443b;
-  --muted: #718075;
-}
-
-* {
-  box-sizing: border-box;
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: 'DM Sans', sans-serif;
-  background: var(--alpine-blue);
-  color: var(--text);
-  line-height: 1.8;
-}
-
-header {
-  background: var(--deep);
-  color: var(--cream);
-  padding: 18px 7%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.brand {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.25rem;
-  color: var(--cream);
-  text-decoration: none;
-}
-
-header a.back {
-  color: var(--cream);
-  text-decoration: none;
-  font-size: .9rem;
-}
-
-.hero {
-  min-height: 430px;
-  padding: 100px 8%;
-  display: flex;
-  align-items: center;
-  color: white;
-  background:
-    linear-gradient(90deg, rgba(15,35,27,.82), rgba(15,35,27,.22)),
-    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85') center/cover;
-}
-
-.hero-content {
-  max-width: 760px;
-}
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: .18em;
-  font-size: .75rem;
-  font-weight: 700;
-}
-
-h1, h2, h3 {
-  font-family: 'Playfair Display', serif;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-h1 {
-  font-size: clamp(2.8rem, 6vw, 5rem);
-  margin: 15px 0;
-}
-
-.hero p {
-  max-width: 620px;
-  font-size: 1.08rem;
-}
-
-.page-layout {
-  max-width: 1250px;
-  margin: 55px auto;
-  padding: 0 6%;
-  display: grid;
-  grid-template-columns: 235px 1fr;
-  gap: 55px;
-  align-items: start;
-}
-
-nav.section-nav {
-  position: sticky;
-  top: 25px;
-  background: var(--paper);
-  border: 1px solid #c2dce9;
-  padding: 25px;
-  border-radius: 5px;
-}
-
-.section-nav h3 {
-  font-size: 1.15rem;
-  margin-top: 0;
-}
-
-.section-nav a {
-  display: block;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 8px 0;
-  font-size: .9rem;
-  border-bottom: 1px solid #dce8ed;
-}
-
-.section-nav a:hover {
-  color: var(--forest);
-}
-
-main section {
-  padding: 0 0 65px;
-  margin-bottom: 55px;
-  border-bottom: 1px solid #9fbfd0;
-  scroll-margin-top: 35px;
-}
-
-section h2 {
-  color: var(--forest);
-  font-size: 2.2rem;
-  margin: 0 0 20px;
-}
-
-section h3 {
-  color: var(--forest);
-  font-size: 1.35rem;
-  margin-top: 28px;
-}
-
-.section-number {
-  color: var(--sage);
-  font-size: .8rem;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-
-.callout {
-  background: var(--cloud-blue);
-  border-left: 4px solid var(--sage);
-  padding: 22px 25px;
-  margin: 28px 0;
-}
-
-.placeholder {
-  color: var(--muted);
-  font-style: italic;
-}
-
-.zone-model-section iframe {
-  display: block;
-  max-width: 100%;
-}
-
-footer {
-  background: var(--deep);
-  color: #e8e8dc;
-  text-align: center;
-  padding: 35px 7%;
-  font-size: .85rem;
-}
-
-#loading-message,
-#error-message {
-  color: var(--muted);
-  padding: 25px 0;
-}
-
-#error-message {
-  color: #9b4038;
-}
-
-@media (max-width: 800px) {
-  .page-layout {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-
-  nav.section-nav {
-    position: static;
-  }
-
-  .section-nav a {
-    display: inline-block;
-    margin-right: 15px;
-  }
-
-  .hero {
-    min-height: 350px;
-    padding: 75px 7%;
-  }
-}
+:root { --forest:#203b32; --deep:#182e27; --sage:#879b83; --cream:#f5f2e9; --paper:#fbfaf5; --alpine-blue:#D7ECF6; --cloud-blue:#EAF5FA; --text:#34443b; --muted:#718075; }
+* { box-sizing:border-box; scroll-behavior:smooth; }
+body { margin:0; font-family:'DM Sans',sans-serif; background:var(--alpine-blue); color:var(--text); line-height:1.8; }
+header { min-height:82px; background:var(--alpine-blue); padding:16px 7%; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+.brand { font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700; letter-spacing:.02em; color:var(--forest); text-decoration:none; }
+.site-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.site-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; transition:background .2s,color .2s,transform .2s; }
+.site-nav a:hover,.site-nav a[aria-current="page"] { background:var(--forest); color:var(--cream); }
+.site-nav a:hover { transform:translateY(-2px); }
+.hero { min-height:460px; padding:100px 8%; display:flex; align-items:center; color:var(--cream); background:linear-gradient(90deg,rgba(24,46,39,.84),rgba(24,46,39,.28)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85') center/cover; }
+.hero-content { max-width:800px; }
+.eyebrow { text-transform:uppercase; letter-spacing:.18em; font-size:.75rem; font-weight:700; color:#e5e9d9; }
+h1,h2,h3 { font-family:'DM Sans',sans-serif; font-weight:700; line-height:1.2; }
+h1 { font-size:clamp(2.6rem,5.8vw,4.7rem); margin:15px 0; letter-spacing:-.045em; }
+.hero p { max-width:650px; font-size:1.08rem; color:#f5f2e9; }
+.page-layout { max-width:1320px; margin:54px auto; padding:0 6%; display:grid; grid-template-columns:245px minmax(0,1fr); gap:38px; align-items:start; }
+nav.section-nav { position:sticky; top:24px; background:var(--cream); border:1px solid rgba(32,59,50,.14); padding:25px; border-radius:18px; box-shadow:0 12px 32px rgba(32,59,50,.07); }
+.section-nav h3 { color:var(--forest); font-size:1.12rem; margin:0 0 12px; }
+.section-nav a { display:block; color:var(--muted); text-decoration:none; padding:9px 0; font-size:.88rem; border-bottom:1px solid rgba(32,59,50,.12); transition:color .2s,padding-left .2s; }
+.section-nav a:hover { color:var(--forest); padding-left:4px; }
+main section { padding:34px 38px 42px; margin-bottom:26px; background:var(--cream); border:1px solid rgba(32,59,50,.12); border-radius:18px; box-shadow:0 12px 32px rgba(32,59,50,.06); scroll-margin-top:28px; }
+section h2 { color:var(--forest); font-size:clamp(1.7rem,3vw,2.15rem); margin:0 0 20px; }
+section h3 { color:var(--forest); font-size:1.25rem; margin-top:28px; }
+.section-number { color:#718b70; font-size:.76rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; }
+.callout { background:var(--cloud-blue); border-left:4px solid var(--forest); border-radius:0 12px 12px 0; padding:22px 25px; margin:28px 0; }
+.placeholder { color:var(--muted); font-style:italic; }
+.zone-model-section iframe { display:block; max-width:100%; border-radius:12px; }
+#research-content img { max-width:100%; height:auto; border-radius:12px; }
+#research-content table { max-width:100%; }
+footer { background:var(--deep); color:#e8e8dc; text-align:center; padding:30px 7%; font-size:.85rem; }
+footer p { margin:4px 0; }
+#loading-message,#error-message { color:var(--muted); padding:25px 0; }
+#error-message { color:#9b4038; }
+@media(max-width:800px) { header { justify-content:center; padding:18px 5%; } .page-layout { grid-template-columns:1fr; gap:25px; margin:35px auto; } nav.section-nav { position:static; } .section-nav a { display:inline-block; margin-right:13px; } .hero { min-height:370px; padding:75px 7%; } main section { padding:27px 24px 32px; } }
+@media(max-width:480px) { .site-nav { justify-content:center; gap:7px; } .site-nav a { min-height:36px; padding:0 12px; font-size:9px; } .hero { min-height:340px; } }
 </style>
 </head>
 
@@ -222,7 +51,11 @@ footer {
 
 <header>
   <a class="brand" href="../../index.html">Alexandra Washburn</a>
-  <a class="back" href="../../index.html">Home</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="../../index.html">HOME</a>
+    <a href="#home" aria-current="page">IPW RESEARCH</a>
+    <a href="../../About/About.html">ABOUT</a>
+  </nav>
 </header>
 
 <div class="hero">
