@@ -433,8 +433,10 @@ if (canvas && hero) {
       l.knee.rotation.z = lowerAngle - upperAngle;
       // Keep the paw level while the lower leg swings, preventing the toes
       // and sole from rotating upward with the ankle.
-      l.paw.rotation.z = -lowerAngle;
-      l.toes.forEach(toe => { toe.rotation.z = -lowerAngle; });
+      // The hip and knee hierarchy adds a quarter-turn to the lower-leg angle.
+      // Cancel both rotations so the paw's long axis stays horizontal, with toes forward.
+      l.paw.rotation.z = -lowerAngle - Math.PI / 2;
+      l.toes.forEach(toe => { toe.rotation.z = -lowerAngle - Math.PI / 2; });
     });
 
     // Subtle shoulder-to-hip weight roll, a soft rise and fall, and a head
