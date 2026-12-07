@@ -1,1 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#D7ECF6">
+<title>About | Alexandra Washburn</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --forest:#203b32;
+  --deep:#182e27;
+  --sage:#879b83;
+  --stem:#526f48;
+  --cream:#f5f2e9;
+  --alpine-blue:#D7ECF6;
+  --text:#34443b;
+  --muted:#718075;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0;
+  min-height:100vh;
+  background:var(--alpine-blue);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  line-height:1.75;
+}
+header {
+  min-height:82px;
+  padding:16px 7%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.brand {
+  color:var(--forest);
+  text-decoration:none;
+  font-size:1rem;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.site-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.site-nav a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:0 19px;
+  border:1px solid rgba(32,59,50,.42);
+  border-radius:999px;
+  background:rgba(245,242,233,.55);
+  color:var(--forest);
+  text-decoration:none;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.05px;
+  transition:background .2s,color .2s,transform .2s;
+}
+.site-nav a:hover,.site-nav a[aria-current="page"] {
+  background:var(--forest);
+  color:var(--cream);
+}
+.site-nav a:hover { transform:translateY(-2px); }
+.hero {
+  min-height:340px;
+  padding:65px 7% 55px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before,.hero::after {
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  border:1px solid rgba(82,111,72,.16);
+  border-radius:50%;
+  pointer-events:none;
+}
+.hero::before { left:-150px; top:-135px; box-shadow:0 0 0 22px rgba(82,111,72,.035),0 0 0 45px rgba(82,111,72,.025); }
+.hero::after { right:-150px; bottom:-160px; box-shadow:0 0 0 22px rgba(82,111,72,.035),0 0 0 45px rgba(82,111,72,.025); }
+.hero-content { position:relative; z-index:1; width:min(100%,850px); }
+h1,h2,h3 { font-weight:700; line-height:1.2; }
+h1 {
+  min-height:1.25em;
+  margin:0;
+  color:var(--forest);
+  font-size:clamp(3rem,8vw,6rem);
+  letter-spacing:-.065em;
+}
+#typed-title::after {
+  content:"";
+  display:inline-block;
+  width:3px;
+  height:.82em;
+  margin-left:7px;
+  vertical-align:-.04em;
+  background:var(--stem);
+  animation:caret-blink .85s steps(2,start) infinite;
+}
+.subtitle {
+  margin:14px 0 0;
+  color:var(--stem);
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.25rem,2.7vw,1.75rem);
+  opacity:0;
+  transform:translateY(8px);
+  animation:subtitle-in .65s ease forwards;
+  animation-delay:2.1s;
+}
+.terminal-line {
+  width:fit-content;
+  max-width:100%;
+  margin:30px auto 0;
+  padding:11px 18px;
+  border:1px solid rgba(32,59,50,.16);
+  border-radius:12px;
+  background:rgba(245,242,233,.72);
+  color:var(--forest);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:clamp(.72rem,1.6vw,.88rem);
+  box-shadow:0 7px 20px rgba(32,59,50,.045);
+  opacity:0;
+  animation:terminal-in .6s ease forwards;
+  animation-delay:2.35s;
+}
+.terminal-prompt { color:var(--stem); font-weight:700; }
+.terminal-value { color:#405a4a; }
+.page-content { width:min(1120px,88%); margin:0 auto 70px; }
+.section-heading {
+  margin:0 0 20px;
+  color:var(--forest);
+  font-size:1.15rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.info-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+}
+.info-card {
+  min-width:0;
+  padding:28px 30px 30px;
+  border:1px solid rgba(32,59,50,.12);
+  border-radius:18px;
+  background:var(--cream);
+  box-shadow:0 12px 32px rgba(32,59,50,.06);
+}
+.card-symbol {
+  display:inline-flex;
+  width:43px;
+  height:43px;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:12px;
+  border-radius:13px;
+  background:rgba(82,111,72,.11);
+  color:var(--stem);
+  font-size:1.35rem;
+}
+.info-card h2 { margin:0 0 12px; color:var(--forest); font-size:1.25rem; }
+.info-card p { margin:0 0 12px; }
+.info-card p:last-child { margin-bottom:0; }
+.skills-label {
+  display:block;
+  margin:20px 0 9px;
+  color:var(--forest);
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.skill-list { display:flex; flex-wrap:wrap; gap:8px; }
+.skill-list span {
+  padding:6px 11px;
+  border:1px solid rgba(82,111,72,.22);
+  border-radius:999px;
+  background:rgba(215,236,246,.55);
+  color:var(--forest);
+  font-size:.82rem;
+  font-weight:600;
+}
+.detail {
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  color:var(--text);
+}
+.detail-symbol { width:25px; flex:0 0 25px; color:var(--stem); font-size:1.2rem; text-align:center; }
+.detail p { margin:0; }
+footer {
+  padding:28px 7%;
+  background:var(--deep);
+  color:#e8e8dc;
+  text-align:center;
+  font-size:.85rem;
+}
+footer p { margin:4px 0; }
+@keyframes caret-blink { to { visibility:hidden; } }
+@keyframes subtitle-in { to { opacity:1; transform:translateY(0); } }
+@keyframes terminal-in { to { opacity:1; } }
+@media(max-width:700px) {
+  header { justify-content:center; padding:18px 5%; }
+  .site-nav { justify-content:center; gap:7px; }
+  .site-nav a { min-height:36px; padding:0 12px; font-size:9px; }
+  .hero { min-height:310px; padding:55px 5%; }
+  .page-content { width:min(100% - 32px,560px); margin-bottom:45px; }
+  .info-grid { grid-template-columns:1fr; gap:14px; }
+  .info-card { padding:24px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .subtitle,.terminal-line { opacity:1; transform:none; }
+  #typed-title::after { display:none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">Alexandra Washburn</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="../index.html">HOME</a>
+    <a href="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a>
+    <a href="About.html" aria-current="page">ABOUT</a>
+  </nav>
+</header>
 
+<main>
+  <section class="hero" aria-labelledby="typed-title">
+    <div class="hero-content">
+      <h1 id="typed-title"><span id="typed-text" aria-hidden="true"></span><span class="visually-hidden">Hello World!</span></h1>
+      <p class="subtitle">I'm Alexandra.</p>
+      <div class="terminal-line" aria-label="A small code-style note: Alexandra's location is Boulder, Colorado">
+        <span class="terminal-prompt">&gt;</span>
+        alexandra.location = <span class="terminal-value">"Boulder, CO";</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-content" aria-labelledby="about-heading">
+    <h2 class="section-heading" id="about-heading">A few things about me</h2>
+    <div class="info-grid">
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">✳</span>
+        <h2>About Me</h2>
+        <p>I do a little bit of everything! On this page, you'll primarily find my research.</p>
+        <p>I'm currently studying at the University of Colorado Boulder and work for La Sportiva and Sap's Originals. I'm passionate about the outdoors, numbers, people, and endurance sport nutrition.</p>
+        <span class="skills-label">Technical Skills</span>
+        <div class="skill-list" aria-label="Technical skills">
+          <span>Excel</span><span>Python</span><span>R</span><span>QGIS</span><span>ArcGIS Pro</span>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">⌖</span>
+        <h2>Location</h2>
+        <div class="detail">
+          <span class="detail-symbol" aria-hidden="true">↟</span>
+          <p>Boulder, Colorado</p>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">✧</span>
+        <h2>Hobbies</h2>
+        <div class="detail">
+          <span class="detail-symbol" aria-hidden="true">↟</span>
+          <p>Hiking, climbing, reading, and sleeping.</p>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="card-symbol" aria-hidden="true">☕</span>
+        <h2>Beverage of Choice</h2>
+        <div class="detail">
+          <span class="detail-symbol" aria-hidden="true">✦</span>
+          <p>Diet Dr. Pepper</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Alexandra Washburn · Boulder, Colorado</p>
+</footer>
+
+<script>
+(() => {
+  const target = document.getElementById('typed-text');
+  const title = 'Hello World!';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!target) return;
+  if (reduceMotion) {
+    target.textContent = title;
+    return;
+  }
+
+  let index = 0;
+  const typeNext = () => {
+    target.textContent = title.slice(0, index);
+    index += 1;
+    if (index <= title.length) {
+      window.setTimeout(typeNext, index === 1 ? 260 : 105);
+    }
+  };
+  typeNext();
+})();
+</script>
+</body>
+</html>
