@@ -363,12 +363,14 @@ if (canvas && hero) {
     const knee = new THREE.Group();
     knee.position.set(0, -.68, 0); hip.add(knee);
     bearPart(knee, coat, [.02, -.29, 0], [.29, .58, .28], lowerLegGeo);
-    // Broad, rounded paws with subtle toe definition.
-    bearPart(knee, warmCoat, [.22, -.58, 0], [.42, .2, .34]);
+    // Broad, rounded paws with subtle toe definition. Their orientation is
+    // corrected during the gait so the soles stay directed toward the ground.
+    const paw = bearPart(knee, warmCoat, [.22, -.58, 0], [.42, .2, .34]);
+    const toes = [];
     for (let toe = -1; toe <= 1; toe++) {
-      bearPart(knee, coat, [.48, -.57, toe * .14], [.12, .105, .09]);
+      toes.push(bearPart(knee, coat, [.48, -.57, toe * .14], [.12, .105, .09]));
     }
-    legs.push({ hip, knee, off: off + i * .13 });
+    legs.push({ hip, knee, paw, toes, off: off + i * .13 });
   });
 
   // A steady, relaxed bear walk. Each paw has its own footfall timing;
@@ -429,6 +431,10 @@ if (canvas && hero) {
       const lowerAngle = Math.atan2(footY - kneeY, footX - kneeX);
       l.hip.rotation.z = upperAngle + Math.PI / 2;
       l.knee.rotation.z = lowerAngle - upperAngle;
+      // Keep the paw level while the lower leg swings, preventing the toes
+      // and sole from rotating upward with the ankle.
+      l.paw.rotation.z = -lowerAngle;
+      l.toes.forEach(toe => { toe.rotation.z = -lowerAngle; });
     });
 
     // Subtle shoulder-to-hip weight roll, a soft rise and fall, and a head
