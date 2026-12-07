@@ -64,18 +64,63 @@
     nav a:hover { opacity: .65; }
 
     .hero {
-      min-height: 660px;
+      min-height: min(790px, calc(100vh - 82px));
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: flex;
       align-items: center;
-      padding: 90px 10%;
+      padding: 100px 10%;
       color: white;
-      background:
-        linear-gradient(90deg, rgba(15,35,29,.82), rgba(15,35,29,.16)),
-        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=85')
-        center 48% / cover;
+      background: #263d38;
     }
 
-    .hero-content { max-width: 690px; }
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -3%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      z-index: -2;
+      background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=90')
+        center 48% / cover no-repeat;
+      animation: mountainDrift 34s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .hero::after {
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(15,35,29,.72), rgba(15,35,29,.16) 75%),
+        radial-gradient(ellipse at 72% 34%, rgba(239,247,249,.25), transparent 42%),
+        radial-gradient(ellipse at 28% 72%, rgba(225,239,239,.16), transparent 38%);
+      background-size: auto, 170% 150%, 160% 140%;
+      background-position: center, 0% 50%, 100% 50%;
+      animation: cloudDrift 48s ease-in-out infinite alternate;
+    }
+
+    .hero-content {
+      max-width: 690px;
+      animation: welcomeReveal 1.5s .2s both;
+    }
+
+    @keyframes mountainDrift {
+      from { transform: scale(1); }
+      to { transform: scale(1.09) translate3d(-.6%, -.3%, 0); }
+    }
+
+    @keyframes cloudDrift {
+      from { background-position: center, 0% 50%, 100% 50%; }
+      to { background-position: center, 100% 48%, 0% 52%; }
+    }
+
+    @keyframes welcomeReveal {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .eyebrow {
       font-size: 11px;
@@ -198,11 +243,18 @@
       gap: 20px;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero::before,
+      .hero::after,
+      .hero-content { animation: none; }
+    }
+
     @media (max-width: 700px) {
       nav { height: auto; padding: 24px 6%; align-items: flex-start; }
       nav ul { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
       nav a { font-size: 10px; }
-      .hero { min-height: 580px; padding: 75px 7%; }
+      .hero { min-height: 620px; padding: 75px 7%; }
       section { padding: 70px 7%; }
       .research-grid { grid-template-columns: 1fr; }
       footer { flex-direction: column; }
@@ -223,10 +275,11 @@
 
   <header class="hero" id="home">
     <div class="hero-content">
-      <div class="eyebrow">Boulder, Colorado</div>
-      <h1>Welcome to my portfolio!</h1>
+      <div class="eyebrow">COLORADO · ENVIRONMENTAL RESEARCH · GIS</div>
+      <h1>Welcome!</h1>
       <p>
-        Here you can find my Indian Peaks Research, photos, and more (hopefully soon).
+        I'm Alexandra. Explore my work in environmental research, GIS,
+        and the changing landscapes of the American West.
       </p>
       <a class="hero-button" href="#research">EXPLORE MY RESEARCH ↓</a>
     </div>
