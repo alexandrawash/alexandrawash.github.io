@@ -24,6 +24,12 @@ nav a:hover { background:var(--forest); color:var(--cream); transform:translateY
 .sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .hero { height:min(790px,max(620px,calc(100vh - 82px))); position:relative; overflow:hidden; background:linear-gradient(#a9c7d2,#d8e6e4); }
 #mountain-scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.hero-intro { position:absolute; z-index:12; top:57%; left:50%; width:min(92%,760px); transform:translate(-50%,0); display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center; opacity:0; animation:introReveal .9s 2.1s ease-out forwards; }
+.hero-subtitle { max-width:680px; color:var(--cream); font-size:clamp(.95rem,1.8vw,1.2rem); font-weight:500; line-height:1.55; text-shadow:0 2px 9px rgba(18,39,35,.8); }
+.hero-buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }
+.hero-buttons a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 22px; border:1px solid rgba(245,242,233,.9); border-radius:999px; background:rgba(32,59,50,.92); color:var(--cream); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; box-shadow:0 5px 18px rgba(18,39,35,.22); transition:background .2s,color .2s,transform .2s; }
+.hero-buttons a:hover { background:var(--cream); color:var(--forest); transform:translateY(-2px); }
+@keyframes introReveal { to { opacity:1; } }
 footer { padding:30px 10%; background:#182e27; color:#c5d0c5; font-size:12px; display:flex; justify-content:space-between; gap:20px; }
 @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto;} nav{animation:none;opacity:1;transform:none;pointer-events:auto;} }
 @media (max-width:700px) {
@@ -31,6 +37,10 @@ footer { padding:30px 10%; background:#182e27; color:#c5d0c5; font-size:12px; di
   nav ul { gap:7px; flex-wrap:wrap; justify-content:center; }
   nav a { min-height:36px; padding:0 11px; font-size:9px; letter-spacing:.7px; }
   .hero { min-height:620px; height:72vh; }
+  .hero-intro { top:59%; width:90%; gap:14px; }
+  .hero-subtitle { font-size:.9rem; }
+  .hero-buttons { gap:8px; }
+  .hero-buttons a { min-height:40px; padding:0 16px; font-size:10px; }
   footer { flex-direction:column; }
 }
 </style>
@@ -47,6 +57,13 @@ footer { padding:30px 10%; background:#182e27; color:#c5d0c5; font-size:12px; di
 <header class="hero" id="home">
 <canvas id="mountain-scene" aria-label="Animated 3D landscape of jagged Indian Peaks Wilderness mountains with wildflower slopes, a creek, a trail, and a bear walking along it"></canvas>
 <h1 class="sr-only">WELCOME!</h1>
+<div class="hero-intro">
+  <p class="hero-subtitle">There isn't a lot here right now, but click any of the buttons below to explore!</p>
+  <div class="hero-buttons" aria-label="Explore the website">
+    <a href="Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a>
+    <a href="About/About.html">ABOUT</a>
+  </div>
+</div>
 </header>
 
 <footer>
