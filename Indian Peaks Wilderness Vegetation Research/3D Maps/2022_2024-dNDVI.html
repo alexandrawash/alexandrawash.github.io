@@ -177,10 +177,9 @@ async function buildModel(){
   const heightPixels=imagePixels(heightImage);
 
   mapStatus.textContent='Loading elevation and dNDVI GeoTIFFs...';
-  const [elevationRaster,ndviRaster,ndviImage]=await Promise.all([
+  const [elevationRaster,ndviRaster]=await Promise.all([
     loadGeoTiff(DATA_PATH+'IPW_Elevation_30m_Meters.tif'),
-    loadGeoTiff(DATA_PATH+'2022-2024dNDVI.tif'),
-    loadImage(DATA_PATH+'2022-2024dNDVI.png')
+    loadGeoTiff(DATA_PATH+'2022-2024dNDVI.tif')
   ]);
 
   for(const [label,raster] of [['Elevation',elevationRaster],['dNDVI',ndviRaster]]){
@@ -188,9 +187,7 @@ async function buildModel(){
       throw new Error(label+' raster dimensions do not match the terrain.');
     }
   }
-  if(ndviImage.width!==width||ndviImage.height!==height){
-    throw new Error('dNDVI PNG dimensions do not match the terrain.');
-  }
+
 
   const terrainWidth=25.14;
   const terrainDepth=29.01;
@@ -230,7 +227,42 @@ async function buildModel(){
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
 
-  const texture=new THREE.Texture(ndviImage);
+  // Apply the QGIS QML single-band pseudocolor ramp directly to the dNDVI values.
+  // Stops copied from 2022-2024dNDVIstyle.qml; values outside the display range
+  // use the nearest endpoint color, and NoData remains transparent.
+  const rampStops=[
+    {value:-1.3,color:[255,0,0]},
+    {value:0,color:[247,252,245]},
+    {value:0.46319817006588,color:[42,146,75]},
+    {value:1.3,color:[0,68,27]}
+  ];
+  const colorCanvas=document.createElement('canvas');
+  colorCanvas.width=width;
+  colorCanvas.height=height;
+  const colorContext=colorCanvas.getContext('2d');
+  const colorImage=colorContext.createImageData(width,height);
+  for(let i=0;i<ndviRaster.values.length;i++){
+    const value=ndviRaster.values[i];
+    const p=i*4;
+    if(!Number.isFinite(value)||value<=-9998){
+      colorImage.data[p+3]=0;
+      continue;
+    }
+    const v=Math.max(rampStops[0].value,Math.min(rampStops[rampStops.length-1].value,value));
+    let lower=rampStops[0],upper=rampStops[rampStops.length-1];
+    for(let s=0;s<rampStops.length-1;s++){
+      if(v>=rampStops[s].value&&v<=rampStops[s+1].value){
+        lower=rampStops[s]; upper=rampStops[s+1]; break;
+      }
+    }
+    const t=(v-lower.value)/(upper.value-lower.value);
+    colorImage.data[p]=Math.round(lower.color[0]+(upper.color[0]-lower.color[0])*t);
+    colorImage.data[p+1]=Math.round(lower.color[1]+(upper.color[1]-lower.color[1])*t);
+    colorImage.data[p+2]=Math.round(lower.color[2]+(upper.color[2]-lower.color[2])*t);
+    colorImage.data[p+3]=255;
+  }
+  colorContext.putImageData(colorImage,0,0);
+  const texture=new THREE.CanvasTexture(colorCanvas);
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.magFilter=THREE.LinearFilter;
   texture.minFilter=THREE.LinearFilter;
