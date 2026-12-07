@@ -404,7 +404,7 @@ body{
 </div>
 
 <div class="description">
-  Use the layer selector to switch between the 1980–1998 historical mean and annual precipitation change from 1999–2006. Adjust transparency to compare the selected precipitation surface against the 3D terrain. When viewing precipitation change, use the year slider to explore annual differences. Move the cursor over the terrain to view precipitation, elevation, and geographic coordinates.
+  Use the layer selector to switch between the 1980–1998 historical mean and annual precipitation change from 1999–2006. Adjust transparency to reveal the other precipitation surface beneath it and compare spatial patterns. When viewing precipitation change, use the year slider to explore annual differences. Move the cursor over the terrain to view precipitation, elevation, and geographic coordinates.
 </div>
 
 <script type="importmap">
@@ -937,7 +937,7 @@ async function buildModel(){
   const material = new THREE.MeshBasicMaterial({
     map:texture,
     transparent:true,
-    opacity:activeOpacity,
+    opacity:1,
     alphaTest:0.025,
     side:THREE.DoubleSide
   });
@@ -981,7 +981,8 @@ async function buildModel(){
   opacitySlider.addEventListener('input',event=>{
     activeOpacity = Number(event.target.value)/100;
     opacityDisplay.textContent = event.target.value + '%';
-    material.opacity = activeOpacity;
+    drawActiveLayer();
+    texture.needsUpdate = true;
   });
 
   slider.addEventListener('input',event=>{
