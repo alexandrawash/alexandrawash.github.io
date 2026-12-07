@@ -371,10 +371,11 @@ if (canvas && hero) {
     legs.push({ hip, knee, off: off + i * .13 });
   });
 
-  // A relaxed adult-bear walk: slower steps, diagonal limb pairing, and
-  // a gentle weight shift rather than four legs swinging almost together.
-  const GA = .27, GT = 1.7, DUTY = .66;
-  const WALK = .72 / GT;
+  // A relaxed but purposeful four-beat bear walk, with each paw landing
+  // separately and the body carrying forward at a natural, steady pace.
+  const GA = .23, GT = 1.25;
+  const WALK = 1.65 / GT;
+  const LEG_PHASES = [0, .5, .25, .75];
   bear.scale.setScalar(1.78);
   scene.add(bear);
   const bShadow = new THREE.Mesh(
@@ -398,33 +399,27 @@ if (canvas && hero) {
     camera.lookAt(0, 15, -60);
 
     const ft = t / GT, ph = Math.PI * 2 * ft, bx = -85 + ((t * WALK + 35) % 170), bz = zt(bx);
-    // Diagonal pairs alternate: front-left with rear-right, then the opposite pair.
+    // Four-beat footfalls: the paws are staggered instead of moving as
+    // rigid diagonal pairs. A rounded swing arc softens each step.
     legs.forEach((l, i) => {
-      const phase = (ft + (i === 0 || i === 3 ? 0 : .5)) % 1;
-      let swing, lift;
-      if (phase < DUTY) {
-        const u = phase / DUTY;
-        swing = 1 - 2 * u;
-        lift = 0;
-      } else {
-        const u = (phase - DUTY) / (1 - DUTY);
-        const eased = u * u * (3 - 2 * u);
-        swing = -1 + 2 * eased;
-        lift = Math.sin(Math.PI * u);
-      }
-      l.hip.rotation.z = GA * swing;
-      l.knee.rotation.z = -.08 + lift * .48 - Math.max(0, swing) * .05;
+      const phase = (ft + LEG_PHASES[i]) % 1;
+      const cycle = phase * Math.PI * 2;
+      const stride = Math.cos(cycle);
+      const lift = Math.pow(Math.max(0, Math.sin(cycle)), 1.35);
+      l.hip.rotation.z = GA * stride;
+      l.knee.rotation.z = -.045 + lift * .43;
     });
-    // Keep the torso steady with a small, soft shoulder roll and natural head counter-motion.
-    bear.position.set(bx, H(bx, bz) + .56 + Math.abs(Math.sin(ph)) * .045, bz);
+    // Gentle weight transfer through the shoulders and hips, with a quiet
+    // head counter-motion and a small natural rise/fall on each pair of steps.
+    bear.position.set(bx, H(bx, bz) + .56 + (1 - Math.cos(ph * 2)) * .018, bz);
     bear.rotation.y = -Math.atan2(zt(bx + 1) - bz, 1);
     bShadow.position.set(bx + .3, H(bx, bz) + .14, bz); bShadow.rotation.y = bear.rotation.y;
-    body.position.z = Math.sin(ph + .6) * .055;
-    body.rotation.y = Math.sin(ph + 2.2) * .035;
-    body.rotation.x = Math.sin(ph) * .012;
-    body.rotation.z = -.012 + Math.sin(ph + .5) * .012;
-    head.rotation.y = -Math.sin(ph + .4) * .065;
-    head.rotation.z = -.055 + Math.sin(ph + 1) * .025;
+    body.position.z = Math.sin(ph + .6) * .075;
+    body.rotation.y = Math.sin(ph + 2.2) * .045;
+    body.rotation.x = Math.sin(ph * 2 + .3) * .018;
+    body.rotation.z = -.012 + Math.sin(ph + .5) * .022;
+    head.rotation.y = -Math.sin(ph + .4) * .055;
+    head.rotation.z = -.045 + Math.sin(ph * 2 + .8) * .018;
 
     clouds.forEach(cl => { cl.position.x += cl.userData.v; });
     riffles.material.opacity = .45 + (Math.sin(t * 2.4) + 1) * .1;
