@@ -583,7 +583,7 @@
       for(let i=0;i<58;i++){
         const side=i%2?1:-1;
         const z=20-(i*1.62);
-        const x=side*(8.5+((i*7)%8))+(Math.sin(i*2.3)*1.2);
+        const x=side*(16+((i*7)%7)*.8)+(Math.sin(i*2.3)*1.1);
         const clump=new THREE.Group();
         clump.position.set(x,-1.08,z);
         const count=2+(i%3);
