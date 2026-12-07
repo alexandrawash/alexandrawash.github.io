@@ -360,9 +360,10 @@ body{
     </select>
   </div>
   <div class="control-row">
-    <label for="opacity-slider">Layer transparency <strong id="opacity-display">100%</strong></label>
-    <input type="range" id="opacity-slider" min="0" max="100" step="1" value="100">
+    <label for="opacity-slider">Layer transparency <strong id="opacity-display">65%</strong></label>
+    <input type="range" id="opacity-slider" min="0" max="100" step="1" value="65">
     <div class="opacity-labels"><span>Transparent</span><span>Opaque</span></div>
+    <p class="slider-instruction">The selected precipitation layer is drawn over the other layer. Adjust transparency to reveal both surfaces and compare their spatial patterns.</p>
   </div>
 </div>
 
@@ -447,7 +448,7 @@ const years = [1999,2000,2001,2002,2003,2004,2005,2006];
 let activeLayer = 'baseline';
 let baselineRaster = null;
 let baselineImage = null;
-let activeOpacity = 1;
+let activeOpacity = 0.65;
 
 // UPDATED FILENAMES TO MATCH YOUR NEW GITHUB FILES
 
@@ -878,7 +879,7 @@ async function buildModel(){
 
   const blendContext = blendCanvas.getContext('2d');
 
-  function drawBlendedYear(yearValue){
+  function drawBlendedYear(yearValue,opacity=1){
 
     const lowerYear = Math.floor(yearValue);
 
@@ -892,14 +893,12 @@ async function buildModel(){
     const lowerImage = yearData[lowerYear].image;
     const upperImage = yearData[upperYear].image;
 
-    blendContext.clearRect(0,0,width,height);
-
-    blendContext.globalAlpha = 1;
+    blendContext.globalAlpha = opacity;
     blendContext.drawImage(lowerImage,0,0);
 
     if(upperYear !== lowerYear && fraction > 0){
 
-      blendContext.globalAlpha = fraction;
+      blendContext.globalAlpha = opacity*fraction;
       blendContext.drawImage(upperImage,0,0);
 
     }
@@ -912,8 +911,18 @@ async function buildModel(){
   function drawActiveLayer(){
     blendContext.clearRect(0,0,width,height);
     blendContext.globalAlpha = 1;
-    if(activeLayer === 'baseline') blendContext.drawImage(baselineImage,0,0);
-    else drawBlendedYear(activeYear);
+
+    // Keep both precipitation surfaces visible: the selected layer is
+    // drawn above the other layer, and the slider controls its opacity.
+    if(activeLayer === 'baseline'){
+      drawBlendedYear(activeYear,1);
+      blendContext.globalAlpha = activeOpacity;
+      blendContext.drawImage(baselineImage,0,0);
+    }else{
+      blendContext.drawImage(baselineImage,0,0);
+      drawBlendedYear(activeYear,activeOpacity);
+    }
+
     blendContext.globalAlpha = 1;
   }
   drawActiveLayer();
