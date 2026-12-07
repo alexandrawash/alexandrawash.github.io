@@ -186,6 +186,7 @@ if (canvas && hero) {
   );
   const centerMat = new THREE.MeshStandardMaterial({ color: '#d5a94e', roughness: .85 });
   const plants = [];
+  const stemBases = [];
 
   function makeFlower(group, x, y, scale, paletteIndex) {
     const bloom = new THREE.Group();
@@ -209,6 +210,7 @@ if (canvas && hero) {
   function makeStem(x, height, lean, paletteIndex, phase) {
     const group = new THREE.Group();
     group.position.set(x, -height * .46, 0);
+    stemBases.push({ x, y: -height * .46, phase });
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
       new THREE.Vector3(lean * .25, height * .32, 0),
@@ -240,18 +242,21 @@ if (canvas && hero) {
   );
   const grassGroups = [];
 
-  function makeGrassClump(x, count, phase) {
+  function makeGrassClump(x, y, count, phase, spread) {
     const clump = new THREE.Group();
-    clump.position.set(x, -5.9, .2);
+    clump.position.set(x, y, .2);
     for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const height = 1.15 + Math.random() * 1.65;
-      const lean = Math.cos(angle) * (.25 + Math.random() * .45);
+      const angle = (i / count) * Math.PI * 2 + (Math.random() - .5) * .45;
+      const rootRadius = Math.random() * spread * .48;
+      const rootX = Math.cos(angle) * rootRadius;
+      const rootY = Math.sin(angle) * rootRadius * .3;
+      const height = .85 + Math.random() * 1.45;
+      const lean = .25 + Math.random() * .65;
       const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(lean * .25, height * .35, 0),
-        new THREE.Vector3(lean * .7, height * .78, 0),
-        new THREE.Vector3(lean, height, 0)
+        new THREE.Vector3(rootX, rootY, 0),
+        new THREE.Vector3(rootX + Math.cos(angle) * lean * .25, rootY + height * .35, 0),
+        new THREE.Vector3(rootX + Math.cos(angle) * lean * .7, rootY + height * .78, 0),
+        new THREE.Vector3(rootX + Math.cos(angle) * lean, rootY + height, 0)
       ]);
       const blade = new THREE.Mesh(
         new THREE.TubeGeometry(curve, 12, .035 + Math.random() * .018, 5, false),
@@ -266,6 +271,7 @@ if (canvas && hero) {
 
   function buildBotanicalFrame() {
     plants.splice(0).forEach(plant => scene.remove(plant));
+    stemBases.length = 0;
     grassGroups.splice(0).forEach(group => scene.remove(group));
 
     const viewWidth = 12 * camera.aspect;
@@ -281,9 +287,11 @@ if (canvas && hero) {
     makeStem(side - (compact ? .15 : 1.0), compact ? 4.3 : 5.9, -.35, 3, 1.8);
     if (!compact) makeStem(side + 1.0, 5.2, .28, 0, 2.7);
 
-    // Low, delicate grass tufts anchor the corners without entering the title area.
-    makeGrassClump(-viewWidth * .39, compact ? 5 : 9, .5);
-    makeGrassClump(viewWidth * .39, compact ? 5 : 9, 1.7);
+    // Dense, varied grass clusters grow from the foot of every flower stem.
+    // Their low, outward-spreading blades ground the flowers while keeping the title clear.
+    stemBases.forEach((base, index) => {
+      makeGrassClump(base.x, base.y, compact ? 12 : 17, base.phase + index * .35, compact ? .7 : .9);
+    });
   }
 
   function resize() {
