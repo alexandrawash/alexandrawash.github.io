@@ -311,6 +311,9 @@ if (canvas && hero) {
       plant.rotation.z = Math.sin(time * .7 + plant.userData.phase) * .025;
       plant.userData.flower.rotation.z = Math.sin(time * .8 + plant.userData.phase) * .035;
     });
+    grassGroups.forEach(group => {
+      group.rotation.z = Math.sin(time * .65 + group.userData.phase) * .025;
+    });
     renderer.render(scene, camera);
   }
   animate();
