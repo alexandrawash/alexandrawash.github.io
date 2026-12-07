@@ -342,12 +342,13 @@
         ][index];
         let h = 0;
         for (const [px, ph, width] of profiles) {
-          h += ph * Math.exp(-Math.pow((x - px) / width, 2) * 0.5);
+          h += ph * 1.18 * Math.exp(-Math.pow(Math.abs((x - px) / width), 1.55) * 1.15);
         }
         const ridgeZ = [-88, -132, -185][index];
         const depth = Math.exp(-Math.pow((z - ridgeZ) / (index === 0 ? 36 : 48), 2) * 0.5);
-        const texture = (Math.sin(x * .095 + z * .038) + Math.sin(x * .19 - z * .052) * .42) * 1.6;
-        return 1.5 + h * depth + texture * (0.25 + depth);
+        const texture = (Math.sin(x * .095 + z * .038) + Math.sin(x * .19 - z * .052) * .42) * 2.1;
+        const rockyRidge = Math.sin(x * .31 + z * .075) * 1.1 * depth;
+        return 1.2 + h * depth + texture * (0.25 + depth) + rockyRidge;
       }
 
       function makeRange(index, color, sideColor) {
@@ -361,8 +362,9 @@
             const x = -width / 2 + (i / cols) * width;
             const y = ridgeHeight(x, z, index);
             positions.push(x, y, z);
-            const shade = THREE.MathUtils.clamp(.66 + y / 115 + Math.sin(x * .025) * .06, .55, 1.05);
+            const shade = THREE.MathUtils.clamp(.48 + y / 88 + Math.sin(x * .025) * .12 + Math.cos(z * .07) * .045, .38, 1.08);
             const vertexColor = shadow.clone().lerp(base, shade);
+            if (y > 37 && index > 0) vertexColor.lerp(new THREE.Color('#d8ded6'), THREE.MathUtils.smoothstep(y, 37, 62) * .78);
             colors.push(vertexColor.r, vertexColor.g, vertexColor.b);
             if (i < cols && j < rows) {
               const a = j * (cols + 1) + i;
@@ -388,6 +390,64 @@
       makeRange(2, '#78918c', '#526e6a');
       makeRange(1, '#607d79', '#405d59');
       makeRange(0, '#405f5b', '#294944');
+
+      // Evergreen forests frame the valley, with layered conifer silhouettes at varied heights.
+      const treePositions = [];
+      for (let i = 0; i < 34; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const band = Math.floor(i / 2);
+        const x = side * (54 + ((band * 17) % 49) + Math.sin(band * 2.1) * 7);
+        const z = -24 - ((band * 13) % 56);
+        const ground = ridgeHeight(x, z, 0) + .4;
+        const scale = .72 + ((band * 7) % 9) / 15;
+        treePositions.push({ x, y: ground, z, scale });
+      }
+
+      const treeTiers = [
+        { radius: 2.7, height: 7.2, y: 3.2, color: '#294c3d' },
+        { radius: 2.05, height: 6.0, y: 5.6, color: '#315b48' },
+        { radius: 1.35, height: 4.8, y: 7.7, color: '#3d6a53' }
+      ];
+      const treeGeometry = treeTiers.map(t => new THREE.ConeGeometry(t.radius, t.height, 7, 1));
+      treeTiers.forEach((tier, tierIndex) => {
+        const material = new THREE.MeshStandardMaterial({
+          color: tier.color, roughness: 1, flatShading: true
+        });
+        const forest = new THREE.InstancedMesh(treeGeometry[tierIndex], material, treePositions.length);
+        const dummy = new THREE.Object3D();
+        treePositions.forEach((tree, i) => {
+          dummy.position.set(tree.x, tree.y + tier.y * tree.scale, tree.z);
+          dummy.scale.setScalar(tree.scale);
+          dummy.rotation.y = (i % 5) * .37;
+          dummy.updateMatrix();
+          forest.setMatrixAt(i, dummy.matrix);
+        });
+        forest.instanceMatrix.needsUpdate = true;
+        scene.add(forest);
+      });
+
+      // A few taller foreground spruces add scale and depth along the valley edges.
+      const foregroundTrees = [
+        [-91, -8, -18, 1.45], [88, -8, -22, 1.35],
+        [-77, -8, -35, 1.18], [73, -8, -42, 1.2],
+        [-108, -8, -49, 1.0], [104, -8, -56, 1.05]
+      ];
+      const foreground = new THREE.InstancedMesh(
+        new THREE.ConeGeometry(3.1, 13, 7),
+        new THREE.MeshStandardMaterial({ color: '#203f34', roughness: 1, flatShading: true }),
+        foregroundTrees.length
+      );
+      const treeDummy = new THREE.Object3D();
+      foregroundTrees.forEach(([x, y, z, scale], i) => {
+        treeDummy.position.set(x, ridgeHeight(x, z, 0) + 5.8 * scale, z);
+        treeDummy.scale.setScalar(scale);
+        treeDummy.rotation.y = i * .61;
+        treeDummy.updateMatrix();
+        foreground.setMatrixAt(i, treeDummy.matrix);
+      });
+      foreground.instanceMatrix.needsUpdate = true;
+      scene.add(foreground);
+
 
       // A quiet alpine valley floor gives the forward camera movement a clear sense of depth.
       const valleyGeometry = new THREE.PlaneGeometry(260, 360, 1, 1);
