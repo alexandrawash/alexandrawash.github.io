@@ -399,8 +399,8 @@ if (canvas && hero) {
     welcome.position.y = 10 + we * 90; wMat.opacity = .25 + we * .75;
 
     const p = Math.min(t / 20, 1), e = p * p * (3 - 2 * p);
-    camera.position.set(Math.sin(t * .1) * 2.5, 17 - e * 2.5, 78 - e * 16);
-    camera.lookAt(0, 15, -60);
+    camera.position.set(Math.sin(t * .1) * 2.5, 29 - e * 2.5, 78 - e * 16);
+    camera.lookAt(0, 27, -60);
 
     const ft = t / GT, ph = Math.PI * 2 * ft, bx = -85 + ((t * WALK + 35) % 170), bz = zt(bx);
     // Four distinct footfalls in a natural walking sequence. During stance,
