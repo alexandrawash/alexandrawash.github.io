@@ -278,66 +278,109 @@ if (canvas && hero) {
     setI(pebbles, i, [x, H(x, z) + .09, z], [sz * 1.3, sz * .7, sz], ['#9a8a70', '#8a877f', '#b69a72', '#7a7468'][i % 4]); }
   finish(pebbles, 500);
 
-  /* the bear: a very fluffy black bear. Fur = 16 translucent shells pushed out along the surface normals. Faces +x, walks the trail */
-  const bear = new THREE.Group(), body = new THREE.Group(); bear.add(body);
-  const ball = new THREE.SphereGeometry(1, 28, 20);
-  const bake = (g, p, sc) => g.clone().scale(...sc).translate(...p);
-  const mergeUV = parts => { const P = [], N = [], U = [], I = []; let o = 0;
-    parts.forEach(g => { const pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv;
-      for (let i = 0; i < pa.count; i++) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); N.push(na.getX(i), na.getY(i), na.getZ(i)); U.push(ua.getX(i), ua.getY(i)); }
-      g.index.array.forEach(i => I.push(i + o)); o += pa.count; });
-    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    m.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); m.setIndex(I); return m; };
-  const FT = 128, fc = document.createElement('canvas'); fc.width = fc.height = FT;
-  const fx = fc.getContext('2d'), fd = fx.createImageData(FT, FT);
-  for (let y = 0; y < FT; y++) for (let x = 0; x < FT; x++)
-    fd.data.set([255, 255, 255, Math.min(1, Math.pow(Math.random(), .75) * (.45 + vn(x * .12, y * .12) * 1.1)) * 255], (y * FT + x) * 4);
-  fx.putImageData(fd, 0, 0);
-  const furTex = new THREE.CanvasTexture(fc); furTex.wrapS = furTex.wrapT = THREE.RepeatWrapping; furTex.repeat.set(6, 4);
-  const SH = 16, dk = new THREE.Color('#0b0907'), tipC = new THREE.Color('#4a3f33');
-  const shellMats = Array.from({ length: SH }, (_, i) => new THREE.MeshLambertMaterial({ color: dk.clone().lerp(tipC, Math.pow((i + 1) / SH, 1.4)), map: furTex, alphaTest: (i + 1) / (SH + 1) }));
-  const baseFur = new THREE.MeshLambertMaterial({ color: '#0b0907' });
-  const mkShells = (g0, len, droop) => shellMats.map((_, i) => {
-    const sg = g0.clone(), q = sg.attributes.position, pa = g0.attributes.position, na = g0.attributes.normal, f = (i + 1) / SH, d = len * f, dr = droop * f * f;
-    for (let v = 0; v < q.count; v++) q.setXYZ(v, pa.getX(v) + na.getX(v) * d, pa.getY(v) + na.getY(v) * d - dr, pa.getZ(v) + na.getZ(v) * d);
-    return sg; });
-  const furOn = (parent, g0, sgs) => { const g = new THREE.Group(); parent.add(g); g.add(new THREE.Mesh(g0, baseFur)); sgs.forEach((sg, i) => g.add(new THREE.Mesh(sg, shellMats[i]))); return g; };
-  const solid = (parent, mat, p, sc) => { const o = new THREE.Mesh(ball, mat); o.position.set(...p); o.scale.set(...sc); parent.add(o); };
+  /* adult American black bear: natural proportions, soft fur, gentle expression */
+  const bear = new THREE.Group(), body = new THREE.Group();
+  bear.add(body);
 
-  const gs = (x, c, w) => Math.exp(-Math.pow((x - c) / w, 2));
-  const sculpt = fn => { const g = new THREE.SphereGeometry(1, 44, 30), p = g.attributes.position, n = g.attributes.normal;
-    for (let i = 0; i < p.count; i++) { const o = fn(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, o[0], o[1], o[2]); n.setXYZ(i, o[3], o[4], o[5]); }
-    return g; };
-  const bodyFn = (x, y, z) => { const X = x * 2.7,
-      Ry = 1.2 * (1 + .1 * gs(X, 1.3, .9) - .1 * gs(X, -.1, .9) + .16 * gs(X, -1.5, .9)),
-      Rz = 1.08 * (1 + .1 * gs(X, -1.4, .8) + .08 * gs(X, 1.2, .8) - .05 * gs(X, -.1, .8)),
-      yc = 2.75 + .18 * gs(X, -1.5, .9) - .08 * gs(X, .1, .9), nx = x / 2.7, ny = y / Ry, nz = z / Rz, l = Math.hypot(nx, ny, nz);
-    return [X, yc + y * Ry, z * Rz, nx / l, ny / l, nz / l]; };
-  const bodyGeo = mergeUV([sculpt(bodyFn), bake(ball, [-2.55, 3.0, 0], [.25, .25, .2])]);
-  furOn(body, bodyGeo, mkShells(bodyGeo, .6, .12));
-  const head = new THREE.Group(); head.position.set(2.35, 2.8, 0); body.add(head);
-  const headFn = (x, y, z) => { const tp = 1 - .5 * sm(.1, 1, x), ax = .85 + .6 * sm(.2, 1, x), Ry = .72 * tp, Rz = .7 * tp * (1 + .3 * gs(x, -.2, .5)),
-      nx = x / ax, ny = y / Ry, nz = z / Rz, l = Math.hypot(nx, ny, nz);
-    return [x * ax, y * Ry, z * Rz, nx / l, ny / l, nz / l]; };
-  const headGeo = mergeUV([sculpt(headFn), bake(ball, [-.12, .65, .45], [.26, .26, .15]), bake(ball, [-.12, .65, -.45], [.26, .26, .15])]);
-  furOn(head, headGeo, mkShells(headGeo, .32, .04));
-  solid(head, new THREE.MeshLambertMaterial({ color: '#7a6650' }), [1.15, -.1, 0], [.38, .3, .32]);
-  solid(head, new THREE.MeshStandardMaterial({ color: '#0a0a0a', roughness: .3 }), [1.5, -.04, 0], [.13, .11, .15]);
-  for (const sd of [-1, 1]) solid(head, new THREE.MeshStandardMaterial({ color: '#050505', roughness: .2 }), [.5, .2, sd * .5], [.07, .07, .07]);
-  const upG = mergeUV([bake(ball, [0, -.4, 0], [.42, .62, .4])]);
-  const loG = mergeUV([bake(ball, [0, -.45, 0], [.3, .58, .3]), bake(ball, [.16, -.95, 0], [.55, .28, .42])]);
-  const upS = mkShells(upG, .4, .05), loS = mkShells(loG, .4, .05), legs = [];
-  [[1.45, .62, .75], [1.45, -.62, .25], [-1.4, .62, .5], [-1.4, -.62, 0]].forEach(([lx, lz, off]) => {
-    const hip = new THREE.Group(); hip.position.set(lx, 2.05, lz); body.add(hip); furOn(hip, upG, upS);
-    const knee = new THREE.Group(); knee.position.set(0, -.85, 0); hip.add(knee); furOn(knee, loG, loS);
-    legs.push({ hip, knee, off });
+  // A subtle hand-painted fur texture gives the coat fine directional detail
+  // without the spiky, translucent shell effect of the previous model.
+  const furCanvas = document.createElement('canvas');
+  furCanvas.width = 512; furCanvas.height = 512;
+  const furCtx = furCanvas.getContext('2d');
+  furCtx.fillStyle = '#211a16'; furCtx.fillRect(0, 0, 512, 512);
+  let furSeed = 29;
+  const furRand = () => { furSeed = (furSeed * 16807) % 2147483647; return furSeed / 2147483647; };
+  for (let i = 0; i < 11500; i++) {
+    const x = furRand() * 512, y = furRand() * 512;
+    const light = furRand() > .58;
+    furCtx.strokeStyle = light
+      ? `rgba(116,91,69,${.035 + furRand() * .075})`
+      : `rgba(4,4,4,${.08 + furRand() * .12})`;
+    furCtx.lineWidth = .45 + furRand() * 1.1;
+    furCtx.beginPath(); furCtx.moveTo(x, y);
+    furCtx.quadraticCurveTo(x + (furRand() - .5) * 2, y + 2, x + (furRand() - .5) * 3, y + 4 + furRand() * 5);
+    furCtx.stroke();
+  }
+  const furTexture = new THREE.CanvasTexture(furCanvas);
+  furTexture.wrapS = furTexture.wrapT = THREE.RepeatWrapping;
+  furTexture.repeat.set(2.5, 2);
+  const coat = new THREE.MeshStandardMaterial({
+    color: '#211a16', map: furTexture, bumpMap: furTexture,
+    bumpScale: .035, roughness: .94
   });
-  const GA = .45, GT = 1.2, DUTY = .65, footX = a => .85 * Math.sin(a) + .85 * Math.sin(.2 * a);
-  const WALK = (footX(GA) - footX(-GA)) * 2 / (DUTY * GT);
-  bear.scale.setScalar(2); scene.add(bear);
-  const bShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .35, depthWrite: false }));
-  bShadow.scale.set(6.4, 1, 2.8); scene.add(bShadow);
+  const warmCoat = new THREE.MeshStandardMaterial({ color: '#30241c', roughness: .96 });
+  const muzzleMat = new THREE.MeshStandardMaterial({ color: '#554237', roughness: .9 });
+  const noseMat = new THREE.MeshStandardMaterial({ color: '#100e0d', roughness: .28 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: '#17100c', roughness: .22 });
+  const eyeGlint = new THREE.MeshBasicMaterial({ color: '#f3dfbd' });
 
+  const sphere = new THREE.SphereGeometry(1, 32, 24);
+  const bearPart = (parent, material, position, scale, geometry = sphere) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...position); mesh.scale.set(...scale);
+    mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+    return mesh;
+  };
+
+  // Deep chest, broad shoulders, gently sloping back, and rounded hindquarters.
+  bearPart(body, coat, [-.12, 1.55, 0], [1.42, .82, .68]);
+  bearPart(body, coat, [.48, 1.72, 0], [.88, .87, .72]);
+  bearPart(body, warmCoat, [-.88, 1.58, 0], [.68, .7, .65]);
+  bearPart(body, coat, [.72, 1.28, 0], [.55, .55, .59]);
+
+  // Small rounded tail, mostly tucked into the rump.
+  bearPart(body, coat, [-1.48, 1.48, 0], [.2, .2, .2]);
+
+  // Adult-sized head with a broad forehead and softly tapered muzzle.
+  const head = new THREE.Group();
+  head.position.set(1.12, 2.02, 0);
+  body.add(head);
+  bearPart(head, coat, [.12, .12, 0], [.68, .62, .59]);
+  bearPart(head, coat, [.43, -.06, 0], [.48, .43, .46]);
+  // Rounded ears sit high on the head, with dark inner fur.
+  for (const side of [-1, 1]) {
+    bearPart(head, coat, [-.18, .62, side * .43], [.22, .25, .2]);
+    bearPart(head, warmCoat, [-.12, .65, side * .565], [.105, .13, .045]);
+  }
+  // Soft muzzle and nose; the nose points forward along +X.
+  bearPart(head, muzzleMat, [.78, -.17, 0], [.43, .29, .34]);
+  bearPart(head, warmCoat, [.91, -.28, 0], [.27, .17, .25]);
+  const nose = bearPart(head, noseMat, [1.13, -.12, 0], [.17, .13, .2]);
+  // Eyes are set into the fur on either side, with tiny natural catchlights.
+  for (const side of [-1, 1]) {
+    bearPart(head, eyeMat, [.48, .19, side * .505], [.075, .085, .045]);
+    bearPart(head, eyeGlint, [.505, .225, side * .544], [.022, .022, .012]);
+  }
+
+  // Four sturdy adult legs, articulated at shoulder/hip and knee.
+  const upperLegGeo = new THREE.SphereGeometry(1, 24, 18);
+  const lowerLegGeo = new THREE.SphereGeometry(1, 24, 18);
+  const legs = [];
+  [[.72, .48, 0], [.72, -.48, .12], [-.92, .48, .18], [-.92, -.48, .3]].forEach(([lx, lz, off], i) => {
+    const hip = new THREE.Group();
+    hip.position.set(lx, 1.25, lz); body.add(hip);
+    bearPart(hip, coat, [0, -.34, 0], [.34, .64, .32], upperLegGeo);
+    const knee = new THREE.Group();
+    knee.position.set(0, -.68, 0); hip.add(knee);
+    bearPart(knee, coat, [.02, -.29, 0], [.29, .58, .28], lowerLegGeo);
+    // Broad, rounded paws with subtle toe definition.
+    bearPart(knee, warmCoat, [.22, -.58, 0], [.42, .2, .34]);
+    for (let toe = -1; toe <= 1; toe++) {
+      bearPart(knee, coat, [.48, -.57, toe * .14], [.12, .105, .09]);
+    }
+    legs.push({ hip, knee, off: off + i * .13 });
+  });
+
+  const GA = .34, GT = 1.35, DUTY = .64;
+  const footX = a => .62 * Math.sin(a) + .22 * Math.sin(2 * a);
+  const WALK = (footX(GA) - footX(-GA)) * 2 / (DUTY * GT);
+  bear.scale.setScalar(1.48);
+  scene.add(bear);
+  const bShadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .28, depthWrite: false })
+  );
+  bShadow.scale.set(3.3, 1, 1.65); scene.add(bShadow);
   function resize() { const w = hero.clientWidth, h = hero.clientHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false); }
   new ResizeObserver(resize).observe(hero); resize();
 
