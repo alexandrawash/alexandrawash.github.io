@@ -324,6 +324,7 @@ if (canvas && hero) {
   const flowerColors=['#e6d6c2','#e5c34f','#a7a9d6','#d48c91','#f0eee2'];
   const flowerMat=flowerColors.map(color=>new THREE.MeshBasicMaterial({color}));
   const flowers=flowerMat.map(mat=>new THREE.InstancedMesh(new THREE.SphereGeometry(.22,7,5),mat,520));
+  const flowerCounts=flowerMat.map(()=>0);
   const grass=new THREE.InstancedMesh(
     new THREE.ConeGeometry(.075,.8,4),
     new THREE.MeshStandardMaterial({color:'#78915a',roughness:1}),
@@ -341,17 +342,19 @@ if (canvas && hero) {
       dummy.updateMatrix();grass.setMatrixAt(ng++,dummy.matrix);
     }
     if(random()<.22 && nf<520){
-      const idx=Math.floor(random()*flowers.length),m=flowers[idx];
-      dummy.position.set(x,y+.45,z);
-      const s=.55+random()*.7;
-      dummy.scale.set(s,s*.8,s);
-      dummy.rotation.y=random()*6.28;
-      dummy.updateMatrix();m.setMatrixAt(m.count++,dummy.matrix);
-      nf++;
+      const idx=Math.floor(random()*flowers.length),m=flowers[idx],fi=flowerCounts[idx];
+      if(fi<520){
+        dummy.position.set(x,y+.45,z);
+        const s=.55+random()*.7;
+        dummy.scale.set(s,s*.8,s);
+        dummy.rotation.y=random()*6.28;
+        dummy.updateMatrix();m.setMatrixAt(fi,dummy.matrix);
+        flowerCounts[idx]++;nf++;
+      }
     }
   }
   grass.count=ng;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
-  flowers.forEach(m=>{m.instanceMatrix.needsUpdate=true;scene.add(m);});
+  flowers.forEach((m,i)=>{m.count=flowerCounts[i];m.instanceMatrix.needsUpdate=true;scene.add(m);});
 
   // A few thin cloud banks drift slowly across the high ridgeline.
   const cloudCanvas=document.createElement('canvas');
