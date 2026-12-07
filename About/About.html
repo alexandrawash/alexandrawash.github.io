@@ -170,21 +170,27 @@ h1 {
 .info-card h2 { margin:0 0 12px; color:var(--forest); font-size:1.25rem; }
 .info-card p { margin:0 0 12px; }
 .info-card p:last-child { margin-bottom:0; }
-.about-card-layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 190px;
-  gap:22px;
-  align-items:start;
+.photo-card {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
 }
-.about-photo {
+.photo-card img {
   display:block;
   width:100%;
-  aspect-ratio:3 / 4;
+  aspect-ratio:1 / 1;
   object-fit:cover;
   object-position:center;
   border:1px solid rgba(32,59,50,.14);
-  border-radius:14px;
-  box-shadow:0 8px 22px rgba(32,59,50,.10);
+  border-radius:13px;
+}
+.photo-card p {
+  margin:0;
+  color:var(--forest);
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem;
+  font-weight:600;
+  text-align:center;
 }
 .skills-label {
   display:block;
@@ -284,7 +290,6 @@ footer p { margin:4px 0; }
   .page-content { width:min(100% - 32px,560px); margin-bottom:45px; }
   .info-grid { grid-template-columns:1fr; gap:14px; }
   .info-card { padding:24px; }
-  .about-card-layout { grid-template-columns:minmax(0,1fr) 130px; gap:14px; }
   .adventure-feature { grid-template-columns:1fr; padding:24px; gap:20px; }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -322,18 +327,18 @@ footer p { margin:4px 0; }
     <div class="info-grid">
       <article class="info-card">
         <span class="card-symbol" aria-hidden="true">✳</span>
-        <div class="about-card-layout">
-          <div>
-            <h2>About Me</h2>
-            <p>I do a little bit of everything! On this page, you'll primarily find my research.</p>
-            <p>I'm currently studying at the University of Colorado Boulder and work for La Sportiva and Sap's Originals. I'm passionate about the outdoors, numbers, people, and endurance sport nutrition.</p>
-            <span class="skills-label">My Toolkit</span>
-            <div class="skill-list" aria-label="Technical skills">
-              <span>Excel</span><span>Python</span><span>R</span><span>QGIS</span><span>ArcGIS Pro</span><span>HTML</span>
-            </div>
-          </div>
-          <img class="about-photo" src="../Adventures/Photos/KelsoRidgeSelfie.jpeg" alt="Alexandra at Kelso Ridge">
+        <h2>About Me</h2>
+        <p>I do a little bit of everything! On this page, you'll primarily find my research.</p>
+        <p>I'm currently studying at the University of Colorado Boulder and work for La Sportiva and Sap's Originals. I'm passionate about the outdoors, numbers, people, and endurance sport nutrition.</p>
+        <span class="skills-label">My Toolkit</span>
+        <div class="skill-list" aria-label="Technical skills">
+          <span>Excel</span><span>Python</span><span>R</span><span>QGIS</span><span>ArcGIS Pro</span><span>HTML</span>
         </div>
+      </article>
+
+      <article class="info-card photo-card">
+        <img src="../Adventures/Photos/KelsoRidgeSelfie.jpeg" alt="Alexandra at Kelso Ridge">
+        <p>Kelso Ridge</p>
       </article>
 
       <article class="info-card">
