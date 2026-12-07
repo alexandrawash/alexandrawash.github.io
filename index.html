@@ -375,12 +375,12 @@ if (canvas && hero) {
 
   // A steady, relaxed bear walk. Each paw has its own footfall timing;
   // planted paws travel backward beneath the body before lifting and resetting.
-  const GT = 1.25;
-  const WALK = 1.65 / GT;
+  const GT = 1.15;
+  const WALK = 2.0 / GT;
   const LEG_PHASES = [.25, .75, 0, .5];
   const STRIDE = .34, STANCE = .68;
   const UPPER = .68, LOWER = .58;
-  bear.scale.setScalar(1.78);
+  bear.scale.setScalar(2.1);
   scene.add(bear);
   const bShadow = new THREE.Mesh(
     new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2),
