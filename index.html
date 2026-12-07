@@ -157,6 +157,37 @@ if (canvas && hero) {
   const welcome = new THREE.Mesh(new THREE.PlaneGeometry(240, 54), wMat);
   welcome.position.set(0, 10, -105); welcome.renderOrder = 10; scene.add(welcome);
 
+  /* A delicate leafy garland beneath the welcome lettering */
+  const lc = document.createElement('canvas'); lc.width = 1200; lc.height = 180;
+  const lx = lc.getContext('2d');
+  lx.lineCap = 'round'; lx.lineJoin = 'round';
+  lx.beginPath(); lx.moveTo(115, 100);
+  lx.bezierCurveTo(360, 72, 820, 128, 1085, 94);
+  lx.strokeStyle = '#496b4c'; lx.lineWidth = 7; lx.stroke();
+  const drawLeaf = (x, y, angle, length, color) => {
+    lx.save(); lx.translate(x, y); lx.rotate(angle);
+    lx.beginPath(); lx.moveTo(0, 0);
+    lx.quadraticCurveTo(length * .48, -length * .72, length, 0);
+    lx.quadraticCurveTo(length * .48, length * .72, 0, 0);
+    lx.fillStyle = color; lx.fill();
+    lx.beginPath(); lx.moveTo(2, 0); lx.quadraticCurveTo(length * .48, 0, length - 3, 0);
+    lx.strokeStyle = 'rgba(239,239,205,.58)'; lx.lineWidth = 2.2; lx.stroke();
+    lx.restore();
+  };
+  const leafColors = ['#355d43', '#52794f', '#6e8b59', '#416c4c'];
+  for (let i = 0; i < 13; i++) {
+    const x = 145 + i * 76;
+    const y = 100 + Math.sin(i * .58) * 12;
+    const angle = i % 2 === 0 ? -.78 : Math.PI + .78;
+    const color = leafColors[i % leafColors.length];
+    drawLeaf(x, y, angle, 43 + (i % 3) * 5, color);
+    if (i % 2 === 0) drawLeaf(x + 22, y + 2, 1.05, 27, leafColors[(i + 2) % leafColors.length]);
+  }
+  const lTex = new THREE.CanvasTexture(lc); lTex.colorSpace = THREE.SRGBColorSpace;
+  const lMat = new THREE.MeshBasicMaterial({ map: lTex, transparent: true, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
+  const leafGarland = new THREE.Mesh(new THREE.PlaneGeometry(112, 16.8), lMat);
+  leafGarland.position.set(0, 34, -104); leafGarland.renderOrder = 11; scene.add(leafGarland);
+
   /* terrain: jagged granite peaks, snow patches, tundra, forest */
   const geo = new THREE.PlaneGeometry(400, 280, 320, 224); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -414,6 +445,7 @@ if (canvas && hero) {
 
     const wp = reduceMotion ? 1 : Math.min(t / 1.5, 1), we = wp * wp * (3 - 2 * wp);
     welcome.position.y = 10 + we * 45; wMat.opacity = .25 + we * .75;
+    leafGarland.position.y = 34 + we * 45; lMat.opacity = .25 + we * .75;
 
     const p = Math.min(t / 20, 1), e = p * p * (3 - 2 * p);
     camera.position.set(Math.sin(t * .1) * 2.5, 29 - e * 2.5, 78 - e * 16);
