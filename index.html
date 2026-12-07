@@ -396,7 +396,7 @@ if (canvas && hero) {
     const t = reduceMotion ? 20 : clock.getElapsedTime();
 
     const wp = reduceMotion ? 1 : Math.min(t / 4.4, 1), we = wp * wp * (3 - 2 * wp);
-    welcome.position.y = 10 + we * 90; wMat.opacity = .25 + we * .75;
+    welcome.position.y = 10 + we * 45; wMat.opacity = .25 + we * .75;
 
     const p = Math.min(t / 20, 1), e = p * p * (3 - 2 * p);
     camera.position.set(Math.sin(t * .1) * 2.5, 29 - e * 2.5, 78 - e * 16);
