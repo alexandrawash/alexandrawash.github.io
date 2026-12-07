@@ -187,10 +187,17 @@ h1 {
 .photo-card p {
   margin:0;
   color:var(--forest);
-  font-family:'Playfair Display',serif;
-  font-size:1.15rem;
-  font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  font-size:1rem;
+  font-weight:700;
   text-align:center;
+}
+.photo-card .photo-coordinates {
+  margin-top:-8px;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:500;
+  letter-spacing:.035em;
 }
 .skills-label {
   display:block;
@@ -338,7 +345,8 @@ footer p { margin:4px 0; }
 
       <article class="info-card photo-card">
         <img src="../Adventures/Photos/IMG_5008.jpeg" alt="Alexandra at Kelso Ridge">
-        <p>Kelso Ridge</p>
+        <p class="photo-caption">Kelso Ridge</p>
+        <p class="photo-coordinates">39.64280° N · 105.82080° W</p>
       </article>
 
       <article class="info-card">
