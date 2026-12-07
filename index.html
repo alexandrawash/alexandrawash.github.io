@@ -136,9 +136,9 @@ if (canvas && hero) {
   wx.strokeStyle = '#fff8e9'; wx.shadowColor = 'rgba(21,43,39,.42)'; wx.shadowBlur = 18; wx.shadowOffsetY = 8; wx.strokeText('WELCOME!', 800, 178);
   wx.shadowColor = 'transparent'; wx.fillStyle = 'rgba(255,248,233,.1)'; wx.fillText('WELCOME!', 800, 178);
   const wTex = new THREE.CanvasTexture(wc); wTex.colorSpace = THREE.SRGBColorSpace;
-  const wMat = new THREE.MeshBasicMaterial({ map: wTex, transparent: true, depthWrite: false, fog: false, toneMapped: false });
+  const wMat = new THREE.MeshBasicMaterial({ map: wTex, transparent: true, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
   const welcome = new THREE.Mesh(new THREE.PlaneGeometry(240, 54), wMat);
-  welcome.position.set(0, 10, -205); scene.add(welcome);
+  welcome.position.set(0, 10, -105); welcome.renderOrder = 10; scene.add(welcome);
 
   /* terrain: jagged granite peaks, snow patches, tundra, forest */
   const geo = new THREE.PlaneGeometry(400, 280, 320, 224); geo.rotateX(-Math.PI / 2);
