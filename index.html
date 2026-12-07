@@ -250,6 +250,10 @@
     const canvas = document.querySelector('#mountain-scene');
     const hero = document.querySelector('.hero');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = document.querySelector('nav');
+    if (nav && !reduceMotion) {
+      nav.addEventListener('animationend', () => { nav.style.pointerEvents = 'auto'; }, { once: true });
+    }
 
     if (canvas && hero) {
       const scene = new THREE.Scene();
@@ -356,7 +360,7 @@
         const rockyRidge = Math.sin(x * .31 + z * .075) * 1.1 * depth;
         const terrainHeight = 1.2 + h * depth + texture * (0.25 + depth) + rockyRidge;
         if (index === 0) {
-          const corridorX = Math.exp(-Math.pow(x / 25, 2));
+          const corridorX = Math.exp(-Math.pow(x / 38, 2));
           const corridorZ = 1 - THREE.MathUtils.smoothstep(Math.abs(z + 8), 36, 68);
           const corridor = corridorX * corridorZ;
           return THREE.MathUtils.lerp(terrainHeight, -1.52, corridor);
