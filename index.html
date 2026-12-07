@@ -371,11 +371,13 @@ if (canvas && hero) {
     legs.push({ hip, knee, off: off + i * .13 });
   });
 
-  // A relaxed but purposeful four-beat bear walk, with each paw landing
-  // separately and the body carrying forward at a natural, steady pace.
-  const GA = .23, GT = 1.25;
+  // A steady, relaxed bear walk. Each paw has its own footfall timing;
+  // planted paws travel backward beneath the body before lifting and resetting.
+  const GT = 1.25;
   const WALK = 1.65 / GT;
-  const LEG_PHASES = [0, .5, .25, .75];
+  const LEG_PHASES = [.25, .75, 0, .5];
+  const STRIDE = .34, STANCE = .68;
+  const UPPER = .68, LOWER = .58;
   bear.scale.setScalar(1.78);
   scene.add(bear);
   const bShadow = new THREE.Mesh(
@@ -399,27 +401,48 @@ if (canvas && hero) {
     camera.lookAt(0, 15, -60);
 
     const ft = t / GT, ph = Math.PI * 2 * ft, bx = -85 + ((t * WALK + 35) % 170), bz = zt(bx);
-    // Four-beat footfalls: the paws are staggered instead of moving as
-    // rigid diagonal pairs. A rounded swing arc softens each step.
+    // Four distinct footfalls in a natural walking sequence. During stance,
+    // each paw stays planted relative to the ground as the body passes over it.
+    // During swing, the paw lifts, arcs forward, and lands softly.
     legs.forEach((l, i) => {
       const phase = (ft + LEG_PHASES[i]) % 1;
-      const cycle = phase * Math.PI * 2;
-      const stride = Math.cos(cycle);
-      const lift = Math.pow(Math.max(0, Math.sin(cycle)), 1.35);
-      l.hip.rotation.z = GA * stride;
-      l.knee.rotation.z = -.045 + lift * .43;
+      let footX, footLift = 0;
+      if (phase < STANCE) {
+        const u = phase / STANCE;
+        footX = STRIDE - 2 * STRIDE * u;
+      } else {
+        const u = (phase - STANCE) / (1 - STANCE);
+        const eased = u * u * (3 - 2 * u);
+        footX = -STRIDE + 2 * STRIDE * eased;
+        footLift = .17 * Math.pow(Math.sin(Math.PI * u), .8);
+      }
+
+      // Two-link inverse kinematics bends the knee to reach the paw target,
+      // instead of rotating the whole leg through a fixed mechanical arc.
+      const footY = -.94 + footLift;
+      const d = THREE.MathUtils.clamp(Math.hypot(footX, footY), .2, UPPER + LOWER - .001);
+      const theta = Math.atan2(footY, footX);
+      const a = Math.acos(THREE.MathUtils.clamp((UPPER * UPPER + d * d - LOWER * LOWER) / (2 * UPPER * d), -1, 1));
+      const upperAngle = theta - a;
+      const kneeX = UPPER * Math.cos(upperAngle);
+      const kneeY = UPPER * Math.sin(upperAngle);
+      const lowerAngle = Math.atan2(footY - kneeY, footX - kneeX);
+      l.hip.rotation.z = upperAngle + Math.PI / 2;
+      l.knee.rotation.z = lowerAngle - upperAngle;
     });
-    // Gentle weight transfer through the shoulders and hips, with a quiet
-    // head counter-motion and a small natural rise/fall on each pair of steps.
-    bear.position.set(bx, H(bx, bz) + .56 + (1 - Math.cos(ph * 2)) * .018, bz);
+
+    // Subtle shoulder-to-hip weight roll, a soft rise and fall, and a head
+    // that counterbalances the body rather than bobbing independently.
+    const weight = Math.sin(ph * 2);
+    bear.position.set(bx, H(bx, bz) + .56 + (1 - Math.cos(ph * 2)) * .012, bz);
     bear.rotation.y = -Math.atan2(zt(bx + 1) - bz, 1);
     bShadow.position.set(bx + .3, H(bx, bz) + .14, bz); bShadow.rotation.y = bear.rotation.y;
-    body.position.z = Math.sin(ph + .6) * .075;
-    body.rotation.y = Math.sin(ph + 2.2) * .045;
-    body.rotation.x = Math.sin(ph * 2 + .3) * .018;
-    body.rotation.z = -.012 + Math.sin(ph + .5) * .022;
-    head.rotation.y = -Math.sin(ph + .4) * .055;
-    head.rotation.z = -.045 + Math.sin(ph * 2 + .8) * .018;
+    body.position.z = Math.sin(ph + .6) * .055;
+    body.rotation.y = Math.sin(ph + 2.2) * .035;
+    body.rotation.x = Math.sin(ph * 2 + .3) * .012;
+    body.rotation.z = -.012 + weight * .018;
+    head.rotation.y = -Math.sin(ph + .4) * .045;
+    head.rotation.z = -.045 + Math.sin(ph * 2 + .8) * .014;
 
     clouds.forEach(cl => { cl.position.x += cl.userData.v; });
     riffles.material.opacity = .45 + (Math.sin(t * 2.4) + 1) * .1;
