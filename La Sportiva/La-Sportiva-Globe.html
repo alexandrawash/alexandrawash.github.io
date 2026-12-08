@@ -106,7 +106,7 @@ const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earthMat);globe.ad
 const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.012,64,48),new THREE.MeshBasicMaterial({color:0x7ab9d2,transparent:true,opacity:.12,side:THREE.BackSide}));globe.add(atmosphere);
 const markerMeshes=[];
 function vec(lat,lon,r=1.014){const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
-function makeMarkers(){for(const p of places){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,16,12),new THREE.MeshBasicMaterial({color:0xd7e7ae}));m.position.copy(vec(p.lat,p.lon,1.018));m.userData.place=p;globe.add(m);markerMeshes.push(m);}}
+function makeMarkers(){for(const p of places){const marker=new THREE.Group();marker.position.copy(vec(p.lat,p.lon,1.018));const halo=new THREE.Mesh(new THREE.SphereGeometry(.052,20,16),new THREE.MeshBasicMaterial({color:0xd7e7ae,transparent:true,opacity:.22,depthWrite:false}));const core=new THREE.Mesh(new THREE.SphereGeometry(.027,20,16),new THREE.MeshBasicMaterial({color:0xf5f2e9}));const center=new THREE.Mesh(new THREE.SphereGeometry(.012,16,12),new THREE.MeshBasicMaterial({color:0x526f48}));marker.add(halo,core,center);marker.userData.place=p;marker.userData.hitTarget=core;globe.add(marker);markerMeshes.push(core);core.userData.place=p;}}
 makeMarkers();
 let drag=false,moved=false,lastX=0,lastY=0,zoom=4.25,active=places[0],zooming=false,introStart=performance.now();
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
