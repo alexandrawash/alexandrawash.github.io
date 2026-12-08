@@ -104,12 +104,12 @@ const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<2200;i++){cons
 const globe=new THREE.Group();scene.add(globe);
 const loader=new THREE.TextureLoader();
 const earthTexture=loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');earthTexture.colorSpace=THREE.SRGBColorSpace;const earthMat=new THREE.MeshStandardMaterial({map:earthTexture,roughness:1,color:0xffffff});
-const marsTexture=loader.load('https://threejs.org/examples/textures/planets/mars_1k_color.jpg');marsTexture.colorSpace=THREE.SRGBColorSpace;const marsMat=new THREE.MeshStandardMaterial({map:marsTexture,color:0xffa05a,roughness:1,metalness:0,emissive:0x9b3510,emissiveIntensity:.72});
+const marsTexture=loader.load('https://threejs.org/examples/textures/planets/mars_1k_color.jpg');marsTexture.colorSpace=THREE.SRGBColorSpace;const marsMat=new THREE.MeshStandardMaterial({map:marsTexture,color:0xffffff,roughness:1,metalness:0});
 const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earthMat);globe.add(sphere);
 const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.012,64,48),new THREE.MeshBasicMaterial({color:0x7ab9d2,transparent:true,opacity:.12,side:THREE.BackSide}));globe.add(atmosphere);
 const marsHero=new THREE.Group();scene.add(marsHero);marsHero.position.set(1.62,.92,-1.55);marsHero.scale.setScalar(.34);
 const marsHeroSphere=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),marsMat);marsHero.add(marsHeroSphere);
-const marsGlow=new THREE.Mesh(new THREE.SphereGeometry(1.045,48,32),new THREE.MeshBasicMaterial({color:0xc66c43,transparent:true,opacity:.12,side:THREE.BackSide}));marsHero.add(marsGlow);
+const marsGlow=new THREE.Mesh(new THREE.SphereGeometry(1.018,48,32),new THREE.MeshBasicMaterial({color:0xc66c43,transparent:true,opacity:.035,side:THREE.BackSide}));marsHero.add(marsGlow);
 const marsLabel=document.createElement('div');marsLabel.className='mars-object-label';marsLabel.textContent='MARS';marsLabel.style.display='none';document.querySelector('#space-stage').appendChild(marsLabel);
 const markerMeshes=[];
 function vec(lat,lon,r=1.014){const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
