@@ -13,32 +13,23 @@
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; min-height:100vh; background:var(--alpine-blue); color:var(--text); font-family:'DM Sans',sans-serif; line-height:1.75; }
-header { min-height:82px; padding:16px 7%; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
-.brand { color:var(--forest); text-decoration:none; font-size:1rem; font-weight:700; letter-spacing:.02em; }
-.nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; transition:background .2s,color .2s,transform .2s; }
-.nav a:hover,.nav a[aria-current="page"] { background:var(--forest); color:var(--cream); }
-.nav a:hover { transform:translateY(-2px); }
-.hero { padding:64px 7% 46px; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; }
-.hero::before,.hero::after { content:""; position:absolute; width:280px; height:280px; border:1px solid rgba(82,111,72,.16); border-radius:50%; pointer-events:none; }
-.hero::before { left:-155px; top:-145px; box-shadow:0 0 0 24px rgba(82,111,72,.035),0 0 0 49px rgba(82,111,72,.025); }
-.hero::after { right:-155px; bottom:-165px; box-shadow:0 0 0 24px rgba(82,111,72,.035),0 0 0 49px rgba(82,111,72,.025); }
-.hero-content { position:relative; z-index:1; max-width:900px; }
-.eyebrow { color:var(--stem); font-size:.75rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
+#space-stage{height:100svh;min-height:620px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#193b4b 0,#0b1b2b 48%,#050b16 100%);isolation:isolate}
+#globe-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:0}#globe-canvas:active{cursor:grabbing}
+.stage-header{position:absolute;z-index:5;top:0;left:0;right:0;min-height:82px;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(4,12,22,.7),transparent)}
+.brand{color:#f5f2e9;text-decoration:none;font-size:1rem;font-weight:700;letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid rgba(245,242,233,.4);border-radius:999px;background:rgba(8,23,33,.4);backdrop-filter:blur(8px);color:#f5f2e9;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.9px;transition:background .2s,color .2s,transform .2s}.nav a:hover,.nav a[aria-current="page"]{background:#f5f2e9;color:var(--forest)}.nav a:hover{transform:translateY(-2px)}
+.stage-copy{position:absolute;z-index:2;left:7%;bottom:13%;max-width:560px;pointer-events:none;color:#f5f2e9;text-shadow:0 2px 20px rgba(0,0,0,.5)}.stage-copy .eyebrow{color:#c4d9c2}.stage-copy h1{font-size:clamp(2.8rem,6vw,5.4rem);color:#fffaf0;margin:12px 0;line-height:1.05;letter-spacing:-.055em}.stage-copy p{font-size:clamp(1rem,2vw,1.2rem);color:#e2e9e6;margin:0;max-width:480px}
+.mars-object-label{position:absolute;z-index:2;right:16%;top:20%;color:#f1c2a0;font-size:10px;font-weight:700;letter-spacing:.2em;text-shadow:0 2px 12px #000;pointer-events:none}.mars-callout{position:absolute;z-index:3;right:7%;top:24%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 18px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(7,18,30,.48);backdrop-filter:blur(10px);color:#fffaf0;box-shadow:0 12px 35px rgba(0,0,0,.18)}.mars-callout>span{font-size:9px;letter-spacing:.16em;color:#c7d4d2;font-weight:700}.mars-callout strong{font:600 17px 'Playfair Display',serif}
+.eyebrow{color:var(--stem);font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.globe-hint{position:absolute;z-index:3;bottom:24px;left:0;right:0;text-align:center;color:#d6e3e9;font-size:10px;letter-spacing:.12em;pointer-events:none}
+
 h1,h2,h3 { font-family:'Playfair Display',serif; color:var(--forest); font-weight:600; }
 button,input,select,textarea { font-family:'DM Sans',sans-serif; }
 .info-panel,.info-panel p,.sources a,.meta strong,.meta small,.status,.panel-kicker,.globe-hint { font-family:'DM Sans',sans-serif; }
 h1 { margin:12px 0 16px; line-height:1.2; font-size:clamp(2.8rem,7vw,5.4rem); letter-spacing:-.06em; }
 .hero p { max-width:760px; margin:0 auto; color:#405a4a; font-family:'DM Sans',sans-serif; font-weight:500; font-size:clamp(1.05rem,2.2vw,1.25rem); line-height:1.65; }
-main{max-width:1400px;margin:auto;padding:26px 4% 70px}
-.explorer{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);gap:22px;align-items:stretch}
-.visual-panel,.info-panel{background:#fffdf7;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 35px rgba(24,46,39,.06)}
-.visual-head{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+main{max-width:1050px;margin:auto;padding:44px 4% 80px}.explorer{display:block}.info-panel{background:#fffdf7;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 35px rgba(24,46,39,.06)}
 .mars-launch,.zoom-feature{border:1px solid rgba(32,59,50,.42);background:var(--forest);color:var(--cream);border-radius:30px;padding:11px 17px;font:700 10px 'DM Sans',sans-serif;letter-spacing:.09em;cursor:pointer;transition:transform .2s,background .2s}.mars-launch:hover,.zoom-feature:hover{transform:translateY(-2px);background:var(--deep)}.mars-launch span,.zoom-feature span{margin-left:7px;font-size:13px}.zoom-feature{align-self:flex-start;margin:2px 0 18px;padding:12px 17px;font-size:11px;letter-spacing:.04em}
-#globe-wrap{height:570px;position:relative;background:radial-gradient(ellipse at 50% 46%,#254c4a 0,#122a2b 55%,#0c1b20 100%);overflow:hidden}
-#globe-canvas{width:100%;height:100%;display:block;cursor:grab}#globe-canvas:active{cursor:grabbing}
-.globe-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#d6e3d9;font-size:11px;letter-spacing:.04em;pointer-events:none}
-
 .info-panel{padding:25px;display:flex;flex-direction:column;min-height:620px}
 .panel-kicker{color:var(--stem);font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
 .info-panel h2{font-size:2.15rem;line-height:1.15;margin:8px 0 12px}
@@ -49,36 +40,31 @@ main{max-width:1400px;margin:auto;padding:26px 4% 70px}
 .sources{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}.sources h3{font:700 11px 'DM Sans';letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}.sources a{display:block;color:var(--stem);font-size:12px;text-decoration:underline;text-underline-offset:3px;margin:6px 0}
 .disclaimer{font-size:11px!important;color:#7b837b!important;margin-top:12px!important}
 footer { padding:25px 7%; background:var(--deep); color:#e8e8dc; text-align:center; font-size:.85rem; } footer p { margin:4px 0; }
-@media(max-width:900px){.explorer{grid-template-columns:1fr}.info-panel{min-height:unset}#globe-wrap{height:480px}}
-@media(max-width:700px){header{justify-content:center;padding:18px 5%}.nav{justify-content:center;gap:7px}.nav a{min-height:36px;padding:0 12px;font-size:9px}.hero{padding:52px 6% 34px}}
-@media(max-width:560px){main{padding:18px 3% 45px}#globe-wrap{height:390px}.visual-head{padding:14px}.info-panel{padding:20px}.mars-launch{padding:9px 12px;font-size:9px}}
+@media(max-width:900px){.info-panel{min-height:unset}.stage-header{justify-content:center}.mars-callout{right:5%;top:25%}.stage-copy{left:6%;bottom:12%}}
+@media(max-width:700px){.mars-object-label{right:14%;top:17%}.stage-header{padding:12px 4%;gap:10px}.nav{justify-content:center;gap:5px}.nav a{min-height:33px;padding:0 9px;font-size:8px}.stage-copy{left:6%;right:6%;bottom:10%}.mars-callout{top:auto;right:5%;bottom:27%;padding:11px 13px}.mars-callout strong{font-size:14px}}
+@media(max-width:560px){#space-stage{min-height:680px}.stage-header{align-items:center}.brand{width:100%;text-align:center}.nav{gap:4px}.nav a{font-size:7px;padding:0 7px}.stage-copy{bottom:8%}.stage-copy h1{font-size:2.8rem}.mars-callout{bottom:31%;right:5%}main{padding:28px 3% 50px}.info-panel{padding:20px}.mars-launch{padding:9px 12px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<section id="space-stage" aria-label="Interactive Earth and Mars space scene">
+<header class="stage-header">
 <a class="brand" href="../index.html">Alexandra Washburn</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="../index.html">HOME</a><a href="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a><a href="../Adventures/Adventures.html">ADVENTURES</a><a href="La-Sportiva-Globe.html" aria-current="page">PEAKS BEHIND THE NAMES</a><a href="../About/About.html">ABOUT</a>
 </nav>
 </header>
-<section class="hero">
-<div class="hero-content">
+<canvas id="globe-canvas" aria-label="Interactive 3D Earth and Mars. Select Mars to travel to Olympus Mons."></canvas>
+<div class="stage-copy">
 <span class="eyebrow">A geographic exploration of footwear</span>
 <h1>Peaks Behind the Names</h1>
-<p>Explore the mountains, places, and landscapes behind La Sportiva footwear names—from Himalayan giants to the highest volcano on Mars.</p>
+<p>From the world's highest ranges to a giant volcano on Mars.</p>
 </div>
+<div class="mars-callout"><span>YOUR NEXT DESTINATION</span><strong>Mars · Olympus Mons</strong><button type="button" class="mars-launch" id="mars-launch">OUT OF THIS WORLD <span aria-hidden="true">↗</span></button></div>
+<div class="globe-hint" id="globe-hint">EARTH IS SPINNING · CLICK MARS TO TRAVEL · DRAG TO EXPLORE</div>
 </section>
 <main>
-<section class="explorer" aria-label="Interactive geographic explorer">
-<div class="visual-panel">
-<div class="visual-head">
-<div><span class="panel-kicker">Explore the map</span></div>
-<button type="button" class="mars-launch" id="mars-launch" aria-label="Travel to Mars">Out of this world <span aria-hidden="true">↗</span></button>
-</div>
-<div id="globe-wrap"><canvas id="globe-canvas" aria-label="Interactive 3D globe with selectable geographic destinations"></canvas><div class="globe-hint">DRAG TO ROTATE · SCROLL TO ZOOM · SELECT A MARKER</div></div>
-
-</div>
+<section class="explorer" aria-label="Geographic destination details">
 <aside class="info-panel" aria-live="polite">
 <span class="panel-kicker" id="detail-kicker">Featured destination · Earth</span>
 <h2 id="detail-title">Makalu</h2>
@@ -108,34 +94,40 @@ const places = [
  {id:'karakoram',shoe:'Karakorum',place:'Karakoram',planet:'earth',status:'Current model · geographic name match',era:'current',lat:36.0,lon:76.0,elev:'Range high point: K2 · 8,611 m / 28,251 ft',region:'Pakistan · India · China',coords:'36.000° N, 76.000° E',desc:'The Karakoram is a vast mountain range across the high mountains of Central Asia, spanning parts of Pakistan, India, and China. La Sportiva’s Karakorum boot shares the range’s name. The marker indicates the approximate center of the range, not a single summit.',links:[['La Sportiva · Karakorum boot','https://www.lasportivausa.com/products/karakorum'],['Karakoram · geographic overview','https://en.wikipedia.org/wiki/Karakoram']],confidence:'GEOGRAPHIC NAME MATCH'},
  {id:'trango',shoe:'Trango boot family',place:'Trango Towers',planet:'earth',status:'Current model family · geographic name match',era:'current',lat:35.7572,lon:76.2014,elev:'Highest tower: 6,286 m / 20,623 ft',region:'Baltoro Muztagh · Pakistan',coords:'35.7572° N, 76.2014° E',desc:'The Trango Towers are a group of granite spires in the Baltoro Muztagh of Pakistan’s Karakoram range. La Sportiva uses Trango in a family of mountain boots, including Trango Tower models. This is a strong geographic name association; the precise naming rationale has not been independently confirmed.',links:[['La Sportiva · Mountaineering collection','https://www.lasportivausa.com/collections/footwear-mountaineering'],['Trango Towers · geographic overview','https://en.wikipedia.org/wiki/Trango_Towers']],confidence:'GEOGRAPHIC NAME MATCH'}
 ];
-const canvas=document.querySelector('#globe-canvas'), wrap=document.querySelector('#globe-wrap');
-const scene=new THREE.Scene(); scene.background=new THREE.Color('#0c1b20');
-const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,3.25);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
-scene.add(new THREE.AmbientLight(0xffffff,1.25)); const sun=new THREE.DirectionalLight(0xfff2d7,2.2); sun.position.set(4,2,5); scene.add(sun);
+const canvas=document.querySelector('#globe-canvas'), wrap=document.querySelector('#space-stage');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#071321');
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,4.25);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+scene.add(new THREE.AmbientLight(0xffffff,.75));const sun=new THREE.DirectionalLight(0xfff2d7,2.5);sun.position.set(-3,2,5);scene.add(sun);
+const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<1100;i++){const radius=12+Math.random()*18,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);starPos.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi));}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdde8ef,size:.045,transparent:true,opacity:.85})));
 const globe=new THREE.Group();scene.add(globe);
 const loader=new THREE.TextureLoader();
 const earthMat=new THREE.MeshStandardMaterial({map:loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg'),roughness:1});
 const marsMat=new THREE.MeshStandardMaterial({map:loader.load('https://threejs.org/examples/textures/planets/mars_1k_color.jpg'),roughness:1});
 const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earthMat);globe.add(sphere);
-const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.012,64,48),new THREE.MeshBasicMaterial({color:0x7ab9d2,transparent:true,opacity:.08,side:THREE.BackSide}));globe.add(atmosphere);
+const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.012,64,48),new THREE.MeshBasicMaterial({color:0x7ab9d2,transparent:true,opacity:.12,side:THREE.BackSide}));globe.add(atmosphere);
+const marsHero=new THREE.Group();scene.add(marsHero);marsHero.position.set(1.62,.92,-1.55);marsHero.scale.setScalar(.34);
+const marsHeroSphere=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),marsMat);marsHero.add(marsHeroSphere);
+const marsGlow=new THREE.Mesh(new THREE.SphereGeometry(1.045,48,32),new THREE.MeshBasicMaterial({color:0xc66c43,transparent:true,opacity:.12,side:THREE.BackSide}));marsHero.add(marsGlow);
+const marsLabel=document.createElement('div');marsLabel.className='mars-object-label';marsLabel.textContent='MARS';document.querySelector('#space-stage').appendChild(marsLabel);
 const markerMeshes=[];
 function vec(lat,lon,r=1.014){const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
 function makeMarkers(){for(const p of places){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,16,12),new THREE.MeshBasicMaterial({color:p.planet==='mars'?0xffc27b:0xd7e7ae}));m.position.copy(vec(p.lat,p.lon,1.018));m.userData.place=p;globe.add(m);markerMeshes.push(m);}}
 makeMarkers();
-let mode='earth',drag=false,lastX=0,lastY=0,zoom=3.25,active=places[0],zooming=false;
+let mode='earth',drag=false,lastX=0,lastY=0,zoom=4.25,active=places[0],zooming=false,traveling=false,introStart=performance.now();
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(wrap);resize();
-function render(){requestAnimationFrame(render);if(!drag&&!zooming)globe.rotation.y+=.00045;renderer.render(scene,camera);}render();
+function render(now){requestAnimationFrame(render);if(!drag&&!zooming&&!traveling){const elapsed=(now-introStart)/1000;const fast=elapsed<5?1.0-(.94*Math.min(elapsed/5,1)):0.06;globe.rotation.y+=.012*fast;}renderer.render(scene,camera);}requestAnimationFrame(render);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;globe.rotation.y+=(e.clientX-lastX)*.005;globe.rotation.x=Math.max(-.7,Math.min(.7,globe.rotation.x+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY;});
 canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1.8,Math.min(5,zoom+e.deltaY*.002));camera.position.z=zoom;},{passive:false});
-canvas.addEventListener('click',e=>{if(drag)return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(markerMeshes);if(hit.length){const p=hit[0].object.userData.place;if((mode==='mars')===(p.planet==='mars'))selectPlace(p);}});
+canvas.addEventListener('click',e=>{if(drag)return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);if(mode==='earth'){const marsHit=raycaster.intersectObject(marsHeroSphere);if(marsHit.length){travelToMars();return;}}const hit=raycaster.intersectObjects(markerMeshes);if(hit.length){const p=hit[0].object.userData.place;if((mode==='mars')===(p.planet==='mars'))selectPlace(p);}});
 function setPlanet(planet){sphere.material=planet==='mars'?marsMat:earthMat;atmosphere.visible=planet==='earth';markerMeshes.forEach(m=>m.visible=m.userData.place.planet===planet);globe.rotation.set(0,planet==='mars'?.7:-.45,0);camera.position.z=planet==='mars'?3.15:3.25;zoom=camera.position.z;}
 function selectPlace(p){active=p;document.querySelector('#detail-kicker').textContent='Featured destination · '+(p.planet==='mars'?'Mars':'Earth');document.querySelector('#detail-title').textContent=p.place;document.querySelector('#detail-status').textContent=p.confidence;document.querySelector('#detail-description').textContent=p.desc;document.querySelector('#detail-coords').textContent=p.coords;document.querySelector('#detail-elevation').textContent=p.elev;document.querySelector('#detail-region').textContent=p.region;document.querySelector('#detail-model').textContent=p.shoe;document.querySelector('#detail-links').innerHTML=p.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>').join('');}
-function showMode(next){mode=next;setPlanet(next==='mars'?'mars':'earth');if(next==='mars')selectPlace(places.find(p=>p.id==='olympus-cube'));else if(active.planet==='mars')selectPlace(places[0]);document.querySelector('#mars-launch').innerHTML=next==='mars'?'BACK TO EARTH <span aria-hidden="true">↩</span>':'OUT OF THIS WORLD <span aria-hidden="true">↗</span>';resize();}
+function showMode(next){if(next==='mars'){travelToMars();return;}mode='earth';marsHero.visible=true;setPlanet('earth');selectPlace(places[0]);document.querySelector('#mars-launch').innerHTML='OUT OF THIS WORLD <span aria-hidden="true">↗</span>';document.querySelector('#globe-hint').textContent='EARTH IS SPINNING · CLICK MARS TO TRAVEL · DRAG TO EXPLORE';}
+function travelToMars(){if(mode==='mars'||traveling)return;traveling=true;zooming=true;const startPos=marsHero.position.clone(),startScale=marsHero.scale.x,startCam=camera.position.z,start=performance.now(),duration=1800;function animate(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);marsHero.position.lerpVectors(startPos,new THREE.Vector3(0,0,.8),ease);marsHero.scale.setScalar(startScale+(1.05-startScale)*ease);sphere.material=earthMat;sphere.material.transparent=true;sphere.material.opacity=1-ease;atmosphere.material.opacity=.12*(1-ease);camera.position.z=startCam+(3.15-startCam)*ease;if(t<1){requestAnimationFrame(animate);}else{marsHero.visible=false;sphere.material=marsMat;sphere.material.transparent=false;sphere.material.opacity=1;atmosphere.visible=false;globe.rotation.set(0,.7,0);camera.position.set(0,0,3.15);zoom=3.15;mode='mars';traveling=false;zooming=false;selectPlace(places.find(p=>p.id==='olympus-cube'));document.querySelector('#mars-launch').innerHTML='BACK TO EARTH <span aria-hidden="true">↩</span>';document.querySelector('#globe-hint').textContent='YOU HAVE ARRIVED · DRAG TO ROTATE · SELECT OLYMPUS MONS';zoomToFeature();}}requestAnimationFrame(animate);}
 function zoomToFeature(){if(!active)return;zooming=true;const target=new THREE.Quaternion().setFromUnitVectors(vec(active.lat,active.lon,1).normalize(),new THREE.Vector3(0,0,1));const start=globe.quaternion.clone();const startZoom=camera.position.z;const startTime=performance.now();const duration=1300;function step(now){const t=Math.min(1,(now-startTime)/duration);const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;globe.quaternion.slerpQuaternions(start,target,eased);camera.position.z=startZoom+(1.72-startZoom)*eased;if(t<1)requestAnimationFrame(step);else{zoom=1.72;zooming=false;}}requestAnimationFrame(step);}
 document.querySelector('#mars-launch').addEventListener('click',()=>showMode(mode==='mars'?'earth':'mars'));document.querySelector('#zoom-feature').addEventListener('click',zoomToFeature);
 selectPlace(active);
