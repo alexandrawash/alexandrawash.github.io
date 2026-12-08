@@ -18,7 +18,7 @@ body { margin:0; min-height:100vh; background:var(--alpine-blue); color:var(--te
 .stage-header{position:absolute;z-index:5;top:0;left:0;right:0;min-height:82px;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(4,12,22,.7),transparent)}
 .brand{color:#f5f2e9;text-decoration:none;font-size:1rem;font-weight:700;letter-spacing:.02em}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid rgba(245,242,233,.4);border-radius:999px;background:rgba(8,23,33,.4);backdrop-filter:blur(8px);color:#f5f2e9;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.9px;transition:background .2s,color .2s,transform .2s}.nav a:hover,.nav a[aria-current="page"]{background:#f5f2e9;color:var(--forest)}.nav a:hover{transform:translateY(-2px)}
-.stage-copy{position:absolute;z-index:2;left:6%;top:118px;bottom:auto;max-width:560px;pointer-events:none;color:#f5f2e9;text-shadow:0 2px 20px rgba(0,0,0,.5)}.stage-copy .eyebrow{color:#c4d9c2}.stage-copy h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(2.1rem,4.2vw,3.8rem);color:#fffaf0;margin:12px 0;line-height:1.05;letter-spacing:-.055em}.stage-copy p{font-size:clamp(1rem,2vw,1.2rem);color:#e2e9e6;margin:0;max-width:480px}
+.stage-copy{position:absolute;z-index:2;left:6%;top:118px;bottom:auto;max-width:560px;pointer-events:none;color:#f5f2e9;text-shadow:0 2px 20px rgba(0,0,0,.5)}.stage-eyebrow{position:absolute;z-index:2;left:6%;bottom:13%;color:#c4d9c2;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}.stage-copy .eyebrow{color:#c4d9c2}.stage-copy h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(2.1rem,4.2vw,3.8rem);color:#fffaf0;margin:12px 0;line-height:1.05;letter-spacing:-.055em}.stage-copy p{font-size:clamp(1rem,2vw,1.2rem);color:#e2e9e6;margin:0;max-width:480px}
 .mars-object-label{position:absolute;z-index:2;right:16%;top:20%;color:#f1c2a0;font-size:10px;font-weight:700;letter-spacing:.2em;text-shadow:0 2px 12px #000;pointer-events:none}.mars-callout{position:absolute;z-index:3;right:7%;bottom:17%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 18px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(7,18,30,.48);backdrop-filter:blur(10px);color:#fffaf0;box-shadow:0 12px 35px rgba(0,0,0,.18)}.mars-callout>span{font-size:9px;letter-spacing:.16em;color:#c7d4d2;font-weight:700}.mars-callout strong{font:600 17px 'DM Sans',sans-serif}.mars-callout .mars-launch{display:none}.mars-callout.back-mode .mars-launch{display:inline-flex}
 .eyebrow{color:var(--stem);font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
 .globe-hint{position:absolute;z-index:3;bottom:24px;left:0;right:0;text-align:center;color:#d6e3e9;font-size:10px;letter-spacing:.12em;pointer-events:none}
@@ -56,10 +56,9 @@ footer { padding:25px 7%; background:var(--deep); color:#e8e8dc; text-align:cent
 </header>
 <canvas id="globe-canvas" aria-label="Interactive 3D Earth and Mars. Select Mars to travel to Olympus Mons."></canvas>
 <div class="stage-copy">
-<span class="eyebrow">A geographic exploration of La Sportiva&#39;s iconic footwear</span>
 <h1>Sole Searching</h1>
-<p>From the world's highest ranges to a giant volcano on Mars.</p>
 </div>
+<span class="eyebrow stage-eyebrow">A geographic exploration of La Sportiva&#39;s iconic footwear</span>
 <div class="mars-callout" id="mars-callout"><span id="mars-callout-label">CLICK THE PLANET TO EXPLORE</span><strong id="mars-callout-title">Mars · Olympus Mons</strong><button type="button" class="mars-launch" id="mars-launch">BACK TO EARTH <span aria-hidden="true">↩</span></button></div>
 <div class="globe-hint" id="globe-hint">SCROLL AND CLICK AROUND TO DISCOVER MORE</div>
 </section>
