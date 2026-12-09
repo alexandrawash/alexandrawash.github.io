@@ -59,7 +59,7 @@ async function readTiff(path){
  const tiff=await fromArrayBuffer(await response.arrayBuffer());
  const image=await tiff.getImage();
  const rasters=await image.readRasters({interleave:true});
- return {image,rasters,width:image.getWidth(),height:image.getHeight(),noData:image.getGD בהALNoData?.()};
+ return {image,rasters,width:image.getWidth(),height:image.getHeight(),noData:image.getGDALNoData?.()};
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function ramp(v){
