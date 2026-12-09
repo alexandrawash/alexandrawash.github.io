@@ -58,7 +58,7 @@ import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
 import proj4 from 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/+esm';
 proj4.defs('EPSG:26913','+proj=utm +zone=13 +datum=NAD83 +units=m +no_defs');
 
-const base='Indian%20Peaks%20Wilderness%20Vegetation%20Research/Map%20Base%20Layers/';
+const base='../Map%20Base%20Layers/';
 const container=document.getElementById('terrain');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#34434a');
 const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.1,2000);
