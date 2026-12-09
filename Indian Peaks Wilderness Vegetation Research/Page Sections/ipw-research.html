@@ -42,6 +42,22 @@ section h3 { color:var(--forest); font-size:1.25rem; margin-top:28px; }
 .placeholder { color:var(--muted); font-style:italic; }
 .zone-model-section iframe { display:block; max-width:100%; border-radius:12px; }
 #research-content img { max-width:100%; height:auto; border-radius:12px; }
+
+.inspiration-carousel { margin:2rem 0 2.25rem; padding:1.15rem; border:1px solid rgba(32,59,50,.16); border-radius:16px; background:#fbfaf5; }
+.inspiration-carousel-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:.85rem; }
+.inspiration-carousel-heading h3 { margin:0; color:#203b32; font-size:1.15rem; }
+.inspiration-carousel-count { color:#718075; font-size:.82rem; font-variant-numeric:tabular-nums; }
+.inspiration-carousel-track { display:flex; gap:0; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; border-radius:11px; }
+.inspiration-carousel-track::-webkit-scrollbar { display:none; }
+.inspiration-slide { flex:0 0 100%; min-width:0; margin:0; scroll-snap-align:center; }
+.inspiration-slide img { display:block; width:100%; height:clamp(260px,48vw,560px); object-fit:contain; background:#e9eee8; border-radius:11px; }
+.inspiration-carousel-controls { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.9rem; }
+.inspiration-carousel-arrow { width:40px; height:40px; flex:0 0 40px; border:1px solid rgba(32,59,50,.3); border-radius:50%; background:#203b32; color:#f5f2e9; font-size:1.65rem; line-height:1; cursor:pointer; transition:background .2s,transform .2s; }
+.inspiration-carousel-arrow:hover { background:#182e27; transform:scale(1.05); }
+.inspiration-carousel-arrow:focus-visible { outline:3px solid #879b83; outline-offset:3px; }
+.inspiration-carousel-credit { color:#526b58; text-align:center; font-size:.88rem; font-weight:600; letter-spacing:.015em; }
+@media(max-width:480px) { .inspiration-carousel { padding:.8rem; } .inspiration-slide img { height:300px; } .inspiration-carousel-credit { font-size:.76rem; } }
+
 #research-content table { max-width:100%; }
 .ecological-zone-gallery figure { position:relative; }
 .ecological-zone-gallery figure img { display:block; }
@@ -189,7 +205,33 @@ async function loadResearchSections() {
   }
 }
 
+
 loadResearchSections();
+
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('[data-carousel-direction]');
+  if (!button) return;
+  const carousel = button.closest('.inspiration-carousel');
+  if (!carousel) return;
+  const track = carousel.querySelector('.inspiration-carousel-track');
+  const slides = Array.from(track.querySelectorAll('.inspiration-slide'));
+  const currentIndex = Math.round(track.scrollLeft / track.clientWidth);
+  const direction = Number(button.dataset.carouselDirection);
+  const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
+  track.scrollTo({ left: slides[nextIndex].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+});
+
+document.querySelectorAll('.inspiration-carousel-track').forEach(track => {
+  const counter = track.closest('.inspiration-carousel').querySelector('.inspiration-carousel-count');
+  const updateCounter = () => {
+    const slides = track.querySelectorAll('.inspiration-slide');
+    const index = Math.min(slides.length, Math.max(1, Math.round(track.scrollLeft / track.clientWidth) + 1));
+    counter.textContent = index + ' / ' + slides.length;
+  };
+  track.addEventListener('scroll', updateCounter, { passive: true });
+  window.addEventListener('resize', updateCounter);
+});
+
 
 window.openResearchImage = function(src, alt) {
   const dialog = document.getElementById('research-image-dialog');
