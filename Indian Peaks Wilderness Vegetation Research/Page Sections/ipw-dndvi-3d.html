@@ -141,7 +141,7 @@ async function build(){
   uvs[i*2]=col/(w-1);uvs[i*2+1]=1-row/(h-1);
   if(ok&&Number.isFinite(dv)&&dv!==noDataD&&dv>-9999){
    const c=ramp(clamp(dv,-.8,.3));
-   const shade=(hillshade.width===w&&hillshade.height===h)?(.55+.45*(hs[p]/255)):1;
+   const shade=(hillshade.width===w&&hillshade.height===h)?(.78+.22*(hs[p]/255)):1;
    pixels.data[p]=Math.round(c[0]*shade);
    pixels.data[p+1]=Math.round(c[1]*shade);
    pixels.data[p+2]=Math.round(c[2]*shade);
@@ -160,7 +160,7 @@ async function build(){
  geometry.setIndex(indices);geometry.computeVertexNormals();
  const texture=new THREE.CanvasTexture(colorCanvas);texture.colorSpace=THREE.SRGBColorSpace;
  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
- const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,alphaTest:.03}));
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,transparent:true,alphaTest:.03}));
  scene.add(mesh);
  const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
  const elevationReadout=document.getElementById('elevation-value');
