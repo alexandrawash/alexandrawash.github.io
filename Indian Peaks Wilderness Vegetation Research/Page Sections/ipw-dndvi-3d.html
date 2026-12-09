@@ -19,9 +19,13 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 .compass-needle:after{content:"";position:absolute;top:29px;left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #c5d0c3}
 .compass-center{position:absolute;width:8px;height:8px;border-radius:50%;background:#c5d0c3;z-index:2}
 
-.legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:14px 10px;font-size:13px}
-.key{display:flex;align-items:center;gap:8px}
-.swatch{width:42px;height:13px;border-radius:3px}
+.legend{max-width:760px;margin:0 auto;padding:18px 20px 14px;color:#f6f3eb;font-size:13px}
+.legend-title{text-align:center;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.legend-bar{height:16px;border-radius:5px;background:linear-gradient(90deg,#e31a1c 0%,#fff 72.73%,#33a02c 100%);border:1px solid rgba(255,255,255,.35)}
+.legend-values{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-variant-numeric:tabular-nums;font-weight:700}
+.legend-labels{display:flex;justify-content:space-between;gap:8px;margin-top:2px;color:#c5d0c3;font-size:11px}
+.legend-labels span:nth-child(2){text-align:center}
+.legend-labels span:last-child{text-align:right}
 .instructions{text-align:center;color:#c5d0c3;font-size:12px;padding:0 10px 16px}
 #status{text-align:center;color:#f6f3eb;padding:18px;font-size:13px}
 @media(max-width:600px){#terrain{height:430px}}
@@ -44,11 +48,11 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
     <div class="compass-center"></div>
   </div>
 </div>
-<div class="legend">
- <div class="key"><span class="swatch" style="background:#e31a1c"></span>−0.8 · Decrease in Greenness</div>
- <div class="key"><span class="swatch" style="background:#fff;border:1px solid #c5d0c3"></span>0.0 · No Change</div>
- <div class="key"><span class="swatch" style="background:#33a02c"></span>+0.3 · Increase in Greenness</div>
- <div class="key" style="width:100%;justify-content:center;color:#c5d0c3;font-size:12px">Displayed dNDVI color scale: −0.8 to +0.3</div>
+<div class="legend" aria-label="dNDVI color scale from minus 0.8 to plus 0.3">
+ <div class="legend-title">dNDVI (2003 − 2002)</div>
+ <div class="legend-bar" role="img" aria-label="Continuous color gradient from red for vegetation loss through white for no change to green for vegetation gain"></div>
+ <div class="legend-values"><span style="color:#ff7777">−0.8</span><span>0.0</span><span style="color:#83d47a">+0.3</span></div>
+ <div class="legend-labels"><span>Vegetation loss</span><span>No change</span><span>Vegetation gain</span></div>
 </div>
 <div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Hover over terrain for elevation and coordinates</div>
 <div id="status">Loading terrain and vegetation-change rasters…</div>
