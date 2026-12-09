@@ -8,11 +8,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 #terrain{height:580px;width:100%;position:relative}
-#readout{position:absolute;left:15px;bottom:15px;z-index:5;background:rgba(23,43,35,.92);padding:11px 14px;border-radius:6px;font-size:13px;pointer-events:none}
-#compass{position:absolute;right:18px;bottom:18px;width:68px;height:68px;border-radius:50%;background:rgba(23,43,35,.92);border:1px solid #c5d0c3;display:flex;align-items:center;justify-content:center;pointer-events:none}
-#needle{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:27px solid #d94a45;position:relative}
-#needle:after{content:"";position:absolute;top:27px;left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:17px solid #c5d0c3}
-#north{position:absolute;top:4px;color:#d94a45;font-weight:bold;font-size:12px}
+#readout{position:absolute;left:15px;bottom:15px;z-index:10;background:rgba(23,43,35,.92);color:#f7fcf5;padding:12px 16px;border-radius:6px;font-size:14px;pointer-events:none;line-height:1.65}
+#compass{position:absolute;bottom:18px;right:18px;width:76px;height:76px;border-radius:50%;background:rgba(23,43,35,.92);border:1px solid rgba(247,252,245,.65);display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+#compass-rotator{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .08s linear}
+.compass-n{position:absolute;top:5px;color:#d94a45;font-size:13px;font-weight:bold}
+.compass-e{position:absolute;right:7px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:11px;font-weight:bold}
+.compass-s{position:absolute;bottom:5px;color:#c5d0c3;font-size:11px;font-weight:bold}
+.compass-w{position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:11px;font-weight:bold}
+.compass-needle{position:relative;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:29px solid #d94a45;transform:translateY(-5px)}
+.compass-needle:after{content:"";position:absolute;top:29px;left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #c5d0c3}
+.compass-center{position:absolute;width:8px;height:8px;border-radius:50%;background:#c5d0c3;z-index:2}
+.layer-controls{display:flex;justify-content:center;padding:10px 16px 0;font-size:13px}
+.layer-toggle{display:flex;align-items:center;gap:9px;cursor:pointer;color:#f6f3eb}
+.layer-toggle input{accent-color:#7bc77c;width:16px;height:16px;cursor:pointer}
 .legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:14px 10px;font-size:13px}
 .key{display:flex;align-items:center;gap:8px}
 .swatch{width:42px;height:13px;border-radius:3px}
@@ -23,20 +31,37 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 </head>
 <body>
 <div id="terrain">
-  <div id="readout">Elevation: N/A<br>Change: N/A</div>
-  <div id="compass"><span id="north">N</span><div id="needle"></div></div>
+  <div id="readout">
+    <div>Elevation: <strong id="elevation-value">N/A</strong></div>
+    <div id="latitude-readout">Latitude: N/A</div>
+    <div id="longitude-readout">Longitude: N/A</div>
+    <div> dNDVI: <strong id="change-value">N/A</strong></div>
+  </div>
+  <div id="compass">
+    <div id="compass-rotator">
+      <span class="compass-n">N</span><span class="compass-e">E</span>
+      <span class="compass-s">S</span><span class="compass-w">W</span>
+      <div class="compass-needle"></div>
+    </div>
+    <div class="compass-center"></div>
+  </div>
+</div>
+<div class="layer-controls">
+ <label class="layer-toggle"><input type="checkbox" id="contour-toggle"> Show Topographic Contours (50 m)</label>
 </div>
 <div class="legend">
- <div class="key"><span class="swatch" style="background:#e31a1c"></span>Vegetation decrease</div>
- <div class="key"><span class="swatch" style="background:#fff"></span>Little / no change</div>
- <div class="key"><span class="swatch" style="background:#33a02c"></span>Vegetation increase</div>
+ <div class="key"><span class="swatch" style="background:#e31a1c"></span>Decrease in Greenness</div>
+ <div class="key"><span class="swatch" style="background:#fff;border:1px solid #c5d0c3"></span>No Change</div>
+ <div class="key"><span class="swatch" style="background:#33a02c"></span>Increase in Greenness</div>
 </div>
-<div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Hover over terrain for elevation and dNDVI</div>
+<div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Hover over terrain for elevation and coordinates</div>
 <div id="status">Loading terrain and vegetation-change rasters…</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
+import proj4 from 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/+esm';
+proj4.defs('EPSG:26913','+proj=utm +zone=13 +datum=NAD83 +units=m +no_defs');
 
 const base='../Map%20Base%20Layers/';
 const container=document.getElementById('terrain');
@@ -59,7 +84,7 @@ async function readTiff(path){
  const tiff=await fromArrayBuffer(await response.arrayBuffer());
  const image=await tiff.getImage();
  const rasters=await image.readRasters({interleave:true});
- return {image,rasters,width:image.getWidth(),height:image.getHeight(),noData:image.getGDALNoData?.()};
+ return {image,rasters,width:image.getWidth(),height:image.getHeight(),noData:image.getGDALNoData?.(),bounds:image.getBoundingBox()};
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function ramp(v){
@@ -84,6 +109,8 @@ async function build(){
  for(let i=0;i<elev.length;i++){const v=elev[i];if(Number.isFinite(v)&&v!==noDataH&&v>-9999){min=Math.min(min,v);max=Math.max(max,v)}}
  if(!Number.isFinite(min)||!Number.isFinite(max)) throw new Error('No valid elevation values found.');
  const span=Math.max(1,max-min), terrainW=25.14,terrainD=29.01,vertical=3.0;
+ const [minX,minY,maxX,maxY]=height.bounds;
+ const pixelWidth=(maxX-minX)/w,pixelHeight=(maxY-minY)/h;
  const hsCanvas=document.createElement('canvas');hsCanvas.width=w;hsCanvas.height=h;
  const hsCtx=hsCanvas.getContext('2d',{willReadFrequently:true});
  if(hillshade.width===w&&hillshade.height===h) hsCtx.drawImage(hillshade,0,0,w,h);
@@ -123,21 +150,69 @@ async function build(){
  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,alphaTest:.03}));
  scene.add(mesh);
- const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2(),readout=document.getElementById('readout');
+ // Optional 50 m contour overlay, matching the other IPW 3D viewers.
+ const contourGroup=new THREE.Group();contourGroup.visible=false;scene.add(contourGroup);
+ const contourToggle=document.getElementById('contour-toggle');
+ contourToggle.addEventListener('change',()=>{contourGroup.visible=contourToggle.checked});
+ async function loadContours(){
+  const response=await fetch(base+'IPW_Contours50m_Simplified.geojson');
+  if(!response.ok)throw new Error('Could not load contour GeoJSON');
+  const geojson=await response.json();
+  const lineMaterial=new THREE.LineBasicMaterial({color:'#403d32',transparent:true,opacity:.78});
+  function drawLine(coords){
+   const points=coords.map(coord=>{
+    const col=clamp(Math.round((coord[0]-minX)/pixelWidth-.5),0,w-1);
+    const row=clamp(Math.round((maxY-coord[1])/pixelHeight-.5),0,h-1);
+    const index=row*w+col,ev=elev[index];
+    const y=Number.isFinite(ev)&&ev!==noDataH&&ev>-9999?((ev-min)/span)*vertical+.065:.065;
+    return new THREE.Vector3((col/(w-1)-.5)*terrainW,y,(row/(h-1)-.5)*terrainD);
+   });
+   if(points.length>1)contourGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),lineMaterial));
+  }
+  geojson.features.forEach(feature=>{
+   const g=feature.geometry;
+   if(g.type==='LineString')drawLine(g.coordinates);
+   else if(g.type==='MultiLineString')g.coordinates.forEach(drawLine);
+  });
+ }
+ loadContours().catch(err=>console.warn('Optional contours unavailable:',err));
+
+ const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+ const elevationReadout=document.getElementById('elevation-value');
+ const changeReadout=document.getElementById('change-value');
+ const latitudeReadout=document.getElementById('latitude-readout');
+ const longitudeReadout=document.getElementById('longitude-readout');
+ function toDMS(value,isLat){
+  const dir=isLat?(value>=0?'N':'S'):(value>=0?'E':'W');
+  const abs=Math.abs(value),deg=Math.floor(abs),mins=(abs-deg)*60,min=Math.floor(mins),sec=(mins-min)*60;
+  return deg+'° '+min+"' "+sec.toFixed(1)+'" '+dir;
+ }
  renderer.domElement.addEventListener('pointermove',e=>{
   const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
   raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObject(mesh)[0];
-  if(!hit){readout.innerHTML='Elevation: N/A<br>Change: N/A';return}
+  if(!hit){elevationReadout.textContent='N/A';changeReadout.textContent='N/A';latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';return}
   const col=clamp(Math.round((hit.point.x/terrainW+.5)*(w-1)),0,w-1);
   const row=clamp(Math.round((hit.point.z/terrainD+.5)*(h-1)),0,h-1);
   const i=row*w+col,ev=elev[i],dv=ndvi[i];
-  readout.innerHTML='Elevation: '+(Number.isFinite(ev)&&ev!==noDataH?Math.round(ev).toLocaleString()+' m':'N/A')+'<br>Change: '+(Number.isFinite(dv)&&dv!==noDataD&&dv>-9999?dv.toFixed(3):'N/A');
+  elevationReadout.textContent=Number.isFinite(ev)&&ev!==noDataH&&ev>-9999?Math.round(ev).toLocaleString()+' m':'N/A';
+  changeReadout.textContent=Number.isFinite(dv)&&dv!==noDataD&&dv>-9999?dv.toFixed(3):'N/A';
+  const easting=minX+(col+.5)*pixelWidth,northing=maxY-(row+.5)*pixelHeight;
+  const [longitude,latitude]=proj4('EPSG:26913','EPSG:4326',[easting,northing]);
+  latitudeReadout.textContent='Latitude: '+toDMS(latitude,true);
+  longitudeReadout.textContent='Longitude: '+toDMS(longitude,false);
+ });
+ renderer.domElement.addEventListener('pointerleave',()=>{
+  elevationReadout.textContent='N/A';changeReadout.textContent='N/A';
+  latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';
  });
  camera.position.set(34,27,38);controls.target.set(0,0,0);controls.update();
  document.getElementById('status').textContent='2002–2003 dNDVI draped over 30 m Indian Peaks terrain.';
 }
 build().catch(err=>{console.error(err);document.getElementById('status').textContent='The 3D model could not load: '+err.message;});
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);controls.update();
+ const compass=document.getElementById('compass-rotator');
+ if(compass)compass.style.transform='rotate('+THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())+'deg)';
+ renderer.render(scene,camera)}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight)});
 </script>
