@@ -208,6 +208,15 @@ async function loadResearchSections() {
 
 loadResearchSections();
 
+function updateInspirationCarousel(carousel) {
+  const track = carousel.querySelector('.inspiration-carousel-track');
+  const slides = Array.from(track.querySelectorAll('.inspiration-slide'));
+  if (!slides.length) return;
+  const index = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
+  carousel.querySelector('.inspiration-carousel-count').textContent = (index + 1) + ' / ' + slides.length;
+  carousel.querySelector('.inspiration-carousel-date').textContent = slides[index].dataset.photoDate;
+}
+
 document.addEventListener('click', function(event) {
   const button = event.target.closest('[data-carousel-direction]');
   if (!button) return;
@@ -221,15 +230,15 @@ document.addEventListener('click', function(event) {
   track.scrollTo({ left: slides[nextIndex].offsetLeft - track.offsetLeft, behavior: 'smooth' });
 });
 
-document.querySelectorAll('.inspiration-carousel-track').forEach(track => {
-  const counter = track.closest('.inspiration-carousel').querySelector('.inspiration-carousel-count');
-  const updateCounter = () => {
-    const slides = track.querySelectorAll('.inspiration-slide');
-    const index = Math.min(slides.length, Math.max(1, Math.round(track.scrollLeft / track.clientWidth) + 1));
-    counter.textContent = index + ' / ' + slides.length;
-  };
-  track.addEventListener('scroll', updateCounter, { passive: true });
-  window.addEventListener('resize', updateCounter);
+document.addEventListener('scroll', function(event) {
+  const track = event.target;
+  if (track && track.matches && track.matches('.inspiration-carousel-track')) {
+    updateInspirationCarousel(track.closest('.inspiration-carousel'));
+  }
+}, true);
+
+window.addEventListener('resize', function() {
+  document.querySelectorAll('.inspiration-carousel').forEach(updateInspirationCarousel);
 });
 
 
