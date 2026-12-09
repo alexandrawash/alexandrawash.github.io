@@ -103,7 +103,16 @@ async function build(){
   new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Unable to load IPW_Hillshade.png'));im.src=base+'IPW_Hillshade.png';})
  ]);
  const w=height.width,h=height.height;
- if(change.width!==w||change.height!==h) throw new Error('The heightmap and dNDVI rasters have different dimensions. They must be aligned to use this model.');
+ const [dMinX,dMinY,dMaxX,dMaxY]=change.bounds;
+ const dPixelWidth=(dMaxX-dMinX)/change.width,dPixelHeight=(dMaxY-dMinY)/change.height;
+ function sampleChange(col,row){
+  const x=minX+(col+.5)*pixelWidth;
+  const y=maxY-(row+.5)*pixelHeight;
+  const dc=Math.floor((x-dMinX)/dPixelWidth);
+  const dr=Math.floor((dMaxY-y)/dPixelHeight);
+  if(dc<0||dc>=change.width||dr<0||dr>=change.height)return null;
+  return ndvi[dr*change.width+dc];
+ }
  if(hillshade.width!==w||hillshade.height!==h) console.warn('Hillshade dimensions differ; hillshade shading will be skipped.');
  const elev=height.rasters, ndvi=change.rasters;
  const noDataH=height.noData, noDataD=change.noData;
@@ -122,7 +131,7 @@ async function build(){
  const positions=new Float32Array(w*h*3),uvs=new Float32Array(w*h*2);
  const valid=new Uint8Array(w*h);
  for(let row=0;row<h;row++)for(let col=0;col<w;col++){
-  const i=row*w+col,ev=elev[i],dv=ndvi[i],p=i*4;
+  const i=row*w+col,ev=elev[i],dv=sampleChange(col,row),p=i*4;
   const ok=Number.isFinite(ev)&&ev!==noDataH&&ev>-9999;
   valid[i]=ok?1:0;
   positions[i*3]=(col/(w-1)-.5)*terrainW;
@@ -168,7 +177,7 @@ async function build(){
   if(!hit){elevationReadout.textContent='N/A';changeReadout.textContent='N/A';latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';return}
   const col=clamp(Math.round((hit.point.x/terrainW+.5)*(w-1)),0,w-1);
   const row=clamp(Math.round((hit.point.z/terrainD+.5)*(h-1)),0,h-1);
-  const i=row*w+col,ev=elev[i],dv=ndvi[i];
+  const i=row*w+col,ev=elev[i],dv=sampleChange(col,row);
   elevationReadout.textContent=Number.isFinite(ev)&&ev!==noDataH&&ev>-9999?Math.round(ev).toLocaleString()+' m':'N/A';
   changeReadout.textContent=Number.isFinite(dv)&&dv!==noDataD&&dv>-9999?dv.toFixed(3):'N/A';
   const easting=minX+(col+.5)*pixelWidth,northing=maxY-(row+.5)*pixelHeight;
