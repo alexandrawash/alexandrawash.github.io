@@ -17,31 +17,260 @@
   @media (max-width: 700px) {
     .precipitation-map iframe { height: 620px; }
   }
+  .stat-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0 26px;
+  }
+  .stat-result {
+    padding: 16px;
+    border: 1px solid rgba(32,59,50,.18);
+    border-radius: 12px;
+    background: rgba(135,155,131,.10);
+  }
+  .stat-result strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #203b32;
+    font-size: 1.35rem;
+  }
+  .stat-result span {
+    font-size: .88rem;
+  }
 </style>
-
 
 <section id="precipitation">
   <div class="section-number">04 · Drought Impacts</div>
   <h2>1999–2003 Drought</h2>
 
-  <p class="placeholder">TBD</p>
+  <p>
+    Precipitation is an important influence on vegetation conditions in
+    mountain ecosystems. Periods of below-average precipitation can reduce
+    available soil moisture and contribute to vegetation stress, although
+    the effects may vary with elevation, exposure, snowmelt, and local
+    ecological conditions. To investigate drought conditions in the Indian
+    Peaks Wilderness (IPW), I examined July precipitation and compared
+    vegetation greenness between July 2002 and July 2003.
+  </p>
+
+  <p>
+    This analysis focuses on the 2003 growing season, within a broader
+    period of drought conditions in Colorado around the turn of the
+    century. Rather than assuming that precipitation alone explains
+    vegetation change, I used a statistical analysis to evaluate whether
+    July precipitation anomalies and the change in NDVI were linearly
+    related across the study area.
+  </p>
 
   <h3>Data Sources</h3>
 
-  <p class="placeholder">TBD</p>
+  <p>
+    Monthly precipitation data came from the Daymet Version 4 R1 Monthly
+    Climate Summaries, a gridded climate dataset with an approximately
+    1-kilometer spatial resolution. I used the July precipitation layers
+    for 1980–2003 to establish a historical reference and examine the
+    2003 growing season.
+  </p>
+
+  <p>
+    Landsat surface-reflectance imagery for July 2002 and July 2003 was
+    obtained from the USGS EarthExplorer. Both images were Landsat 5
+    Thematic Mapper Level-2 products. The near-infrared and red bands
+    were used to calculate NDVI and measure the difference in vegetation
+    greenness between the two dates.
+  </p>
 
   <h3>Methods and Processing</h3>
 
-  <p class="placeholder">TBD</p>
+  <p>
+    To create the historical July precipitation reference, I downloaded
+    the Daymet monthly precipitation rasters for 1980–1998. Each annual
+    raster contains monthly bands, so I extracted Band 7, representing
+    July, from each year. I clipped the July rasters to the IPW boundary
+    and calculated the mean of the 19 annual July precipitation layers.
+    This 1980–1998 mean served as the historical baseline preceding the
+    drought period examined here.
+  </p>
+
+  <p>
+    I then clipped the July 2003 Daymet precipitation raster to the same
+    wilderness boundary and calculated its departure from the historical
+    mean. The anomaly was expressed as July 2003 precipitation minus the
+    1980–1998 mean. Negative values therefore indicate that July 2003
+    received less precipitation than the historical July average.
+  </p>
+
+  <p>
+    To calculate vegetation change, I applied the USGS Landsat Collection
+    2 Level-2 surface-reflectance scale factor of 0.0000275 and additive
+    offset of −0.2 to the red and near-infrared bands. I calculated NDVI
+    for each image using (NIR − Red) / (NIR + Red), then subtracted the
+    July 2002 NDVI raster from the July 2003 NDVI raster. The resulting
+    dNDVI represents a change in spectral greenness, not a direct
+    measurement of vegetation gain or loss.
+  </p>
+
+  <p>
+    The Landsat dNDVI raster has a 30-meter pixel size, while Daymet
+    precipitation has an approximately 1-kilometer pixel size. To make
+    the datasets spatially comparable for statistical analysis, I
+    projected and aggregated the dNDVI raster to the Daymet grid in R
+    using the mean of the finer-resolution values within the coarser
+    cells. I then exported the aligned raster values to a CSV file for
+    statistical analysis.
+  </p>
 
   <h3>Precipitation and Drought</h3>
 
-  <p class="placeholder">TBD</p>
+  <p>
+    The July 2003 precipitation anomaly values across the IPW were
+    negative, indicating that July 2003 precipitation was below the
+    1980–1998 historical July mean throughout the analyzed area. This
+    provides spatial evidence of unusually dry conditions during the
+    2003 growing season relative to the selected baseline.
+  </p>
 
-  <h3>1999–2003 Drought Analysis</h3>
+  <p>
+    The precipitation anomaly is a comparison with a historical average;
+    it is not, by itself, a complete measure of drought severity or
+    duration. The analysis is limited to July precipitation and does
+    not directly account for winter snowpack, snowmelt timing, soil
+    moisture, temperature, or evapotranspiration.
+  </p>
 
-  <p class="placeholder">TBD</p>
+  <h3>Statistical Analysis: Precipitation and Vegetation Change</h3>
 
+  <p>
+    To test whether July precipitation conditions were associated with
+    vegetation change, I evaluated the relationship between the July
+    2003 precipitation anomaly (predictor variable) and the July
+    2002–2003 dNDVI (response variable) across the IPW.
+  </p>
+
+  <p>
+    The null hypothesis stated that there is no linear relationship
+    between July 2003 precipitation anomaly and 2002–2003 dNDVI. The
+    alternative hypothesis stated that a linear relationship exists
+    between the two variables.
+  </p>
+
+  <h4>Variable distributions</h4>
+
+  <p>
+    The July 2003 precipitation anomaly distribution consisted of
+    negative values, consistent with below-average July precipitation
+    relative to the 1980–1998 baseline. The dNDVI distribution was
+    left-skewed, with a possible second concentration of values. The
+    shape of the dNDVI distribution suggests that vegetation greenness
+    changes were not uniform across the wilderness.
+  </p>
+
+  <p class="placeholder">Insert histogram of July 2003 precipitation anomaly here.</p>
+  <p class="placeholder">Insert histogram of July 2002–2003 dNDVI here.</p>
+
+  <h4>Pearson correlation</h4>
+
+  <p>
+    Pearson's correlation coefficient was <strong>r = 0.428</strong>,
+    indicating a moderate positive linear relationship between the
+    precipitation anomaly and dNDVI. The relationship was statistically
+    significant (p = 2.498 × 10<sup>−13</sup>), below the 0.05
+    significance threshold. Based on this test, I rejected the null
+    hypothesis of no linear relationship.
+  </p>
+
+  <p>
+    The positive correlation indicates that locations with relatively
+    higher precipitation anomalies tended to have higher dNDVI values.
+    Because the anomaly values were negative across the study area,
+    this can be interpreted as locations experiencing a less severe
+    precipitation departure generally tending to show higher changes
+    in greenness. The correlation does not establish that precipitation
+    caused the observed vegetation response.
+  </p>
+
+  <p class="placeholder">Insert scatter plot of July 2003 precipitation anomaly and July 2002–2003 dNDVI here.</p>
+
+  <h4>Linear model and model diagnostics</h4>
+
+  <p>
+    A simple linear regression produced an R-squared value of
+    <strong>0.1833</strong>. This means that the precipitation anomaly
+    explained approximately 18.33% of the variation in dNDVI in this
+    model. Although the relationship was statistically significant,
+    precipitation anomaly alone was a relatively weak predictor of
+    vegetation greenness change. Other environmental factors likely
+    contributed to the observed spatial variation.
+  </p>
+
+  <p>
+    I examined the standard regression diagnostic plots. The residuals
+    versus fitted plot showed a generally random scatter, and the
+    Q–Q plot followed the reference line reasonably well, with some
+    deviations in the tails. The scale-location plot showed a broadly
+    even spread of residuals. The residuals-versus-leverage plot
+    suggested possible influential observations that warrant further
+    investigation. This plot is primarily used to identify influential
+    observations rather than to test a separate regression assumption.
+  </p>
+
+  <h4>Spatial autocorrelation</h4>
+
+  <p>
+    Moran's I tests indicated strong positive spatial autocorrelation
+    in both variables. The dNDVI raster had a Moran's I value of
+    <strong>0.6462</strong> (z = 18.922, p &lt; 2.2 × 10<sup>−16</sup>),
+    while the July 2003 precipitation anomaly had a Moran's I value
+    of <strong>0.8141</strong> (z = 23.812, p &lt; 2.2 × 10<sup>−16</sup>).
+    Both variables therefore showed significant spatial clustering
+    rather than a spatially random pattern.
+  </p>
+
+  <p>
+    This spatial structure is an important limitation when interpreting
+    the ordinary linear regression. Nearby raster cells are not
+    necessarily independent observations, and spatial autocorrelation
+    can affect the reliability of conventional significance tests.
+    A future model could incorporate spatial structure and additional
+    explanatory variables such as elevation, latitude, and longitude.
+    These variables may help account for mountain-related gradients
+    in precipitation and vegetation.
+  </p>
+
+  <h3>Interpretation and Limitations</h3>
+
+  <p>
+    Overall, the statistical analysis identified a moderate positive
+    association between July 2003 precipitation anomaly and the
+    2002–2003 change in vegetation greenness. The findings suggest
+    that precipitation conditions were related to spatial differences
+    in vegetation response during this period, but the relatively low
+    R-squared value indicates that precipitation alone does not explain
+    most of the observed variation.
+  </p>
+
+  <p>
+    These results should be interpreted with several limitations in
+    mind. The analysis compares one year-to-year vegetation interval
+    and one July precipitation anomaly, so it cannot establish a
+    long-term relationship. The spatial autocorrelation in both
+    variables also means that the independence of observations
+    assumed by a conventional linear model is questionable. In
+    addition, NDVI measures spectral greenness and can be influenced
+    by vegetation composition, soil background, illumination, and
+    other environmental conditions.
+  </p>
+
+  <p>
+    Future analysis could repeat the approach across multiple years
+    from the drought period, include elevation and other geographic
+    predictors, and compare the IPW with other areas of Colorado.
+    A spatial regression approach could also help account for
+    autocorrelation. These additional analyses would provide a more
+    complete understanding of how precipitation variability relates
+    to vegetation change across the mountainous landscape.
+  </p>
 
   <h3>Interactive 3D Precipitation Comparison</h3>
 
@@ -64,5 +293,12 @@
 
   <h3>Satellite Imagery and NDVI</h3>
 
-  <p class="placeholder">TBD</p>
+  <p>
+    The vegetation-change analysis uses NDVI to compare the spectral
+    greenness of the IPW between July 2002 and July 2003. The difference
+    image complements the precipitation analysis by showing where
+    greenness increased or decreased during the same interval.
+  </p>
+
+  <p class="placeholder">Insert July 2002 NDVI, July 2003 NDVI, and 2002–2003 dNDVI maps here.</p>
 </section>
