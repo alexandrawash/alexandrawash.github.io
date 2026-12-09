@@ -51,6 +51,13 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 </div>
 <div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Hover over terrain for elevation and coordinates</div>
 <div id="status">Loading terrain and vegetation-change rasters…</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
