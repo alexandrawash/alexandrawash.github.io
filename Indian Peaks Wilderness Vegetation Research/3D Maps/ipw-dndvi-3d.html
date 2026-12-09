@@ -18,9 +18,7 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 .compass-needle{position:relative;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:29px solid #d94a45;transform:translateY(-5px)}
 .compass-needle:after{content:"";position:absolute;top:29px;left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #c5d0c3}
 .compass-center{position:absolute;width:8px;height:8px;border-radius:50%;background:#c5d0c3;z-index:2}
-.layer-controls{display:flex;justify-content:center;padding:10px 16px 0;font-size:13px}
-.layer-toggle{display:flex;align-items:center;gap:9px;cursor:pointer;color:#f6f3eb}
-.layer-toggle input{accent-color:#7bc77c;width:16px;height:16px;cursor:pointer}
+
 .legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:14px 10px;font-size:13px}
 .key{display:flex;align-items:center;gap:8px}
 .swatch{width:42px;height:13px;border-radius:3px}
@@ -45,9 +43,6 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
     </div>
     <div class="compass-center"></div>
   </div>
-</div>
-<div class="layer-controls">
- <label class="layer-toggle"><input type="checkbox" id="contour-toggle"> Show Topographic Contours (50 m)</label>
 </div>
 <div class="legend">
  <div class="key"><span class="swatch" style="background:#e31a1c"></span>Decrease in Greenness</div>
@@ -150,33 +145,6 @@ async function build(){
  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,alphaTest:.03}));
  scene.add(mesh);
- // Optional 50 m contour overlay, matching the other IPW 3D viewers.
- const contourGroup=new THREE.Group();contourGroup.visible=false;scene.add(contourGroup);
- const contourToggle=document.getElementById('contour-toggle');
- contourToggle.addEventListener('change',()=>{contourGroup.visible=contourToggle.checked});
- async function loadContours(){
-  const response=await fetch(base+'IPW_Contours50m_Simplified.geojson');
-  if(!response.ok)throw new Error('Could not load contour GeoJSON');
-  const geojson=await response.json();
-  const lineMaterial=new THREE.LineBasicMaterial({color:'#403d32',transparent:true,opacity:.78});
-  function drawLine(coords){
-   const points=coords.map(coord=>{
-    const col=clamp(Math.round((coord[0]-minX)/pixelWidth-.5),0,w-1);
-    const row=clamp(Math.round((maxY-coord[1])/pixelHeight-.5),0,h-1);
-    const index=row*w+col,ev=elev[index];
-    const y=Number.isFinite(ev)&&ev!==noDataH&&ev>-9999?((ev-min)/span)*vertical+.065:.065;
-    return new THREE.Vector3((col/(w-1)-.5)*terrainW,y,(row/(h-1)-.5)*terrainD);
-   });
-   if(points.length>1)contourGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),lineMaterial));
-  }
-  geojson.features.forEach(feature=>{
-   const g=feature.geometry;
-   if(g.type==='LineString')drawLine(g.coordinates);
-   else if(g.type==='MultiLineString')g.coordinates.forEach(drawLine);
-  });
- }
- loadContours().catch(err=>console.warn('Optional contours unavailable:',err));
-
  const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
  const elevationReadout=document.getElementById('elevation-value');
  const changeReadout=document.getElementById('change-value');
