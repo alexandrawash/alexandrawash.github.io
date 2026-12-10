@@ -22,6 +22,41 @@ body {
   overflow: visible;
 }
 
+.map-layer-panel {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: min(290px, calc(100% - 28px));
+  padding: 13px 15px;
+  border: 1px solid rgba(247, 252, 245, 0.22);
+  border-radius: 8px;
+  background: rgba(23, 43, 35, 0.92);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+}
+
+.map-layer-panel .layer-controls {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0;
+}
+
+.map-layer-panel .opacity-controls {
+  justify-content: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+}
+
+.map-layer-panel .opacity-controls input {
+  min-width: 70px;
+}
+
 .legend {
   display: flex;
   justify-content: center;
@@ -49,6 +84,13 @@ body {
   margin: 12px auto 0;
   padding: 0 18px;
   color: #c5d0c3;
+  font-size: 13px;
+}
+
+.contour-controls {
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px 0;
   font-size: 13px;
 }
 
@@ -239,6 +281,24 @@ body {
   
 <div id="terrain" style="position:relative;">
 
+  <div class="map-layer-panel">
+    <div class="layer-controls">
+      <label class="layer-toggle">
+        <input type="checkbox" id="zones-toggle" checked>
+        Show Ecological Zones
+      </label>
+      <label class="layer-toggle">
+        <input type="checkbox" id="geology-toggle">
+        Show Geology
+      </label>
+    </div>
+    <div class="opacity-controls">
+      <label for="geology-opacity">Geology Opacity</label>
+      <input type="range" id="geology-opacity" min="0" max="100" step="1" value="65">
+      <span id="opacity-value">65%</span>
+    </div>
+  </div>
+
   <div id="elevation-readout">
   <span>Elevation: </span>
   <strong>N/A</strong>
@@ -259,25 +319,11 @@ body {
   
 </div>
 
-<div class="layer-controls">
-  <label class="layer-toggle">
-    <input type="checkbox" id="zones-toggle" checked>
-    Show Ecological Zones
-  </label>
-  <label class="layer-toggle">
-    <input type="checkbox" id="geology-toggle">
-    Show Geology
-  </label>
+<div class="contour-controls">
   <label class="layer-toggle">
     <input type="checkbox" id="contour-toggle">
     Show Topographic Contours (50 m)
   </label>
-</div>
-
-<div class="opacity-controls">
-  <label for="geology-opacity">Geology Opacity</label>
-  <input type="range" id="geology-opacity" min="0" max="100" step="1" value="65">
-  <span id="opacity-value">65%</span>
 </div>
 
 <div class="legend" id="zones-legend">
