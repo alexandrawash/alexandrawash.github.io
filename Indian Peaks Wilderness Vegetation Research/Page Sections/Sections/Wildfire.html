@@ -1,5 +1,18 @@
-
 <section id="wildfire">
+  <style>
+    .dnbr-map iframe {
+      display: block;
+      width: 100%;
+      height: 820px;
+      border: 0;
+      border-radius: 10px;
+      background: #34434a;
+    }
+    @media (max-width: 700px) {
+      .dnbr-map iframe { height: 760px; }
+    }
+  </style>
+
   <div class="section-number">06 · Wildfire Impacts</div>
   <h2>Devil's Thumb Fire</h2>
 
@@ -36,6 +49,27 @@
       Classified NBR change and burn severity
     </figcaption>
   </figure>
+
+  <h3>Interactive 3D dNBR Map (2022–2024)</h3>
+
+  <p>
+    Explore the 2022–2024 dNBR raster draped over the corresponding portion
+    of the 30 m terrain model. The map uses the five supplied upper-bound
+    classes to distinguish NBR increase and decrease. Drag to rotate the
+    terrain, scroll to zoom, and move the cursor over the mapped surface to
+    inspect dNBR values, elevation, and coordinates. Areas outside the valid
+    dNBR raster footprint are left transparent.
+  </p>
+
+  <div class="dnbr-map">
+    <iframe
+      title="Interactive 3D dNBR map for the Devil's Thumb Fire area, 2022–2024"
+      src="../3D%20Maps/dNBR_2022_2024_3D.html"
+      loading="lazy"
+      allow="fullscreen"
+      allowfullscreen>
+    </iframe>
+  </div>
 
   <h3>Wildfire and Long-Term Vegetation Change</h3>
 
