@@ -893,14 +893,13 @@ const elevationData = await elevationImage.readRasters({
           const lines = geom.type === 'LineString'
             ? [geom.coordinates]
             : geom.coordinates;
-          wildlifeContext.strokeStyle = layerStyle.color;
+          // Draw a dark outer casing first, then the bright route line.
+          wildlifeContext.strokeStyle = 'rgba(35, 48, 40, 0.9)';
           wildlifeContext.globalAlpha = 1;
-          wildlifeContext.lineWidth = 3.5;
+          wildlifeContext.lineWidth = 5.2;
           lines.forEach(drawWildlifeLine);
-          // A fine dark casing keeps the migration corridor visible
-          // against both light and dark terrain colors.
-          wildlifeContext.strokeStyle = 'rgba(35, 48, 40, 0.85)';
-          wildlifeContext.lineWidth = 1.1;
+          wildlifeContext.strokeStyle = layerStyle.color;
+          wildlifeContext.lineWidth = 3.3;
           lines.forEach(drawWildlifeLine);
         }
       });
