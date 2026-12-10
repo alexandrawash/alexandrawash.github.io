@@ -34,8 +34,36 @@ body {
 .layer-controls {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
   padding: 10px 16px 0;
   font-size: 13px;
+}
+
+.opacity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 12px auto 0;
+  padding: 0 18px;
+  color: #c5d0c3;
+  font-size: 13px;
+}
+
+.opacity-controls input {
+  flex: 1;
+  min-width: 120px;
+  accent-color: #7bc77c;
+  cursor: pointer;
+}
+
+#opacity-value {
+  min-width: 42px;
+  text-align: right;
+  color: #f6f3eb;
+  font-weight: bold;
 }
 
 .layer-toggle {
@@ -236,14 +264,20 @@ body {
     <input type="checkbox" id="zones-toggle" checked>
     Show Ecological Zones
   </label>
-  <label class="layer-toggle" style="margin-left:24px;">
+  <label class="layer-toggle">
     <input type="checkbox" id="geology-toggle">
     Show Geology
   </label>
-  <label class="layer-toggle" style="margin-left:24px;">
+  <label class="layer-toggle">
     <input type="checkbox" id="contour-toggle">
     Show Topographic Contours (50 m)
   </label>
+</div>
+
+<div class="opacity-controls">
+  <label for="geology-opacity">Geology Opacity</label>
+  <input type="range" id="geology-opacity" min="0" max="100" step="1" value="65">
+  <span id="opacity-value">65%</span>
 </div>
 
 <div class="legend" id="zones-legend">
@@ -588,38 +622,49 @@ const elevationData = await elevationImage.readRasters({
     geologyTexture.magFilter = THREE.LinearFilter;
     geologyTexture.minFilter = THREE.LinearFilter;
 
+    // Keep geology as a separate, semi-transparent surface so the
+    // ecological-zone colors remain visible underneath it.
+    const geologyMaterial = new THREE.MeshStandardMaterial({
+      map: geologyTexture,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide
+    });
+
+    const geologySurface = new THREE.Mesh(geometry, geologyMaterial);
+    geologySurface.visible = false;
+    scene.add(geologySurface);
+
     const zonesToggle = document.getElementById('zones-toggle');
     const geologyToggle = document.getElementById('geology-toggle');
+    const opacitySlider = document.getElementById('geology-opacity');
+    const opacityValue = document.getElementById('opacity-value');
     const zonesLegend = document.getElementById('zones-legend');
     const geologyLegend = document.getElementById('geology-legend');
 
-    function updateSurfaceLayer() {
-      const showGeology = geologyToggle.checked;
-      terrain.material.map = showGeology ? geologyTexture : zoneTexture;
-      terrain.material.needsUpdate = true;
-      zonesLegend.style.display = showGeology ? 'none' : 'flex';
-      geologyLegend.style.display = showGeology ? 'flex' : 'none';
+    function updateSurfaceLayers() {
+      terrain.visible = zonesToggle.checked;
+      geologySurface.visible = geologyToggle.checked;
+      zonesLegend.style.display = zonesToggle.checked ? 'flex' : 'none';
+      geologyLegend.style.display = geologyToggle.checked ? 'flex' : 'none';
     }
 
-    zonesToggle.addEventListener('change', () => {
-      if (zonesToggle.checked) geologyToggle.checked = false;
-      else if (!geologyToggle.checked) {
-        terrain.material.map = null;
-        terrain.material.needsUpdate = true;
-        zonesLegend.style.display = 'none';
-        geologyLegend.style.display = 'none';
-        return;
-      }
-      updateSurfaceLayer();
+    zonesToggle.addEventListener('change', updateSurfaceLayers);
+    geologyToggle.addEventListener('change', updateSurfaceLayers);
+
+    opacitySlider.addEventListener('input', () => {
+      const opacity = Number(opacitySlider.value) / 100;
+      geologyMaterial.opacity = opacity;
+      opacityValue.textContent = `${opacitySlider.value}%`;
     });
 
-    geologyToggle.addEventListener('change', () => {
-      if (geologyToggle.checked) zonesToggle.checked = false;
-      else if (!zonesToggle.checked) zonesToggle.checked = true;
-      updateSurfaceLayer();
-    });
-
-    updateSurfaceLayer();
+    updateSurfaceLayers();
   }
 
   loadGeology().catch(error => console.error('Could not load geology:', error));
