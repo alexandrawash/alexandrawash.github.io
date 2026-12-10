@@ -197,11 +197,35 @@
     Looking from the left to right on the subalpine image is a great display of
     how the forest thins out as elevation increases!
   </p>
-  <p style="text-align: center; margin: 1.5rem 0;">
-    
+  <div style="text-align: center; margin: 1.5rem 0 2rem;">
+    <button
+      type="button"
+      class="discover-zones-button"
+      onclick="document.querySelector('.zone-model-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">
       Discover more about the vegetation and critters that live here!
-    
-  </p>
+    </button>
+  </div>
+
+  <style>
+    .discover-zones-button {
+      appearance: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f5f2e9;
+      background: #203b32;
+      border: 1px solid #203b32;
+      border-radius: 999px;
+      padding: 0.85rem 1.4rem;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .discover-zones-button:hover,
+    .discover-zones-button:focus-visible {
+      background: #526f48;
+      transform: translateY(-2px);
+    }
+  </style>
 
   <div class="zone-model-section">
     <h3>Explore the Indian Peaks Wilderness!</h3>
