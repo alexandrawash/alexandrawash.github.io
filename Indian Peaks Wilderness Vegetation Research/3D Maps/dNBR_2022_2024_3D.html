@@ -128,10 +128,14 @@ function sampleHeight(pixels,width,height,x,y){
  return top+(bottom-top)*fy;
 }
 async function build(){
- const [dnbr,terrainImage]=await Promise.all([
+ const [dnbr,elevationRaster,terrainImage]=await Promise.all([
   loadTiff(base+'dNBR_2022_2024.tif'),
+  loadTiff(base+'IPW_Elevation_30m_Meters.tif'),
   loadImage(base+'IPW_Heightmap_30m.png')
  ]);
+ if(elevationRaster.width!==dnbr.width||elevationRaster.height!==dnbr.height){
+  throw new Error('The elevation DEM and dNBR raster dimensions do not match.');
+ }
  const w=dnbr.width,h=dnbr.height;
  const bounds=dnbr.image.getBoundingBox();
  const [minX,minY,maxX,maxY]=bounds;
@@ -174,12 +178,57 @@ async function build(){
   }
  }
  colorCtx.putImageData(colorData,0,0);
- const indices=[];
+ const indices=[],demIndices=[];
  for(let row=0;row<h-1;row++)for(let col=0;col<w-1;col++){
   const a=row*w+col,b=a+1,c=a+w,d=c+1;
+  if(heightPixels[a*4]!==0&&heightPixels[b*4]!==0&&heightPixels[c*4]!==0&&heightPixels[d*4]!==0){
+   demIndices.push(a,c,b,b,c,d);
+  }
   if(valid[a]&&valid[b]&&valid[c]&&valid[d])indices.push(a,c,b,b,c,d);
  }
  if(!indices.length)throw new Error('No valid dNBR cells overlap the terrain grid.');
+
+ // Build the full wilderness DEM as the visible base surface beneath the dNBR overlay.
+ const demCanvas=document.createElement('canvas');
+ demCanvas.width=w;demCanvas.height=h;
+ const demCtx=demCanvas.getContext('2d');
+ const demImage=demCtx.createImageData(w,h);
+ const elevationValues=elevationRaster.values;
+ const elevMin=2549.35,elevMax=4003.64;
+ const demStops=[
+  {v:0,c:[57,91,67]},
+  {v:.35,c:[119,139,105]},
+  {v:.62,c:[164,157,137]},
+  {v:.82,c:[190,190,183]},
+  {v:1,c:[239,240,232]}
+ ];
+ for(let i=0;i<elevationValues.length;i++){
+  const value=elevationValues[i],p=i*4;
+  if(!Number.isFinite(value)||value<=-9999){demImage.data[p+3]=0;continue;}
+  const t=Math.max(0,Math.min(1,(value-elevMin)/(elevMax-elevMin)));
+  let lo=demStops[0],hi=demStops[demStops.length-1];
+  for(let j=0;j<demStops.length-1;j++)if(t>=demStops[j].v&&t<=demStops[j+1].v){lo=demStops[j];hi=demStops[j+1];break;}
+  const q=(t-lo.v)/(hi.v-lo.v);
+  demImage.data[p]=Math.round(lo.c[0]+(hi.c[0]-lo.c[0])*q);
+  demImage.data[p+1]=Math.round(lo.c[1]+(hi.c[1]-lo.c[1])*q);
+  demImage.data[p+2]=Math.round(lo.c[2]+(hi.c[2]-lo.c[2])*q);
+  demImage.data[p+3]=255;
+ }
+ demCtx.putImageData(demImage,0,0);
+ const demTexture=new THREE.CanvasTexture(demCanvas);
+ demTexture.colorSpace=THREE.SRGBColorSpace;
+ demTexture.magFilter=THREE.LinearFilter;
+ demTexture.minFilter=THREE.LinearFilter;
+ demTexture.generateMipmaps=false;
+ const demGeometry=new THREE.BufferGeometry();
+ demGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ demGeometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+ demGeometry.setIndex(demIndices);
+ demGeometry.computeVertexNormals();
+ const demMaterial=new THREE.MeshStandardMaterial({map:demTexture,side:THREE.DoubleSide,roughness:1,metalness:0});
+ const demMesh=new THREE.Mesh(demGeometry,demMaterial);
+ scene.add(demMesh);
+
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
  geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
@@ -190,7 +239,7 @@ async function build(){
  texture.magFilter=THREE.NearestFilter;
  texture.minFilter=THREE.NearestFilter;
  texture.generateMipmaps=false;
- const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.1,side:THREE.DoubleSide,roughness:1,metalness:0});
+ const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:0.84,alphaTest:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,roughness:1,metalness:0});
  const mesh=new THREE.Mesh(geometry,material);
  scene.add(mesh);
 
