@@ -115,10 +115,10 @@ function sampleHeight(pixels,width,height,x,y){
  return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy;
 }
 function percentile(hist,total,fraction){let target=total*fraction,sum=0;for(let i=0;i<hist.length;i++){sum+=hist[i];if(sum>=target)return i;}return hist.length-1;}
-function stretchBands(values,bands,noData,width,height){
+function stretchBands(values,bands,noData,width,height,samples){
  const n=width*height,hists=bands.map(()=>new Uint32Array(65536)),counts=bands.map(()=>0);
  for(let i=0;i<n;i++){
-  const start=i*bands.length;
+  const start=i*samples;
   let allZero=true,valid=true;
   for(let b=0;b<bands.length;b++){const v=values[start+bands[b]];if(v!==0)allZero=false;if(!Number.isFinite(v)||(noData!==null&&noData!==undefined&&v===noData))valid=false;}
   if(allZero||!valid)continue;
@@ -140,7 +140,7 @@ async function loadScene(year,token){
  if(meta.bands.some(b=>b>=samples))throw new Error('The '+year+' TIFF does not contain the expected band count.');
  const nodata=image.getGDALNoData?.();
  const noData=nodata===null||nodata===undefined?null:Number(nodata);
- const stretches=stretchBands(values,meta.bands,noData,width,height);
+ const stretches=stretchBands(values,meta.bands,noData,width,height,samples);
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(width,height);
  const src=meta.crs==='IPW_ALBERS'?'IPW_ALBERS':'EPSG:32613';
