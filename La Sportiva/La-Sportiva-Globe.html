@@ -52,9 +52,9 @@ footer { padding:25px 7%; background:var(--deep); color:#e8e8dc; text-align:cent
 <body>
 <section id="space-stage" aria-label="Interactive Earth globe and geographic destinations">
 <header class="stage-header">
-<a class="brand" href="../index.html">Alexandra Washburn</a>
+Alexandra Washburn
 <nav class="nav" aria-label="Main navigation">
-<a href="../index.html">HOME</a><a href="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</a><a href="../Adventures/Adventures.html">ADVENTURES</a><a href="La-Sportiva-Globe.html" aria-current="page">SOLE SEARCHING</a><a href="../About/About.html">ABOUT</a>
+HOMEIPW RESEARCHADVENTURESSOLE SEARCHINGABOUT
 </nav>
 </header>
 <canvas id="globe-canvas" aria-label="Interactive 3D Earth globe. Drag to rotate and select geographic destinations."></canvas>
@@ -87,7 +87,7 @@ footer { padding:25px 7%; background:var(--deep); color:#e8e8dc; text-align:cent
 <div><small>Related model</small><strong id="detail-model">Makalu</strong></div>
 </div>
 <button type="button" class="zoom-feature" id="zoom-feature">Click to Zoom to Feature <span aria-hidden="true">↗</span></button>
-<div class="sources"><h3>Explore the sources</h3><div id="detail-links"><a href="https://www.lasportivausa.com/products/makalu" target="_blank" rel="noopener">La Sportiva · Makalu boot</a><a href="https://www.britannica.com/place/Makalu" target="_blank" rel="noopener">Encyclopaedia Britannica · Makalu</a></div></div>
+<div class="sources"><h3>Explore the sources</h3><div id="detail-links">La Sportiva · Makalu bootEncyclopaedia Britannica · Makalu</div></div>
 <p class="disclaimer">A matching place name does not, by itself, prove the brand's original naming intent. Entries are labeled according to the strength of available evidence.</p>
 </aside>
 </section>
@@ -137,7 +137,7 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-las
 canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
 wrap.addEventListener('wheel',e=>{e.preventDefault();if(zooming)return;wheelZoomTarget=Math.max(1.3,Math.min(5,wheelZoomTarget-e.deltaY*.002));wheelZooming=true;},{passive:false});
 canvas.addEventListener('click',e=>{if(drag||moved){moved=false;return;}const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(markerMeshes);if(hit.length){selectPlace(hit[0].object.userData.place);zoomToFeature();}});
-function selectPlace(p){active=p;showFeaturePopup(p);document.querySelector('#detail-kicker').textContent='Featured destination · '+(p.planet==='mars'?'Mars':'Earth');document.querySelector('#detail-title').textContent=p.place;document.querySelector('#detail-status').textContent=p.confidence;document.querySelector('#detail-description').textContent=p.desc;document.querySelector('#detail-coords').textContent=p.coords;document.querySelector('#detail-elevation').textContent=p.elev;document.querySelector('#detail-region').textContent=p.region;document.querySelector('#detail-model').textContent=p.shoe;document.querySelector('#detail-links').innerHTML=p.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>').join('');}
+function selectPlace(p){active=p;showFeaturePopup(p);document.querySelector('#detail-kicker').textContent='Featured destination · '+(p.planet==='mars'?'Mars':'Earth');document.querySelector('#detail-title').textContent=p.place;document.querySelector('#detail-status').textContent=p.confidence;document.querySelector('#detail-description').textContent=p.desc;document.querySelector('#detail-coords').textContent=p.coords;document.querySelector('#detail-elevation').textContent=p.elev;document.querySelector('#detail-region').textContent=p.region;document.querySelector('#detail-model').textContent=p.shoe;document.querySelector('#detail-links').innerHTML=p.links.map(l=>''+l[0]+'').join('');}
 function showFeaturePopup(p){const popup=document.querySelector('#feature-popup');document.querySelector('#popup-kicker').textContent=p.region||'Selected destination';document.querySelector('#popup-title').textContent=p.place;document.querySelector('#popup-model').textContent='Related model · '+p.shoe;document.querySelector('#popup-coords').textContent=p.coords;popup.classList.add('visible');popup.setAttribute('aria-hidden','false');}
 function hideFeaturePopup(){const popup=document.querySelector('#feature-popup');popup.classList.remove('visible');popup.setAttribute('aria-hidden','true');}
 document.querySelector('#popup-close').addEventListener('click',hideFeaturePopup);
