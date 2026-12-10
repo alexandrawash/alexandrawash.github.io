@@ -15,9 +15,9 @@ body { margin:0; min-height:100vh; background:var(--alpine-blue); color:var(--te
 header { min-height:82px; padding:16px 7%; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
 .brand { color:var(--forest); text-decoration:none; font-size:1rem; font-weight:700; letter-spacing:.02em; }
 .site-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.site-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; transition:background .2s,color .2s,transform .2s; }
-.site-nav a:hover,.site-nav a[aria-current="page"] { background:var(--forest); color:var(--cream); }
-.site-nav a:hover { transform:translateY(-2px); }
+.site-nav button { appearance:none; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; transition:background .2s,color .2s,transform .2s; }
+.site-nav button:hover,.site-nav button[aria-current="page"] { background:var(--forest); color:var(--cream); }
+.site-nav button:hover { transform:translateY(-2px); }
 .hero { padding:64px 7% 46px; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; }
 .hero::before,.hero::after { content:""; position:absolute; width:280px; height:280px; border:1px solid rgba(82,111,72,.16); border-radius:50%; pointer-events:none; }
 .hero::before { left:-155px; top:-145px; box-shadow:0 0 0 24px rgba(82,111,72,.035),0 0 0 49px rgba(82,111,72,.025); }
@@ -32,21 +32,28 @@ footer p { margin:4px 0; }
 @media(max-width:700px) {
   header { justify-content:center; padding:18px 5%; }
   .site-nav { justify-content:center; gap:7px; }
-  .site-nav a { min-height:36px; padding:0 12px; font-size:9px; }
+  .site-nav button { min-height:36px; padding:0 12px; font-size:9px; }
   .hero { padding:52px 6% 34px; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms !important; } }
 </style>
+<script>
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('button[data-page-url]');
+  if (button) window.location.href = button.getAttribute('data-page-url');
+});
+</script>
+
 </head>
 <body>
 <header>
   Alexandra Washburn
   <nav class="site-nav" aria-label="Main navigation">
-    HOME
-    IPW RESEARCH
-    ADVENTURES
-    SOLE SEARCHING
-    ABOUT
+    <button type="button" data-page-url="../index.html">HOME</button>
+    <button type="button" data-page-url="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</button>
+    <button type="button" data-page-url="../Adventures/Adventures.html" aria-current="page">ADVENTURES</button>
+    <button type="button" data-page-url="../La%20Sportiva/La-Sportiva-Globe.html">SOLE SEARCHING</button>
+    <button type="button" data-page-url="../About/About.html">ABOUT</button>
   </nav>
 </header>
 
