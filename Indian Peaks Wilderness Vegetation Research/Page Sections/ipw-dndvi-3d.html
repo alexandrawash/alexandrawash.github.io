@@ -127,10 +127,12 @@ function ramp(v){
  return a.map((x,i)=>Math.round(x+(b[i]-x)*t));
 }
 async function build(){
- const [height,change,hillshade]=await Promise.all([
+ const [height,change,hillshade,ndvi2002,ndvi2003]=await Promise.all([
   readTiff(base+'IPW_Heightmap_30m_Final.tif'),
   readTiff(base+'30m_2002_2003_dNDVI.tif'),
-  new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Unable to load IPW_Hillshade.png'));im.src=base+'IPW_Hillshade.png';})
+  new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Unable to load IPW_Hillshade.png'));im.src=base+'IPW_Hillshade.png';}),
+  readTiff(base+'2002NDVI.tif'),
+  readTiff(base+'2003NDVI.tif')
  ]);
  const w=height.width,h=height.height;
  const [dMinX,dMinY,dMaxX,dMaxY]=change.bounds;
