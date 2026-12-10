@@ -123,6 +123,8 @@ body {
 .contour-controls {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
   padding: 10px 16px 0;
   font-size: 13px;
 }
@@ -376,6 +378,10 @@ body {
   <label class="layer-toggle">
     <input type="checkbox" id="contour-toggle">
     Show Topographic Contours (50 m)
+  </label>
+  <label class="layer-toggle">
+    <input type="checkbox" id="divide-toggle">
+    Show Continental Divide
   </label>
 </div>
 
@@ -1104,6 +1110,9 @@ const elevationData = await elevationImage.readRasters({
       if (window.ipwContourMaterial) {
         window.ipwContourMaterial.opacity = opacity;
       }
+      if (window.ipwDivideMaterial) {
+        window.ipwDivideMaterial.opacity = opacity;
+      }
       opacityValue.textContent = `${opacitySlider.value}%`;
     }
 
@@ -1213,6 +1222,94 @@ const elevationData = await elevationImage.readRasters({
 
   loadContours().catch(error => {
     console.error('Could not load optional contours:', error);
+  });
+
+  // Optional Continental Divide overlay. The source shapefile is NAD83 geographic;
+  // transform its longitude/latitude coordinates to the terrain's NAD83 / UTM zone 13N.
+  const divideGroup = new THREE.Group();
+  divideGroup.visible = false;
+  scene.add(divideGroup);
+
+  const divideToggle = document.getElementById('divide-toggle');
+  if (divideToggle) {
+    divideToggle.addEventListener('change', () => {
+      divideGroup.visible = divideToggle.checked;
+    });
+  }
+
+  async function loadContinentalDivide() {
+    const response = await fetch('../Map%20Base%20Layers/Continental_Divide_Colorado.geojson');
+    if (!response.ok) {
+      throw new Error('Could not load Continental Divide GeoJSON');
+    }
+    const geojson = await response.json();
+    const [minX, minY, maxX, maxY] = elevationImage.getBoundingBox();
+    const pixelWidth = (maxX - minX) / width;
+    const pixelHeight = (maxY - minY) / height;
+
+    const divideMaterial = new THREE.LineBasicMaterial({
+      color: '#f2b84b',
+      transparent: true,
+      opacity: Number(document.getElementById('map-opacity').value) / 100,
+      depthTest: true
+    });
+    window.ipwDivideMaterial = divideMaterial;
+
+    function drawDivideLine(coords) {
+      let run = [];
+      const addRun = () => {
+        if (run.length > 1) {
+          const geometry = new THREE.BufferGeometry().setFromPoints(run);
+          divideGroup.add(new THREE.Line(geometry, divideMaterial));
+        }
+        run = [];
+      };
+
+      coords.forEach(coord => {
+        const [easting, northing] = proj4('EPSG:4326', 'EPSG:26913', coord);
+        if (easting < minX || easting > maxX || northing < minY || northing > maxY) {
+          addRun();
+          return;
+        }
+
+        const col = Math.max(0, Math.min(width - 1,
+          Math.round((easting - minX) / pixelWidth - 0.5)));
+        const row = Math.max(0, Math.min(height - 1,
+          Math.round((maxY - northing) / pixelHeight - 0.5)));
+        const xRatio = col / (width - 1);
+        const zRatio = row / (height - 1);
+        const pixelIndex = (row * width + col) * 4;
+        const elevationValue = heightPixels[pixelIndex];
+        const y = elevationValue === 0
+          ? 0.16
+          : ((elevationValue - 1) / 254) *
+            elevationRange * verticalExaggeration + 0.16;
+
+        run.push(new THREE.Vector3(
+          (xRatio - 0.5) * terrainWidth,
+          y,
+          (zRatio - 0.5) * terrainDepth
+        ));
+      });
+      addRun();
+    }
+
+    geojson.features.forEach(feature => {
+      const geometry = feature.geometry;
+      if (geometry.type === 'LineString') {
+        drawDivideLine(geometry.coordinates);
+      } else if (geometry.type === 'MultiLineString') {
+        geometry.coordinates.forEach(drawDivideLine);
+      }
+    });
+
+    if (divideGroup.children.length === 0) {
+      throw new Error('Continental Divide line does not intersect the displayed terrain extent');
+    }
+  }
+
+  loadContinentalDivide().catch(error => {
+    console.error('Could not load Continental Divide overlay:', error);
   });
 
   
