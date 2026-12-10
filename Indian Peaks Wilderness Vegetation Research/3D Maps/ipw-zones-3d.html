@@ -324,6 +324,10 @@ body {
         <input type="checkbox" id="geology-toggle">
         Show Geology
       </label>
+      <label class="layer-toggle">
+        <input type="checkbox" id="geological-ages-toggle">
+        Show Geological Ages
+      </label>
     </div>
     <div class="opacity-controls">
       <label for="map-opacity">Opacity</label>
@@ -397,6 +401,14 @@ body {
   <div class="legend-item"><span class="swatch" style="background:#536b91"></span>Biotite Gneiss</div>
   <div class="legend-item"><span class="swatch" style="background:#d9bd79"></span>Glacial Drift</div>
   <div class="legend-item"><span class="swatch" style="background:#82b9ce"></span>Water</div>
+</div>
+
+<div class="legend" id="geological-ages-legend" style="display:none;">
+  <div class="legend-item"><span class="swatch" style="background:#5b4b8a"></span>Early Proterozoic</div>
+  <div class="legend-item"><span class="swatch" style="background:#8f78b5"></span>Middle Proterozoic</div>
+  <div class="legend-item"><span class="swatch" style="background:#d97c5f"></span>Tertiary–Cretaceous</div>
+  <div class="legend-item"><span class="swatch" style="background:#e7c66a"></span>Quaternary</div>
+  <div class="legend-item"><span class="swatch" style="background:#82b9ce"></span>Water / undated</div>
 </div>
 
 <div class="legend" id="wildlife-legend" style="display:none;">
@@ -744,6 +756,83 @@ const elevationData = await elevationImage.readRasters({
     geologySurface.visible = false;
     scene.add(geologySurface);
 
+    // Geological-age polygons use the same IPW-aligned terrain grid,
+    // but a separate texture and toggle from the lithology layer.
+    const ageCanvas = document.createElement('canvas');
+    ageCanvas.width = width;
+    ageCanvas.height = height;
+    const ageContext = ageCanvas.getContext('2d');
+
+    const geologicalAgeColors = {
+      'Early Proterozoic': '#5b4b8a',
+      'Middle Proterozoic': '#8f78b5',
+      'Tertiary-Cretaceous': '#d97c5f',
+      'Quaternary': '#e7c66a'
+    };
+
+    function drawAgeRing(ring) {
+      ring.forEach((coord, index) => {
+        const px = ((coord[0] - minX) / (maxX - minX)) * width;
+        const py = ((maxY - coord[1]) / (maxY - minY)) * height;
+        if (index === 0) ageContext.moveTo(px, py);
+        else ageContext.lineTo(px, py);
+      });
+      ageContext.closePath();
+    }
+
+    const ageResponse = await fetch('../Map%20Base%20Layers/Geological_Ages_IPW.geojson');
+    if (!ageResponse.ok) throw new Error('Could not load geological ages GeoJSON');
+    const ageGeojson = await ageResponse.json();
+
+    ageGeojson.features.forEach(feature => {
+      if (!feature.geometry) return;
+      const properties = feature.properties || {};
+      const age = properties.UNIT_AGE;
+      const color = geologicalAgeColors[age] ||
+        (String(properties.ROCKTYPE1 || '').toLowerCase() === 'water' ? '#82b9ce' : null);
+      if (!color) return;
+
+      const polygons = feature.geometry.type === 'Polygon'
+        ? [feature.geometry.coordinates]
+        : feature.geometry.type === 'MultiPolygon'
+          ? feature.geometry.coordinates
+          : [];
+
+      polygons.forEach(rings => {
+        if (!rings.length) return;
+        ageContext.beginPath();
+        rings.forEach(drawAgeRing);
+        ageContext.fillStyle = color;
+        ageContext.fill('evenodd');
+        ageContext.strokeStyle = 'rgba(69,69,69,0.75)';
+        ageContext.lineWidth = 0.7;
+        ageContext.stroke();
+      });
+    });
+
+    const ageTexture = new THREE.CanvasTexture(ageCanvas);
+    ageTexture.colorSpace = THREE.SRGBColorSpace;
+    ageTexture.magFilter = THREE.LinearFilter;
+    ageTexture.minFilter = THREE.LinearFilter;
+
+    const geologicalAgeMaterial = new THREE.MeshStandardMaterial({
+      map: ageTexture,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide
+    });
+
+    const geologicalAgeSurface = new THREE.Mesh(geometry, geologicalAgeMaterial);
+    geologicalAgeSurface.visible = false;
+    geologicalAgeSurface.renderOrder = 4;
+    scene.add(geologicalAgeSurface);
+
     // Wildlife ranges and movement corridors share the terrain's
     // coordinate bounds and mesh, so they drape directly over the surface.
     const wildlifeCanvas = document.createElement('canvas');
@@ -925,25 +1014,31 @@ const elevationData = await elevationImage.readRasters({
 
     const zonesToggle = document.getElementById('zones-toggle');
     const geologyToggle = document.getElementById('geology-toggle');
+    const geologicalAgesToggle = document.getElementById('geological-ages-toggle');
     const opacitySlider = document.getElementById('map-opacity');
     const opacityValue = document.getElementById('opacity-value');
     const zonesLegend = document.getElementById('zones-legend');
     const geologyLegend = document.getElementById('geology-legend');
+    const geologicalAgesLegend = document.getElementById('geological-ages-legend');
 
     function updateSurfaceLayers() {
       terrain.visible = zonesToggle.checked;
       geologySurface.visible = geologyToggle.checked;
+      geologicalAgeSurface.visible = geologicalAgesToggle.checked;
       zonesLegend.style.display = zonesToggle.checked ? 'flex' : 'none';
       geologyLegend.style.display = geologyToggle.checked ? 'flex' : 'none';
+      geologicalAgesLegend.style.display = geologicalAgesToggle.checked ? 'flex' : 'none';
     }
 
     zonesToggle.addEventListener('change', updateSurfaceLayers);
     geologyToggle.addEventListener('change', updateSurfaceLayers);
+    geologicalAgesToggle.addEventListener('change', updateSurfaceLayers);
 
     function updateLayerOpacity() {
       const opacity = Number(opacitySlider.value) / 100;
       material.opacity = opacity;
       geologyMaterial.opacity = opacity;
+      geologicalAgeMaterial.opacity = opacity;
       wildlifeMaterial.opacity = opacity;
       if (window.ipwContourMaterial) {
         window.ipwContourMaterial.opacity = opacity;
