@@ -29,10 +29,35 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
 .instructions{text-align:center;color:#c5d0c3;font-size:12px;padding:0 10px 16px}
 #status{text-align:center;color:#f6f3eb;padding:18px;font-size:13px}
 @media(max-width:600px){#terrain{height:430px}}
+#layer-controls{position:absolute;top:14px;left:14px;z-index:15;display:flex;gap:10px;align-items:flex-start;color:#f6f3eb;max-width:calc(100% - 28px)}
+.layer-options,.opacity-control{background:rgba(23,43,35,.94);border:1px solid rgba(247,252,245,.28);border-radius:7px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.layer-options{display:flex;flex-direction:column;gap:8px;min-width:170px}
+.layer-options strong,.opacity-control label{font-size:12px}
+.layer-options label{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer}
+.layer-options input{accent-color:#7bc77c;margin:0}
+.opacity-control{width:185px}
+.opacity-control label{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.opacity-control input{display:block;width:100%;accent-color:#7bc77c;cursor:pointer}
+.opacity-labels{display:flex;justify-content:space-between;color:#c5d0c3;font-size:10px;margin-top:5px}
+@media(max-width:600px){#layer-controls{right:10px;left:10px;top:10px;gap:6px}.layer-options,.opacity-control{padding:8px}.layer-options{min-width:0;flex:1}.opacity-control{width:145px}.layer-options label{font-size:11px}}
+
 </style>
 </head>
 <body>
 <div id="terrain">
+  <div id="layer-controls" aria-label="NDVI overlay controls">
+    <div class="layer-options">
+      <strong>NDVI overlay</strong>
+      <label><input type="radio" name="ndvi-overlay" value="none" checked> dNDVI only</label>
+      <label><input type="radio" name="ndvi-overlay" value="2002"> 2002 NDVI</label>
+      <label><input type="radio" name="ndvi-overlay" value="2003"> 2003 NDVI</label>
+    </div>
+    <div class="opacity-control">
+      <label for="overlay-opacity">Overlay opacity <strong id="overlay-opacity-value">65%</strong></label>
+      <input id="overlay-opacity" type="range" min="0" max="100" step="1" value="65">
+      <div class="opacity-labels"><span>Transparent</span><span>Opaque</span></div>
+    </div>
+  </div>
   <div id="readout">
     <div>Elevation: <strong id="elevation-value">N/A</strong></div>
     <div id="latitude-readout">Latitude: N/A</div>
@@ -166,6 +191,54 @@ async function build(){
  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
  const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,transparent:true,alphaTest:.03}));
  scene.add(mesh);
+
+ // Build georeferenced NDVI overlays on the same 30 m terrain surface.
+ function makeNdviOverlay(source,name){
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const context=canvas.getContext('2d'),imageData=context.createImageData(w,h);
+  const values=source.rasters,nd=source.noData;
+  const [sx0,sy0,sx1,sy1]=source.bounds;
+  const sw=(sx1-sx0)/source.width,sh=(sy1-sy0)/source.height;
+  function colorNdvi(v){
+   const stops=[[-.2,[140,81,10]],[0,[245,190,75]],[.3,[166,217,106]],[.8,[0,104,55]]];
+   let k=0;while(k<stops.length-2&&v>stops[k+1][0])k++;
+   const [v0,c0]=stops[k],[v1,c1]=stops[k+1],t=clamp((v-v0)/(v1-v0),0,1);
+   return c0.map((a,j)=>Math.round(a+(c1[j]-a)*t));
+  }
+  for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+   const x=minX+(col+.5)*pixelWidth,y=maxY-(row+.5)*pixelHeight;
+   const sc=Math.floor((x-sx0)/sw),sr=Math.floor((sy1-y)/sh),p=(row*w+col)*4;
+   if(sc<0||sc>=source.width||sr<0||sr>=source.height){imageData.data[p+3]=0;continue}
+   const value=values[sr*source.width+sc];
+   if(!Number.isFinite(value)||value===nd||value<=-9999){imageData.data[p+3]=0;continue}
+   const rgb=colorNdvi(clamp(value,-.2,.8));
+   imageData.data[p]=rgb[0];imageData.data[p+1]=rgb[1];imageData.data[p+2]=rgb[2];imageData.data[p+3]=255;
+  }
+  context.putImageData(imageData,0,0);
+  const overlayTexture=new THREE.CanvasTexture(canvas);overlayTexture.colorSpace=THREE.SRGBColorSpace;
+  overlayTexture.magFilter=THREE.LinearFilter;overlayTexture.minFilter=THREE.LinearMipmapLinearFilter;
+  const overlayGeometry=geometry.clone();overlayGeometry.translate(0,.006,0);
+  const overlayMaterial=new THREE.MeshBasicMaterial({map:overlayTexture,side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const overlayMesh=new THREE.Mesh(overlayGeometry,overlayMaterial);overlayMesh.visible=false;overlayMesh.renderOrder=2;scene.add(overlayMesh);
+  return overlayMesh;
+ }
+ const overlay2002=makeNdviOverlay(ndvi2002,'2002 NDVI');
+ const overlay2003=makeNdviOverlay(ndvi2003,'2003 NDVI');
+ const overlayInputs=[...document.querySelectorAll('input[name="ndvi-overlay"]')];
+ const opacitySlider=document.getElementById('overlay-opacity');
+ const opacityValue=document.getElementById('overlay-opacity-value');
+ function selectOverlay(value){
+  overlay2002.visible=value==='2002';overlay2003.visible=value==='2003';
+  const label=value==='2002'?'2002 NDVI':value==='2003'?'2003 NDVI':'dNDVI only';
+  document.querySelector('.legend-title').textContent=value==='none'?'dNDVI (2003 − 2002)':label+' overlay';
+ }
+ overlayInputs.forEach(input=>input.addEventListener('change',()=>{if(input.checked)selectOverlay(input.value)}));
+ opacitySlider.addEventListener('input',()=>{
+  const opacity=Number(opacitySlider.value)/100;
+  overlay2002.material.opacity=opacity;overlay2003.material.opacity=opacity;
+  opacityValue.textContent=opacitySlider.value+'%';
+ });
+ selectOverlay('none');
  const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
  const elevationReadout=document.getElementById('elevation-value');
  const changeReadout=document.getElementById('change-value');
