@@ -326,8 +326,8 @@ body {
       </label>
     </div>
     <div class="opacity-controls">
-      <label for="geology-opacity">Geology Opacity</label>
-      <input type="range" id="geology-opacity" min="0" max="100" step="1" value="65">
+      <label for="map-opacity">Opacity</label>
+      <input type="range" id="map-opacity" min="0" max="100" step="1" value="65>
       <span id="opacity-value">65%</span>
     </div>
     <div class="wildlife-control">
@@ -656,6 +656,7 @@ const elevationData = await elevationImage.readRasters({
     roughness: 1,
     metalness: 0,
     transparent: true,
+    opacity: 0.65,
     alphaTest: 0.05,
     side: THREE.DoubleSide
   });
@@ -758,7 +759,7 @@ const elevationData = await elevationImage.readRasters({
     const wildlifeMaterial = new THREE.MeshStandardMaterial({
       map: wildlifeTexture,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.65,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -924,7 +925,7 @@ const elevationData = await elevationImage.readRasters({
 
     const zonesToggle = document.getElementById('zones-toggle');
     const geologyToggle = document.getElementById('geology-toggle');
-    const opacitySlider = document.getElementById('geology-opacity');
+    const opacitySlider = document.getElementById('map-opacity');
     const opacityValue = document.getElementById('opacity-value');
     const zonesLegend = document.getElementById('zones-legend');
     const geologyLegend = document.getElementById('geology-legend');
@@ -939,11 +940,19 @@ const elevationData = await elevationImage.readRasters({
     zonesToggle.addEventListener('change', updateSurfaceLayers);
     geologyToggle.addEventListener('change', updateSurfaceLayers);
 
-    opacitySlider.addEventListener('input', () => {
+    function updateLayerOpacity() {
       const opacity = Number(opacitySlider.value) / 100;
+      material.opacity = opacity;
       geologyMaterial.opacity = opacity;
+      wildlifeMaterial.opacity = opacity;
+      if (window.ipwContourMaterial) {
+        window.ipwContourMaterial.opacity = opacity;
+      }
       opacityValue.textContent = `${opacitySlider.value}%`;
-    });
+    }
+
+    opacitySlider.addEventListener('input', updateLayerOpacity);
+    updateLayerOpacity();
 
     updateSurfaceLayers();
   }
@@ -982,8 +991,9 @@ const elevationData = await elevationImage.readRasters({
     const contourMaterial = new THREE.LineBasicMaterial({
       color: '#403d32',
       transparent: true,
-      opacity: 0.75
+      opacity: Number(document.getElementById('map-opacity').value) / 100
     });
+    window.ipwContourMaterial = contourMaterial;
 
     function drawContourLine(coords) {
       const points = coords.map(coord => {
