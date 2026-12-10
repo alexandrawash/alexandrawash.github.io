@@ -100,7 +100,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 container.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.04;controls.minDistance=.45;controls.maxDistance=6;
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.04;controls.minDistance=8;controls.maxDistance=100;
 scene.add(new THREE.AmbientLight(0xffffff,1.15));
 const sunlight=new THREE.DirectionalLight(0xffffff,1.0);sunlight.position.set(-2,4,3);scene.add(sunlight);
 let activeMesh=null,activeGeometry=null,activeTexture=null,activeData=null,terrainPixels=null,terrainImage=null;
