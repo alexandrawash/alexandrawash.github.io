@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2022–2024 dNBR | Devil's Thumb Fire Area</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
+#page-title{text-align:center;font-size:25px;font-weight:400;letter-spacing:.5px;margin:18px 12px 5px}
+.subtitle{text-align:center;color:#c5d0c3;font-size:13px;margin:0 12px 12px}
+.legend{display:flex;justify-content:center;gap:10px 18px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:12px 18px 16px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.35}
+.swatch{width:17px;height:17px;flex:0 0 17px;border-radius:3px;border:1px solid rgba(255,255,255,.28)}
+.legend-item strong{font-weight:600}
+#terrain{width:100%;height:580px;position:relative;overflow:hidden}
+#readout{position:absolute;left:14px;bottom:14px;z-index:10;background:rgba(23,43,35,.92);color:#f7fcf5;padding:10px 13px;border-radius:6px;font-size:12px;line-height:1.6;pointer-events:none;max-width:300px}
+#readout strong{font-weight:400;margin-left:4px}
+#compass{position:absolute;bottom:16px;right:16px;width:68px;height:68px;border-radius:50%;background:rgba(23,43,35,.92);border:1px solid rgba(247,252,245,.65);display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+#compass-rotator{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.compass-n{position:absolute;top:4px;color:#d94a45;font-size:12px;font-weight:bold}
+.compass-e{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-s{position:absolute;bottom:4px;color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-w{position:absolute;left:6px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-needle{position:relative;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:25px solid #d94a45;transform:translateY(-4px)}
+.compass-needle:after{content:"";position:absolute;top:25px;left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid #c5d0c3}
+.compass-center{position:absolute;width:7px;height:7px;border-radius:50%;background:#c5d0c3;z-index:2}
+#status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(23,43,35,.92);color:#f7fcf5;padding:8px 12px;border-radius:5px;font-size:12px;text-align:center;max-width:90%}
+.instructions{text-align:center;color:#c5d0c3;font-size:12px;padding:10px 12px 16px}
+@media(max-width:600px){
+ #page-title{font-size:21px}
+ #terrain{height:470px}
+ .legend{justify-content:flex-start;max-width:390px;padding:10px 14px}
+ .legend-item{width:100%;font-size:12px}
+ #readout{font-size:10px;padding:8px 10px;max-width:245px;bottom:10px;left:10px}
+ #compass{width:58px;height:58px;right:10px;bottom:10px}
+}
+</style>
+</head>
+<body>
+<h1 id="page-title">2022–2024 dNBR · Devil's Thumb Fire Area</h1>
+<div class="subtitle">Differenced Normalized Burn Ratio classified using the supplied upper-bound thresholds</div>
+<div class="legend" aria-label="dNBR classification legend">
+ <div class="legend-item"><span class="swatch" style="background:#006400"></span><span><strong>≤ −0.01</strong> · Strong NBR Increase</span></div>
+ <div class="legend-item"><span class="swatch" style="background:#7BC77C"></span><span><strong>&gt; −0.01 to ≤ 0</strong> · Moderate NBR Increase</span></div>
+ <div class="legend-item"><span class="swatch" style="background:#FFD92F"></span><span><strong>&gt; 0 to ≤ 0.15</strong> · Minor NBR Increase</span></div>
+ <div class="legend-item"><span class="swatch" style="background:#F28E2B"></span><span><strong>&gt; 0.15 to ≤ 0.35</strong> · Moderate NBR Decrease</span></div>
+ <div class="legend-item"><span class="swatch" style="background:#D7191C"></span><span><strong>&gt; 0.35 to ≤ 0.70</strong> · Strong NBR Decrease</span></div>
+</div>
+<div id="terrain">
+ <div id="status">Loading the local dNBR raster and matching terrain...</div>
+ <div id="readout">
+  <div>dNBR: <strong id="dnbr-value">Move cursor over terrain</strong></div>
+  <div>Elevation: <strong id="elevation-value">N/A</strong></div>
+  <div id="latitude-readout">Latitude: N/A</div>
+  <div id="longitude-readout">Longitude: N/A</div>
+ </div>
+ <div id="compass">
+  <div id="compass-rotator"><span class="compass-n">N</span><span class="compass-e">E</span><span class="compass-s">S</span><span class="compass-w">W</span><div class="compass-needle"></div></div>
+  <div class="compass-center"></div>
+ </div>
+</div>
+<div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Move cursor over the mapped surface for dNBR, elevation, and coordinates</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
+import proj4 from 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/+esm';
+
+proj4.defs('EPSG:26913','+proj=utm +zone=13 +datum=NAD83 +units=m +no_defs');
+const base='../Map%20Base%20Layers/';
+const container=document.getElementById('terrain');
+const status=document.getElementById('status');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#34434a');
+const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.01,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI/2.04;
+controls.minDistance=.45;
+controls.maxDistance=6;
+scene.add(new THREE.AmbientLight(0xffffff,1.15));
+const sunlight=new THREE.DirectionalLight(0xffffff,1.0);
+sunlight.position.set(-2,4,3);
+scene.add(sunlight);
+
+function loadImage(src){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not load '+src));img.src=src;
+ });
+}
+async function loadTiff(src){
+ const response=await fetch(src);
+ if(!response.ok)throw new Error('Could not load '+src+' (HTTP '+response.status+')');
+ const tiff=await fromArrayBuffer(await response.arrayBuffer());
+ const image=await tiff.getImage();
+ return {image,values:await image.readRasters({interleave:true}),width:image.getWidth(),height:image.getHeight()};
+}
+function toDMS(value,isLat){
+ const direction=isLat?(value>=0?'N':'S'):(value>=0?'E':'W');
+ const a=Math.abs(value),degrees=Math.floor(a),m=(a-degrees)*60,minutes=Math.floor(m),seconds=(m-minutes)*60;
+ return degrees+'° '+minutes+"' "+seconds.toFixed(1)+'" '+direction;
+}
+function classColor(value){
+ if(value<=-0.01)return [0,100,0];
+ if(value<=0)return [123,199,124];
+ if(value<=0.15)return [255,217,47];
+ if(value<=0.35)return [242,142,43];
+ if(value<=0.70)return [215,25,28];
+ return null;
+}
+function sampleHeight(pixels,width,height,x,y){
+ const px=Math.max(0,Math.min(width-1,x));
+ const py=Math.max(0,Math.min(height-1,y));
+ const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(width-1,x0+1),y1=Math.min(height-1,y0+1);
+ const fx=px-x0,fy=py-y0;
+ const read=(xx,yy)=>pixels[(yy*width+xx)*4];
+ const a=read(x0,y0),b=read(x1,y0),c=read(x0,y1),d=read(x1,y1);
+ const top=a+(b-a)*fx,bottom=c+(d-c)*fx;
+ return top+(bottom-top)*fy;
+}
+async function build(){
+ const [dnbr,terrainImage]=await Promise.all([
+  loadTiff(base+'dNBR_2022_2024.tif'),
+  loadImage(base+'IPW_Heightmap_30m.png')
+ ]);
+ const w=dnbr.width,h=dnbr.height;
+ const bounds=dnbr.image.getBoundingBox();
+ const [minX,minY,maxX,maxY]=bounds;
+ const pixelWidth=(maxX-minX)/w,pixelHeight=(maxY-minY)/h;
+ const west=428706,north=4449073,basePixel=30;
+ const canvas=document.createElement('canvas');
+ canvas.width=terrainImage.width;canvas.height=terrainImage.height;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(terrainImage,0,0);
+ const heightPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ const terrainW=(maxX-minX)/1000,terrainD=(maxY-minY)/1000;
+ const positions=new Float32Array(w*h*3);
+ const uvs=new Float32Array(w*h*2);
+ const valid=new Uint8Array(w*h);
+ const colorCanvas=document.createElement('canvas');
+ colorCanvas.width=w;colorCanvas.height=h;
+ const colorCtx=colorCanvas.getContext('2d');
+ const colorData=colorCtx.createImageData(w,h);
+ const noData=dnbr.image.getGDALNoData?.();
+ const noDataNumber=noData===null||noData===undefined?NaN:Number(noData);
+ for(let row=0;row<h;row++){
+  for(let col=0;col<w;col++){
+   const i=row*w+col,v=dnbr.values[i],p=i*4;
+   const ok=Number.isFinite(v)&&Math.abs(v)<1e20&&(!Number.isFinite(noDataNumber)||v!==noDataNumber);
+   const color=ok?classColor(v):null;
+   valid[i]=ok&&color?1:0;
+   const easting=minX+(col+.5)*pixelWidth;
+   const northing=maxY-(row+.5)*pixelHeight;
+   const heightCol=(easting-west)/basePixel;
+   const heightRow=(north-northing)/basePixel;
+   const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,heightCol,heightRow);
+   const y=gray<=0?.01:((gray-1)/254)*1.5379*2.0+.01;
+   positions[i*3]=(col/(w-1)-.5)*terrainW;
+   positions[i*3+1]=y;
+   positions[i*3+2]=(row/(h-1)-.5)*terrainD;
+   uvs[i*2]=col/(w-1);uvs[i*2+1]=1-row/(h-1);
+   if(color){
+    colorData.data[p]=color[0];colorData.data[p+1]=color[1];colorData.data[p+2]=color[2];colorData.data[p+3]=255;
+   }else colorData.data[p+3]=0;
+  }
+ }
+ colorCtx.putImageData(colorData,0,0);
+ const indices=[];
+ for(let row=0;row<h-1;row++)for(let col=0;col<w-1;col++){
+  const a=row*w+col,b=a+1,c=a+w,d=c+1;
+  if(valid[a]&&valid[b]&&valid[c]&&valid[d])indices.push(a,c,b,b,c,d);
+ }
+ if(!indices.length)throw new Error('No valid dNBR cells overlap the terrain grid.');
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+ geometry.setIndex(indices);
+ geometry.computeVertexNormals();
+ const texture=new THREE.CanvasTexture(colorCanvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.magFilter=THREE.NearestFilter;
+ texture.minFilter=THREE.NearestFilter;
+ texture.generateMipmaps=false;
+ const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.1,side:THREE.DoubleSide,roughness:1,metalness:0});
+ const mesh=new THREE.Mesh(geometry,material);
+ scene.add(mesh);
+
+ const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+ const dnbrReadout=document.getElementById('dnbr-value');
+ const elevationReadout=document.getElementById('elevation-value');
+ const latitudeReadout=document.getElementById('latitude-readout');
+ const longitudeReadout=document.getElementById('longitude-readout');
+ renderer.domElement.addEventListener('pointermove',event=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((event.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hit=raycaster.intersectObject(mesh)[0];
+  if(!hit){
+   dnbrReadout.textContent='N/A';elevationReadout.textContent='N/A';
+   latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';return;
+  }
+  const col=Math.max(0,Math.min(w-1,Math.round((hit.point.x/terrainW+.5)*(w-1))));
+  const row=Math.max(0,Math.min(h-1,Math.round((hit.point.z/terrainD+.5)*(h-1))));
+  const i=row*w+col,v=dnbr.values[i];
+  dnbrReadout.textContent=Number.isFinite(v)&&Math.abs(v)<1e20?v.toFixed(4):'N/A';
+  const easting=minX+(col+.5)*pixelWidth,northing=maxY-(row+.5)*pixelHeight;
+  const hc=Math.max(0,Math.min(terrainImage.width-1,(easting-west)/basePixel));
+  const hr=Math.max(0,Math.min(terrainImage.height-1,(north-northing)/basePixel));
+  const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,hc,hr);
+  const elevation=gray<=0?NaN:2549.35+((gray-1)/254)*(4003.64-2549.35);
+  elevationReadout.textContent=Number.isFinite(elevation)?Math.round(elevation).toLocaleString()+' m':'N/A';
+  const [longitude,latitude]=proj4('EPSG:26913','EPSG:4326',[easting,northing]);
+  latitudeReadout.textContent='Latitude: '+toDMS(latitude,true);
+  longitudeReadout.textContent='Longitude: '+toDMS(longitude,false);
+ });
+ renderer.domElement.addEventListener('pointerleave',()=>{
+  dnbrReadout.textContent='N/A';elevationReadout.textContent='N/A';
+  latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';
+ });
+ const distance=Math.max(terrainW,terrainD);
+ camera.position.set(distance*1.25,distance*1.15,distance*1.45);
+ controls.target.set(0,.12,0);controls.update();
+ status.style.display='none';
+}
+build().catch(error=>{
+ console.error('Could not load dNBR terrain:',error);
+ status.textContent='The 3D dNBR map could not load: '+error.message;
+});
+function animate(){
+ requestAnimationFrame(animate);controls.update();
+ const compass=document.getElementById('compass-rotator');
+ if(compass)compass.style.transform='rotate('+THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())+'deg)';
+ renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{
+ camera.aspect=container.clientWidth/container.clientHeight;
+ camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);
+});
+</script>
+</body>
+</html>
