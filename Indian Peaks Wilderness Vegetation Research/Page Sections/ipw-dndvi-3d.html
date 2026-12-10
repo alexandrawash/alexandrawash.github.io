@@ -229,8 +229,20 @@ async function build(){
  const opacityValue=document.getElementById('overlay-opacity-value');
  function selectOverlay(value){
   overlay2002.visible=value==='2002';overlay2003.visible=value==='2003';
-  const label=value==='2002'?'2002 NDVI':value==='2003'?'2003 NDVI':'dNDVI only';
-  document.querySelector('.legend-title').textContent=value==='none'?'dNDVI (2003 − 2002)':label+' overlay';
+  const isNdvi=value!=='none';
+  document.querySelector('.legend-title').textContent=isNdvi?value+' NDVI overlay':'dNDVI (2003 − 2002)';
+  const bar=document.querySelector('.legend-bar');
+  const values=document.querySelector('.legend-values');
+  const labels=document.querySelector('.legend-labels');
+  if(isNdvi){
+   bar.style.background='linear-gradient(90deg,#8c510a 0%,#f5be4b 20%,#a6d96a 50%,#006837 100%)';
+   values.innerHTML='<span>−0.2</span><span>0.3</span><span>+0.8</span>';
+   labels.innerHTML='<span>Low greenness</span><span>Moderate</span><span>High greenness</span>';
+  }else{
+   bar.style.background='linear-gradient(90deg,#e31a1c 0%,#fff 72.73%,#33a02c 100%)';
+   values.innerHTML='<span style="color:#ff7777">−0.8</span><span>0.0</span><span style="color:#83d47a">+0.3</span>';
+   labels.innerHTML='<span>Vegetation loss</span><span>No change</span><span>Vegetation gain</span>';
+  }
  }
  overlayInputs.forEach(input=>input.addEventListener('change',()=>{if(input.checked)selectOverlay(input.value)}));
  opacitySlider.addEventListener('input',()=>{
