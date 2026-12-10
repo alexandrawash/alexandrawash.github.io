@@ -14,13 +14,13 @@
 html { scroll-behavior:smooth; }
 body { background:var(--alpine-blue); font-family:'DM Sans',sans-serif; }
 nav { position:absolute; z-index:20; top:0; left:0; right:0; height:82px; display:flex; align-items:center; justify-content:flex-end; padding:0 7%; background:transparent;
-  opacity:0; transform:translateY(-8px); pointer-events:none; animation:navReveal .9s 4.45s ease-out forwards; }
+  opacity:0; transform:translateY(-8px); pointer-events:auto; animation:navReveal .9s 4.45s ease-out forwards; }
 nav ul { display:flex; align-items:center; list-style:none; gap:12px; }
-nav button { appearance:none; cursor:pointer; font-family:inherit; appearance:none; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px;
+nav button { appearance:none; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px;
   border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.34); color:var(--forest);
   text-decoration:none; font-size:12px; font-weight:700; letter-spacing:1.15px; transition:background .2s, color .2s, transform .2s; }
 nav button:hover, nav button:focus-visible { background:var(--forest); color:var(--cream); transform:translateY(-2px); }
-@keyframes navReveal { to { opacity:1; transform:translateY(0); pointer-events:auto; } }
+@keyframes navReveal { to { opacity:1; transform:translateY(0); } }
 .sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .hero { height:min(790px,max(620px,100vh)); position:relative; overflow:hidden; background:linear-gradient(#a9c7d2,#d8e6e4); }
 #mountain-scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -74,6 +74,13 @@ footer { padding:30px 10%; background:#182e27; color:#c5d0c5; font-size:12px; di
 <span>© 2026 Alexandra Washburn</span>
 <span>Website created via GitHub</span>
 </footer>
+
+<script>
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('button[data-page-url]');
+  if (button) window.location.href = button.getAttribute('data-page-url');
+});
+</script>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
