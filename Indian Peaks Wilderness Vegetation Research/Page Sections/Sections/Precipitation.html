@@ -389,22 +389,37 @@
   <h3>Satellite Imagery and NDVI</h3>
 
   <p>
-    The vegetation-change analysis uses NDVI to compare the spectral
-    greenness of the IPW between July 2002 and July 2003. The difference
-    image complements the precipitation analysis by showing where
-    greenness increased or decreased during the same interval.
+    The vegetation-change analysis uses the Normalized Difference
+    Vegetation Index (NDVI) to compare spectral greenness across the IPW
+    between July 2002 and July 2003. NDVI values range from −1 to +1.
+    Higher positive values generally indicate greener, more actively
+    vegetated surfaces, while values closer to zero often represent
+    sparse vegetation or bare ground. Negative values commonly occur
+    over water, snow, or other non-vegetated surfaces. NDVI is a
+    spectral indicator, not a direct measurement of plant cover or
+    vegetation health.
   </p>
 
   <p>
-    The interactive 3D model below displays the 2002–2003 difference in
-    NDVI (dNDVI) across the IPW, draped over the 30 m terrain model.
-    Red indicates a decrease in greenness, white indicates little or no
-    change, and green indicates an increase. Rotate and zoom the terrain
-    to explore how vegetation change varies across the mountain landscape.
-    Use the layer controls to display the 2002 or 2003 NDVI surface over
-    the dNDVI map, then adjust the opacity slider to compare the original
-    greenness patterns with the year-to-year difference. Select “dNDVI
-    only” to return to the change layer.
+    The difference image, or dNDVI, shows how the NDVI value changed
+    between the two dates. It is calculated by subtracting the July 2002
+    NDVI from the July 2003 NDVI (NDVI 2003 − NDVI 2002). Positive
+    dNDVI values mean spectral greenness increased, negative values mean
+    it decreased, and values near zero indicate little change. For
+    example, a dNDVI value of +0.20 is an increase of 0.20 NDVI units;
+    it does not mean vegetation increased by 20 percent.
+  </p>
+
+  <p>
+    The interactive 3D model below displays the 2002–2003 dNDVI across
+    the IPW, draped over the 30 m terrain model. Red indicates a
+    decrease in greenness, white indicates little or no change, and
+    green indicates an increase. Use the checkboxes to turn the dNDVI,
+    2002 NDVI, and 2003 NDVI layers on or off independently, allowing
+    you to overlay the original NDVI surfaces and compare them with the
+    year-to-year difference. The opacity slider adjusts the transparency
+    of the two NDVI overlays. Rotate and zoom the terrain to explore
+    how the patterns vary across the mountain landscape.
   </p>
 
   <div class="precipitation-map">
