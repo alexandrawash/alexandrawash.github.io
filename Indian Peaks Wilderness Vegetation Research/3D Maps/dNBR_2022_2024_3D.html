@@ -60,7 +60,7 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
   <div class="compass-center"></div>
  </div>
 </div>
-<div class="instructions">Full wilderness terrain provides geographic context for the colored fire-area overlay · Drag to rotate · Scroll to zoom · Right-click to pan</div>
+<div class="instructions">The full Indian Peaks Wilderness is shown at startup, with the Devil’s Thumb fire-area dNBR highlighted on top · Drag to rotate · Scroll to zoom out or in · Right-click to pan</div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
@@ -85,8 +85,8 @@ container.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 controls.maxPolarAngle=Math.PI/2.04;
-controls.minDistance=.45;
-controls.maxDistance=6;
+controls.minDistance=8;
+controls.maxDistance=100;
 scene.add(new THREE.AmbientLight(0xffffff,1.15));
 const sunlight=new THREE.DirectionalLight(0xffffff,1.0);
 sunlight.position.set(-2,4,3);
@@ -240,7 +240,7 @@ async function build(){
    const fullRow=(north-northing)/basePixel;
    const gray=sampleHeight(fullCol,fullRow);
    positions[i*3]=(easting-west)/((fullEast-west))*terrainW-terrainW/2;
-   positions[i*3+1]=elevationY(gray)+.008;
+   positions[i*3+1]=elevationY(gray)+.025;
    positions[i*3+2]=(north-northing)/((north-fullSouth))*terrainD-terrainD/2;
    uvs[i*2]=col/(w-1);uvs[i*2+1]=1-row/(h-1);
    if(color){
@@ -265,7 +265,7 @@ async function build(){
  texture.magFilter=THREE.NearestFilter;
  texture.minFilter=THREE.NearestFilter;
  texture.generateMipmaps=false;
- const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:0.88,alphaTest:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,roughness:1,metalness:0});
+ const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:0.98,alphaTest:.05,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide,roughness:1,metalness:0});
  const mesh=new THREE.Mesh(geometry,material);
  scene.add(mesh);
 
@@ -300,8 +300,11 @@ async function build(){
   dnbrReadout.textContent='N/A';elevationReadout.textContent='N/A';
   latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';
  });
- camera.position.set(terrainW*1.15,terrainW*.95,terrainD*1.25);
- controls.target.set(0,.12,0);controls.update();
+ camera.position.set(terrainW*1.05,terrainD*1.05,terrainD*1.18);
+ controls.target.set(0,.12,0);
+ controls.minDistance=8;
+ controls.maxDistance=100;
+ controls.update();
  status.style.display='none';
 }
 build().catch(error=>{
