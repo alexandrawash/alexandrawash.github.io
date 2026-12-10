@@ -57,6 +57,39 @@ body {
   min-width: 70px;
 }
 
+.wildlife-control {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(247, 252, 245, 0.2);
+}
+
+.wildlife-control label {
+  color: #f6f3eb;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+#wildlife-select {
+  width: 100%;
+  padding: 8px 30px 8px 10px;
+  border: 1px solid rgba(247, 252, 245, 0.35);
+  border-radius: 5px;
+  background: #f6f3eb;
+  color: #24352d;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wildlife-note {
+  max-width: 250px;
+  color: #c5d0c3;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .legend {
   display: flex;
   justify-content: center;
@@ -297,6 +330,22 @@ body {
       <input type="range" id="geology-opacity" min="0" max="100" step="1" value="65">
       <span id="opacity-value">65%</span>
     </div>
+    <div class="wildlife-control">
+      <label for="wildlife-select">Who lives here?</label>
+      <select id="wildlife-select">
+        <option value="">Hide wildlife layer</option>
+        <option value="Bighorn_Sheep_OverallRange_2018.geojson">Bighorn sheep</option>
+        <option value="Black_Bear_OverallRange_2018.geojson">Black bear</option>
+        <option value="Boreal_Toad_OverallRange_2018.geojson">Boreal toad</option>
+        <option value="Fixed_Elk_Migration_Patterns_2018.geojson">Elk migration patterns</option>
+        <option value="Lynx_Potential_Habitat_2018.geojson">Canada lynx — potential habitat</option>
+        <option value="Moose_OverallRange_2018.geojson">Moose</option>
+        <option value="Mountain_Lion_OverallRange_2018.geojson">Mountain lion</option>
+        <option value="Mule_Deer_OverallRange_2018.geojson">Mule deer</option>
+        <option value="River_Otter_Range_2018.geojson">River otter</option>
+      </select>
+      <div class="wildlife-note">2018 mapped ranges, migration routes, or potential habitat; these do not confirm an animal's presence at a specific location.</div>
+    </div>
   </div>
 
   <div id="elevation-readout">
@@ -348,6 +397,13 @@ body {
   <div class="legend-item"><span class="swatch" style="background:#536b91"></span>Biotite Gneiss</div>
   <div class="legend-item"><span class="swatch" style="background:#d9bd79"></span>Glacial Drift</div>
   <div class="legend-item"><span class="swatch" style="background:#82b9ce"></span>Water</div>
+</div>
+
+<div class="legend" id="wildlife-legend" style="display:none;">
+  <div class="legend-item">
+    <span class="swatch" id="wildlife-swatch"></span>
+    <span id="wildlife-legend-label"></span>
+  </div>
 </div>
 
 <div class="instructions">
@@ -686,6 +742,186 @@ const elevationData = await elevationImage.readRasters({
     const geologySurface = new THREE.Mesh(geometry, geologyMaterial);
     geologySurface.visible = false;
     scene.add(geologySurface);
+
+    // Wildlife ranges and movement corridors share the terrain's
+    // coordinate bounds and mesh, so they drape directly over the surface.
+    const wildlifeCanvas = document.createElement('canvas');
+    wildlifeCanvas.width = width;
+    wildlifeCanvas.height = height;
+    const wildlifeContext = wildlifeCanvas.getContext('2d');
+
+    const wildlifeTexture = new THREE.CanvasTexture(wildlifeCanvas);
+    wildlifeTexture.colorSpace = THREE.SRGBColorSpace;
+    wildlifeTexture.magFilter = THREE.LinearFilter;
+    wildlifeTexture.minFilter = THREE.LinearFilter;
+
+    const wildlifeMaterial = new THREE.MeshStandardMaterial({
+      map: wildlifeTexture,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide
+    });
+
+    const wildlifeSurface = new THREE.Mesh(geometry, wildlifeMaterial);
+    wildlifeSurface.visible = false;
+    wildlifeSurface.renderOrder = 3;
+    scene.add(wildlifeSurface);
+
+    const wildlifeLayers = {
+      'Bighorn_Sheep_OverallRange_2018.geojson': {
+        label: 'Bighorn sheep — overall range',
+        color: '#e69a45'
+      },
+      'Black_Bear_OverallRange_2018.geojson': {
+        label: 'Black bear — overall range',
+        color: '#6f7774'
+      },
+      'Boreal_Toad_OverallRange_2018.geojson': {
+        label: 'Boreal toad — overall range',
+        color: '#36a69a'
+      },
+      'Fixed_Elk_Migration_Patterns_2018.geojson': {
+        label: 'Elk — migration patterns',
+        color: '#f0c34e',
+        lines: true
+      },
+      'Lynx_Potential_Habitat_2018.geojson': {
+        label: 'Canada lynx — potential habitat',
+        color: '#a88ac2'
+      },
+      'Moose_OverallRange_2018.geojson': {
+        label: 'Moose — overall range',
+        color: '#6eaa83'
+      },
+      'Mountain_Lion_OverallRange_2018.geojson': {
+        label: 'Mountain lion — overall range',
+        color: '#c76d5c'
+      },
+      'Mule_Deer_OverallRange_2018.geojson': {
+        label: 'Mule deer — overall range',
+        color: '#a2a85a'
+      },
+      'River_Otter_Range_2018.geojson': {
+        label: 'River otter — range',
+        color: '#5796c8'
+      }
+    };
+
+    const wildlifeCache = new Map();
+    const wildlifeSelect = document.getElementById('wildlife-select');
+    const wildlifeLegend = document.getElementById('wildlife-legend');
+    const wildlifeSwatch = document.getElementById('wildlife-swatch');
+    const wildlifeLegendLabel = document.getElementById('wildlife-legend-label');
+
+    function wildlifePixel(coord) {
+      return [
+        ((coord[0] - minX) / (maxX - minX)) * width,
+        ((maxY - coord[1]) / (maxY - minY)) * height
+      ];
+    }
+
+    function drawWildlifeRing(ring) {
+      ring.forEach((coord, index) => {
+        const [px, py] = wildlifePixel(coord);
+        if (index === 0) wildlifeContext.moveTo(px, py);
+        else wildlifeContext.lineTo(px, py);
+      });
+      wildlifeContext.closePath();
+    }
+
+    function drawWildlifeLine(coords) {
+      if (!coords.length) return;
+      wildlifeContext.beginPath();
+      coords.forEach((coord, index) => {
+        const [px, py] = wildlifePixel(coord);
+        if (index === 0) wildlifeContext.moveTo(px, py);
+        else wildlifeContext.lineTo(px, py);
+      });
+      wildlifeContext.stroke();
+    }
+
+    async function showWildlifeLayer(filename) {
+      if (!filename) {
+        wildlifeSurface.visible = false;
+        wildlifeLegend.style.display = 'none';
+        return;
+      }
+
+      const layerStyle = wildlifeLayers[filename];
+      if (!layerStyle) return;
+
+      let geojson = wildlifeCache.get(filename);
+      if (!geojson) {
+        const response = await fetch('../Map%20Base%20Layers/' + filename);
+        if (!response.ok) throw new Error('Could not load ' + filename);
+        geojson = await response.json();
+        wildlifeCache.set(filename, geojson);
+      }
+
+      wildlifeContext.clearRect(0, 0, width, height);
+      wildlifeContext.lineCap = 'round';
+      wildlifeContext.lineJoin = 'round';
+
+      geojson.features.forEach(feature => {
+        const geom = feature.geometry;
+        if (!geom) return;
+
+        if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+          const polygons = geom.type === 'Polygon'
+            ? [geom.coordinates]
+            : geom.coordinates;
+
+          polygons.forEach(rings => {
+            if (!rings.length) return;
+            wildlifeContext.beginPath();
+            rings.forEach(drawWildlifeRing);
+            wildlifeContext.fillStyle = layerStyle.color;
+            wildlifeContext.globalAlpha = 0.68;
+            wildlifeContext.fill('evenodd');
+            wildlifeContext.globalAlpha = 0.95;
+            wildlifeContext.strokeStyle = 'rgba(35, 48, 40, 0.9)';
+            wildlifeContext.lineWidth = 1.15;
+            wildlifeContext.stroke();
+          });
+        } else if (geom.type === 'LineString' || geom.type === 'MultiLineString') {
+          const lines = geom.type === 'LineString'
+            ? [geom.coordinates]
+            : geom.coordinates;
+          wildlifeContext.strokeStyle = layerStyle.color;
+          wildlifeContext.globalAlpha = 1;
+          wildlifeContext.lineWidth = 3.5;
+          lines.forEach(drawWildlifeLine);
+          // A fine dark casing keeps the migration corridor visible
+          // against both light and dark terrain colors.
+          wildlifeContext.strokeStyle = 'rgba(35, 48, 40, 0.85)';
+          wildlifeContext.lineWidth = 1.1;
+          lines.forEach(drawWildlifeLine);
+        }
+      });
+
+      wildlifeContext.globalAlpha = 1;
+      wildlifeTexture.needsUpdate = true;
+      wildlifeSurface.visible = true;
+      wildlifeLegend.style.display = 'flex';
+      wildlifeSwatch.style.background = layerStyle.color;
+      wildlifeLegendLabel.textContent = layerStyle.lines
+        ? 'Elk migration route'
+        : layerStyle.label;
+    }
+
+    wildlifeSelect.addEventListener('change', () => {
+      showWildlifeLayer(wildlifeSelect.value).catch(error => {
+        console.error('Could not load wildlife layer:', error);
+        wildlifeSurface.visible = false;
+        wildlifeLegend.style.display = 'none';
+      });
+    });
 
     const zonesToggle = document.getElementById('zones-toggle');
     const geologyToggle = document.getElementById('geology-toggle');
