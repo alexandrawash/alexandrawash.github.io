@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IPW Ecological Zones 3D</title>
+<title>Explore the Indian Peaks Wilderness!</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -233,26 +233,41 @@ body {
 
 <div class="layer-controls">
   <label class="layer-toggle">
+    <input type="checkbox" id="zones-toggle" checked>
+    Show Ecological Zones
+  </label>
+  <label class="layer-toggle" style="margin-left:24px;">
+    <input type="checkbox" id="geology-toggle">
+    Show Geology
+  </label>
+  <label class="layer-toggle" style="margin-left:24px;">
     <input type="checkbox" id="contour-toggle">
     Show Topographic Contours (50 m)
   </label>
 </div>
-  
-<div class="legend">
+
+<div class="legend" id="zones-legend">
   <div class="legend-item">
     <span class="swatch" style="background:#00441b"></span>
     Montane
   </div>
-  
   <div class="legend-item">
     <span class="swatch" style="background:#7bc77c"></span>
     Subalpine
   </div>
-  
   <div class="legend-item">
     <span class="swatch" style="background:#f7fcf5"></span>
     Alpine
   </div>
+</div>
+
+<div class="legend" id="geology-legend" style="display:none;">
+  <div class="legend-item"><span class="swatch" style="background:#d66b55"></span>Granite</div>
+  <div class="legend-item"><span class="swatch" style="background:#b84d3e"></span>Granitoid</div>
+  <div class="legend-item"><span class="swatch" style="background:#8586b5"></span>Felsic Gneiss</div>
+  <div class="legend-item"><span class="swatch" style="background:#536b91"></span>Biotite Gneiss</div>
+  <div class="legend-item"><span class="swatch" style="background:#d9bd79"></span>Glacial Drift</div>
+  <div class="legend-item"><span class="swatch" style="background:#82b9ce"></span>Water</div>
 </div>
 
 <div class="instructions">
@@ -512,6 +527,134 @@ const elevationData = await elevationImage.readRasters({
   const terrain = new THREE.Mesh(geometry, material);
   scene.add(terrain);
 
+  // Geological polygons are draped over the same terrain surface.
+  const geologyGroup = new THREE.Group();
+  geologyGroup.visible = false;
+  scene.add(geologyGroup);
+
+  const geologyColors = {
+    'granite': '#d66b55',
+    'granitoid': '#b84d3e',
+    'felsic gneiss': '#8586b5',
+    'biotite gneiss': '#536b91',
+    'glacial drift': '#d9bd79',
+    'water': '#82b9ce'
+  };
+
+  const [minX, minY, maxX, maxY] = elevationImage.getBoundingBox();
+
+  function geologyPoint(coord) {
+    const x = ((coord[0] - minX) / (maxX - minX) - 0.5) * terrainWidth;
+    const z = ((maxY - coord[1]) / (maxY - minY) - 0.5) * terrainDepth;
+    const col = Math.max(0, Math.min(width - 1,
+      Math.round((coord[0] - minX) / ((maxX - minX) / width) - 0.5)));
+    const row = Math.max(0, Math.min(height - 1,
+      Math.round((maxY - coord[1]) / ((maxY - minY) / height) - 0.5)));
+    const elevationValue = heightPixels[(row * width + col) * 4];
+    const y = elevationValue === 0
+      ? 0.16
+      : ((elevationValue - 1) / 254) * elevationRange * verticalExaggeration + 0.16;
+    return new THREE.Vector3(x, y, z);
+  }
+
+  function ringToShapePath(ring, path) {
+    ring.forEach((coord, index) => {
+      const point = geologyPoint(coord);
+      if (index === 0) path.moveTo(point.x, -point.z);
+      else path.lineTo(point.x, -point.z);
+    });
+    path.closePath();
+  }
+
+  async function loadGeology() {
+    const response = await fetch('../Map%20Base%20Layers/IPW_Geology.geojson');
+    if (!response.ok) throw new Error('Could not load geology GeoJSON');
+    const geojson = await response.json();
+
+    geojson.features.forEach(feature => {
+      const rockType = String(feature.properties.ROCKTYPE1 || '').toLowerCase();
+      const color = geologyColors[rockType];
+      if (!color || !feature.geometry) return;
+
+      const polygons = feature.geometry.type === 'Polygon'
+        ? [feature.geometry.coordinates]
+        : feature.geometry.type === 'MultiPolygon'
+          ? feature.geometry.coordinates
+          : [];
+
+      polygons.forEach(rings => {
+        if (!rings.length || rings[0].length < 4) return;
+        const shape = new THREE.Shape();
+        ringToShapePath(rings[0], shape);
+
+        rings.slice(1).forEach(ring => {
+          const hole = new THREE.Path();
+          ringToShapePath(ring, hole);
+          shape.holes.push(hole);
+        });
+
+        const flatGeometry = new THREE.ShapeGeometry(shape);
+        const flatPositions = flatGeometry.attributes.position.array;
+        const drapedPositions = new Float32Array(flatPositions.length);
+
+        for (let i = 0; i < flatPositions.length; i += 3) {
+          const x = flatPositions[i];
+          const z = -flatPositions[i + 1];
+          const col = Math.max(0, Math.min(width - 1,
+            Math.round((x / terrainWidth + 0.5) * (width - 1))));
+          const row = Math.max(0, Math.min(height - 1,
+            Math.round((z / terrainDepth + 0.5) * (height - 1))));
+          const elevationValue = heightPixels[(row * width + col) * 4];
+          const y = elevationValue === 0
+            ? 0.16
+            : ((elevationValue - 1) / 254) * elevationRange * verticalExaggeration + 0.16;
+
+          drapedPositions[i] = x;
+          drapedPositions[i + 1] = y;
+          drapedPositions[i + 2] = z;
+        }
+
+        const drapedGeometry = new THREE.BufferGeometry();
+        drapedGeometry.setAttribute('position',
+          new THREE.BufferAttribute(drapedPositions, 3));
+        if (flatGeometry.index) drapedGeometry.setIndex(flatGeometry.index.clone());
+        drapedGeometry.computeVertexNormals();
+
+        const geologyMaterial = new THREE.MeshStandardMaterial({
+          color,
+          roughness: 1,
+          metalness: 0,
+          side: THREE.DoubleSide
+        });
+        geologyGroup.add(new THREE.Mesh(drapedGeometry, geologyMaterial));
+        flatGeometry.dispose();
+      });
+    });
+  }
+
+  const zonesToggle = document.getElementById('zones-toggle');
+  const geologyToggle = document.getElementById('geology-toggle');
+  const zonesLegend = document.getElementById('zones-legend');
+  const geologyLegend = document.getElementById('geology-legend');
+
+  function updateSurfaceLayer() {
+    const showGeology = geologyToggle.checked;
+    terrain.visible = !showGeology;
+    geologyGroup.visible = showGeology;
+    zonesToggle.checked = !showGeology;
+    zonesLegend.style.display = showGeology ? 'none' : 'flex';
+    geologyLegend.style.display = showGeology ? 'flex' : 'none';
+  }
+
+  zonesToggle.addEventListener('change', () => {
+    if (zonesToggle.checked) {
+      geologyToggle.checked = false;
+      updateSurfaceLayer();
+    }
+  });
+
+  geologyToggle.addEventListener('change', updateSurfaceLayer);
+  loadGeology().catch(error => console.error('Could not load geology:', error));
 
   // Optional 50 m topographic contour overlay
   const contourGroup = new THREE.Group();
