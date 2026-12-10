@@ -44,7 +44,10 @@ header {
   letter-spacing:.02em;
 }
 .site-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.site-nav a {
+.site-nav button {
+  appearance:none;
+  cursor:pointer;
+  font-family:inherit;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -60,11 +63,11 @@ header {
   letter-spacing:1.05px;
   transition:background .2s,color .2s,transform .2s;
 }
-.site-nav a:hover,.site-nav a[aria-current="page"] {
+.site-nav button:hover,.site-nav button[aria-current="page"] {
   background:var(--forest);
   color:var(--cream);
 }
-.site-nav a:hover { transform:translateY(-2px); }
+.site-nav button:hover { transform:translateY(-2px); }
 .hero {
   min-height:340px;
   padding:65px 7% 55px;
@@ -292,7 +295,7 @@ footer p { margin:4px 0; }
 @media(max-width:700px) {
   header { justify-content:center; padding:18px 5%; }
   .site-nav { justify-content:center; gap:7px; }
-  .site-nav a { min-height:36px; padding:0 12px; font-size:9px; }
+  .site-nav button { min-height:36px; padding:0 12px; font-size:9px; }
   .hero { min-height:310px; padding:55px 5%; }
   .page-content { width:min(100% - 32px,560px); margin-bottom:45px; }
   .info-grid { grid-template-columns:1fr; gap:14px; }
@@ -305,16 +308,23 @@ footer p { margin:4px 0; }
   #typed-title::after { display:none; }
 }
 </style>
+<script>
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('button[data-page-url]');
+  if (button) window.location.href = button.getAttribute('data-page-url');
+});
+</script>
+
 </head>
 <body>
 <header>
   Alexandra Washburn
   <nav class="site-nav" aria-label="Main navigation">
-    HOME
-    IPW RESEARCH
-    ADVENTURES
-    SOLE SEARCHING
-    ABOUT
+    <button type="button" data-page-url="../index.html">HOME</button>
+    <button type="button" data-page-url="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</button>
+    <button type="button" data-page-url="../Adventures/Adventures.html">ADVENTURES</button>
+    <button type="button" data-page-url="../La%20Sportiva/La-Sportiva-Globe.html">SOLE SEARCHING</button>
+    <button type="button" data-page-url="../About/About.html" aria-current="page">ABOUT</button>
   </nav>
 </header>
 
