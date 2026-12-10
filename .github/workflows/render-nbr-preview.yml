@@ -1,0 +1,45 @@
+name: Render NBR map preview
+
+on:
+  push:
+    paths:
+      - 'Indian Peaks Wilderness Vegetation Research/Images/NBR_Change.pdf'
+      - '.github/workflows/render-nbr-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render first PDF page as PNG
+        run: |
+          python -m pip install --upgrade pymupdf
+          python - <<'PY'
+          import fitz
+          from pathlib import Path
+          source = Path("Indian Peaks Wilderness Vegetation Research/Images/NBR_Change.pdf")
+          output = source.with_suffix(".png")
+          doc = fitz.open(source)
+          if len(doc) == 0:
+              raise SystemExit("The PDF has no pages.")
+          page = doc.load_page(0)
+          pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+          pix.save(output)
+          print(f"Rendered page 1 of {len(doc)} page(s) to {output}")
+          PY
+      - name: Commit PNG preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Indian Peaks Wilderness Vegetation Research/Images/NBR_Change.png"
+          if ! git diff --cached --quiet; then
+            git commit -m "Add static NBR map preview"
+            git push
+          fi
