@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Peaks Wilderness | False Color Imagery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
+#page-title{text-align:center;font-size:25px;font-weight:400;letter-spacing:.5px;margin:18px 12px 5px}
+.subtitle{text-align:center;color:#c5d0c3;font-size:13px;margin:0 12px 14px}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:0 14px 12px}
+.controls label{font-size:12px;color:#e5e9e2}
+select{background:#f6f3eb;color:#24352d;border:1px solid #aab8aa;border-radius:4px;padding:8px 32px 8px 10px;font-size:13px}
+#scene-info{max-width:900px;margin:0 auto 8px;padding:0 18px;text-align:center;font-size:12px;line-height:1.6;color:#e5e9e2}
+#scene-info strong{color:#fff;font-weight:600}
+#channel-key{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;padding:5px 12px 14px;font-size:12px;color:#e5e9e2}
+.channel{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#terrain{width:100%;height:580px;position:relative;overflow:hidden}
+#status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(23,43,35,.94);color:#f7fcf5;padding:8px 12px;border-radius:5px;font-size:12px;text-align:center;max-width:92%}
+#readout{position:absolute;left:14px;bottom:14px;z-index:10;background:rgba(23,43,35,.92);color:#f7fcf5;padding:10px 13px;border-radius:6px;font-size:12px;line-height:1.6;pointer-events:none;max-width:300px}
+#compass{position:absolute;bottom:16px;right:16px;width:68px;height:68px;border-radius:50%;background:rgba(23,43,35,.92);border:1px solid rgba(247,252,245,.65);display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+#compass-rotator{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.compass-n{position:absolute;top:4px;color:#d94a45;font-size:12px;font-weight:bold}
+.compass-e{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-s{position:absolute;bottom:4px;color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-w{position:absolute;left:6px;top:50%;transform:translateY(-50%);color:#c5d0c3;font-size:10px;font-weight:bold}
+.compass-needle{position:relative;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:25px solid #d94a45;transform:translateY(-4px)}
+.compass-needle:after{content:"";position:absolute;top:25px;left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid #c5d0c3}
+.compass-center{position:absolute;width:7px;height:7px;border-radius:50%;background:#c5d0c3;z-index:2}
+.instructions{text-align:center;color:#c5d0c3;font-size:12px;padding:10px 12px 16px}
+.note{max-width:900px;margin:0 auto 18px;padding:0 18px;color:#c5d0c3;font-size:11px;line-height:1.55;text-align:center}
+@media(max-width:600px){#page-title{font-size:21px}#terrain{height:470px}#readout{font-size:10px;padding:8px 10px;max-width:245px;bottom:10px;left:10px}#compass{width:58px;height:58px;right:10px;bottom:10px}.controls{gap:7px}}
+</style>
+</head>
+<body>
+<h1 id="page-title">False Color Imagery · Indian Peaks Wilderness</h1>
+<div class="subtitle">A 3D terrain view of July Landsat scenes from 1975–2024</div>
+<div class="controls">
+ <label for="date-select">Acquisition date</label>
+ <select id="date-select">
+  <option value="1975">July 27, 1975</option>
+  <option value="1983">July 5, 1983</option>
+  <option value="1992">July 5, 1992</option>
+  <option value="2002">July 1, 2002</option>
+  <option value="2006">July 28, 2006</option>
+  <option value="2024">July 29, 2024</option>
+ </select>
+</div>
+<div id="scene-info"><strong id="sensor">Landsat 2 · MSS</strong> &nbsp;|&nbsp; <span id="bands">RGB display: 4–2–1</span></div>
+<div id="channel-key">
+ <span class="channel"><i class="dot" style="background:#e45b55"></i><span id="red-label">Red channel: Near-infrared</span></span>
+ <span class="channel"><i class="dot" style="background:#78b96e"></i><span id="green-label">Green channel: Red</span></span>
+ <span class="channel"><i class="dot" style="background:#5c9bc8"></i><span id="blue-label">Blue channel: Green</span></span>
+</div>
+<div id="terrain">
+ <div id="status">Loading terrain and the 1975 Landsat scene…</div>
+ <div id="readout">
+  <div>Elevation: <strong id="elevation-value">Move cursor over terrain</strong></div>
+  <div id="latitude-readout">Latitude: N/A</div>
+  <div id="longitude-readout">Longitude: N/A</div>
+ </div>
+ <div id="compass">
+  <div id="compass-rotator"><span class="compass-n">N</span><span class="compass-e">E</span><span class="compass-s">S</span><span class="compass-w">W</span><div class="compass-needle"></div></div>
+  <div class="compass-center"></div>
+ </div>
+</div>
+<div class="instructions">Drag to rotate · Scroll to zoom · Right-click to pan · Select a date to compare the false-color scenes</div>
+<div class="note">Near-infrared reflectance is displayed in red, so healthy vegetation commonly appears bright red or pink. Each scene is stretched independently for visual contrast; colors are useful for interpretation, but are not directly comparable as calibrated reflectance measurements. The 1975 and 1983 MSS scenes have a native pixel size of approximately 60 m; later scenes are 30 m.</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
+import proj4 from 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/+esm';
+
+proj4.defs('EPSG:32613','+proj=utm +zone=13 +datum=WGS84 +units=m +no_defs');
+proj4.defs('IPW_ALBERS','+proj=aea +lat_1=29.5 +lat_2=45.5 +lat_0=23 +lon_0=-96 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs');
+const base='../Map%20Base%20Layers/';
+const container=document.getElementById('terrain');
+const status=document.getElementById('status');
+const dateSelect=document.getElementById('date-select');
+const sceneInfo={
+ '1975':{file:'1975-07-27 Virtual Raster Clipped.tif',sensor:'Landsat 2 · MSS',bands:[3,1,0],bandText:'4–2–1',red:'Near-infrared (MSS band 4)',green:'Red (MSS band 2)',blue:'Green (MSS band 1)',crs:'EPSG:32613'},
+ '1983':{file:'1983-07-05 Virtual Raster Clipped.tif',sensor:'Landsat 4 · MSS',bands:[3,1,0],bandText:'4–2–1',red:'Near-infrared (MSS band 4)',green:'Red (MSS band 2)',blue:'Green (MSS band 1)',crs:'EPSG:32613'},
+ '1992':{file:'1992-07-05 Virtual Raster Clipped.tif',sensor:'Landsat 5 · TM',bands:[3,2,1],bandText:'4–3–2',red:'Near-infrared (TM band 4)',green:'Red (TM band 3)',blue:'Green (TM band 2)',crs:'EPSG:32613'},
+ '2002':{file:'2002-07-01 Virtual Raster Clipped.tif',sensor:'Landsat 5 · TM',bands:[3,2,1],bandText:'4–3–2',red:'Near-infrared (TM band 4)',green:'Red (TM band 3)',blue:'Green (TM band 2)',crs:'EPSG:32613'},
+ '2006':{file:'2006-07-28 Virtual Raster Clipped.tif',sensor:'Landsat 5 · TM',bands:[3,2,1],bandText:'4–3–2',red:'Near-infrared (TM band 4)',green:'Red (TM band 3)',blue:'Green (TM band 2)',crs:'EPSG:32613'},
+ '2024':{file:'2024-07-29 Virtual Raster Clipped.tif',sensor:'Landsat 8 · OLI',bands:[4,3,2],bandText:'5–4–3',red:'Near-infrared (OLI band 5)',green:'Red (OLI band 4)',blue:'Green (OLI band 3)',crs:'IPW_ALBERS'}
+};
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#34434a');
+const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,.01,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.04;controls.minDistance=.45;controls.maxDistance=6;
+scene.add(new THREE.AmbientLight(0xffffff,1.15));
+const sunlight=new THREE.DirectionalLight(0xffffff,1.0);sunlight.position.set(-2,4,3);scene.add(sunlight);
+let activeMesh=null,activeGeometry=null,activeTexture=null,activeData=null,terrainPixels=null,terrainImage=null;
+let activeToken=0;
+const west=428706,north=4449073,basePixel=30,terrainWidth=25135/1000,terrainDepth=28924/1000;
+function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Could not load '+src));img.src=src;});}
+function sampleHeight(pixels,width,height,x,y){
+ const px=Math.max(0,Math.min(width-1,x)),py=Math.max(0,Math.min(height-1,y));
+ const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(width-1,x0+1),y1=Math.min(height-1,y0+1),fx=px-x0,fy=py-y0;
+ const read=(xx,yy)=>pixels[(yy*width+xx)*4];
+ const a=read(x0,y0),b=read(x1,y0),c=read(x0,y1),d=read(x1,y1);
+ return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy;
+}
+function percentile(hist,total,fraction){let target=total*fraction,sum=0;for(let i=0;i<hist.length;i++){sum+=hist[i];if(sum>=target)return i;}return hist.length-1;}
+function stretchBands(values,bands,noData,width,height){
+ const n=width*height,hists=bands.map(()=>new Uint32Array(65536)),counts=bands.map(()=>0);
+ for(let i=0;i<n;i++){
+  const start=i*bands.length;
+  let allZero=true,valid=true;
+  for(let b=0;b<bands.length;b++){const v=values[start+bands[b]];if(v!==0)allZero=false;if(!Number.isFinite(v)||(noData!==null&&noData!==undefined&&v===noData))valid=false;}
+  if(allZero||!valid)continue;
+  for(let b=0;b<3;b++){const v=Math.max(0,Math.min(65535,Math.round(values[start+bands[b]])));hists[b][v]++;counts[b]++;}
+ }
+ return hists.map((h,i)=>({low:percentile(h,counts[i],.02),high:percentile(h,counts[i],.98)}));
+}
+function formatDMS(value,isLat){const dir=isLat?(value>=0?'N':'S'):(value>=0?'E':'W'),a=Math.abs(value),deg=Math.floor(a),m=(a-deg)*60,min=Math.floor(m),sec=(m-min)*60;return deg+'° '+min+"' "+sec.toFixed(1)+'" '+dir;}
+async function loadScene(year,token){
+ const meta=sceneInfo[year];
+ status.style.display='block';status.textContent='Loading '+year+' imagery and building the 3D surface…';
+ const response=await fetch(base+encodeURIComponent(meta.file));
+ if(!response.ok)throw new Error('Could not load '+meta.file+' (HTTP '+response.status+')');
+ const tiff=await fromArrayBuffer(await response.arrayBuffer());
+ const image=await tiff.getImage();
+ const width=image.getWidth(),height=image.getHeight(),samples=image.getSamplesPerPixel();
+ const bounds=image.getBoundingBox(),[minX,minY,maxX,maxY]=bounds;
+ const values=await image.readRasters({interleave:true});
+ if(meta.bands.some(b=>b>=samples))throw new Error('The '+year+' TIFF does not contain the expected band count.');
+ const nodata=image.getGDALNoData?.();
+ const noData=nodata===null||nodata===undefined?null:Number(nodata);
+ const stretches=stretchBands(values,meta.bands,noData,width,height);
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(width,height);
+ const src=meta.crs==='IPW_ALBERS'?'IPW_ALBERS':'EPSG:32613';
+ const positions=new Float32Array(width*height*3),uvs=new Float32Array(width*height*2),valid=new Uint8Array(width*height);
+ const pixelW=(maxX-minX)/width,pixelH=(maxY-minY)/height;
+ const toUtm=(x,y)=>src==='EPSG:32613'?[x,y]:proj4(src,'EPSG:32613',[x,y]);
+ for(let row=0;row<height;row++){
+  if(token!==activeToken)return;
+  for(let col=0;col<width;col++){
+   const i=row*width+col,k=i*samples,p=i*4;
+   const vals=meta.bands.map(b=>values[k+b]);
+   const isZero=vals.every(v=>v===0),isNoData=vals.some(v=>noData!==null&&v===noData);
+   const ok=!isZero&&!isNoData&&vals.every(Number.isFinite);
+   valid[i]=ok?1:0;
+   if(ok){
+    for(let c=0;c<3;c++){const range=stretches[c],v=vals[c];pixels.data[p+c]=Math.max(0,Math.min(255,Math.round((v-range.low)/Math.max(1,range.high-range.low)*255)));}
+    pixels.data[p+3]=255;
+   }else pixels.data[p+3]=0;
+   const sx=minX+(col+.5)*pixelW,sy=maxY-(row+.5)*pixelH,[e,n]=toUtm(sx,sy);
+   const hc=(e-west)/basePixel,hr=(north-n)/basePixel;
+   const gray=sampleHeight(terrainPixels,terrainImage.width,terrainImage.height,hc,hr);
+   const elev=gray<=0?0.01:((gray-1)/254)*3.075+0.01;
+   positions[i*3]=(e-west)/1000-terrainWidth/2;
+   positions[i*3+1]=elev;
+   positions[i*3+2]=(north-n)/1000-terrainDepth/2;
+   uvs[i*2]=col/(width-1);uvs[i*2+1]=1-row/(height-1);
+  }
+ }
+ ctx.putImageData(pixels,0,0);
+ const indices=[];
+ for(let row=0;row<height-1;row++)for(let col=0;col<width-1;col++){
+  const a=row*width+col,b=a+1,c=a+width,d=c+1;
+  if(valid[a]&&valid[b]&&valid[c]&&valid[d])indices.push(a,c,b,b,c,d);
+ }
+ if(token!==activeToken)return;
+ if(!indices.length)throw new Error('No valid image cells were found in this scene.');
+ if(activeMesh){scene.remove(activeMesh);activeGeometry.dispose();activeTexture.dispose();activeMesh.material.dispose();}
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.generateMipmaps=false;
+ const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.1,side:THREE.DoubleSide,roughness:1,metalness:0});
+ activeGeometry=geometry;activeTexture=texture;activeMesh=new THREE.Mesh(geometry,material);scene.add(activeMesh);
+ activeData={image,values,width,height,samples,meta,bounds,src,noData};
+ document.getElementById('sensor').textContent=meta.sensor;
+ document.getElementById('bands').textContent='RGB display: '+meta.bandText;
+ document.getElementById('red-label').textContent='Red channel: '+meta.red;
+ document.getElementById('green-label').textContent='Green channel: '+meta.green;
+ document.getElementById('blue-label').textContent='Blue channel: '+meta.blue;
+ status.style.display='none';
+}
+async function initialize(){
+ terrainImage=await loadImage(base+'IPW_Heightmap_30m.png');
+ const canvas=document.createElement('canvas');canvas.width=terrainImage.width;canvas.height=terrainImage.height;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(terrainImage,0,0);
+ terrainPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ camera.position.set(terrainWidth*1.25,terrainWidth*1.15,terrainDepth*1.45);
+ controls.target.set(0,.12,0);controls.update();
+ await loadScene(dateSelect.value,++activeToken);
+}
+dateSelect.addEventListener('change',async()=>{const token=++activeToken;try{await loadScene(dateSelect.value,token);}catch(e){if(token===activeToken)status.textContent='Could not load this scene: '+e.message;}});
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('pointermove',event=>{
+ if(!activeMesh||!activeData)return;
+ const rect=renderer.domElement.getBoundingClientRect();mouse.x=((event.clientX-rect.left)/rect.width)*2-1;mouse.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObject(activeMesh)[0];
+ if(!hit||!hit.uv){document.getElementById('elevation-value').textContent='N/A';return;}
+ const {width,height,bounds,src}=activeData,[minX,minY,maxX,maxY]=bounds;
+ const col=Math.max(0,Math.min(width-1,Math.round(hit.uv.x*(width-1))));
+ const row=Math.max(0,Math.min(height-1,Math.round((1-hit.uv.y)*(height-1))));
+ const sx=minX+(col+.5)*(maxX-minX)/width,sy=maxY-(row+.5)*(maxY-minY)/height;
+ const [e,n]=src==='EPSG:32613'?[sx,sy]:proj4(src,'EPSG:32613',[sx,sy]);
+ const hc=(e-west)/basePixel,hr=(north-n)/basePixel;
+ const gray=sampleHeight(terrainPixels,terrainImage.width,terrainImage.height,hc,hr);
+ const elevation=gray<=0?NaN:2549.35+((gray-1)/254)*(4003.64-2549.35);
+ document.getElementById('elevation-value').textContent=Number.isFinite(elevation)?Math.round(elevation).toLocaleString()+' m':'N/A';
+ const [lon,lat]=proj4('EPSG:32613','EPSG:4326',[e,n]);
+ document.getElementById('latitude-readout').textContent='Latitude: '+formatDMS(lat,true);
+ document.getElementById('longitude-readout').textContent='Longitude: '+formatDMS(lon,false);
+});
+renderer.domElement.addEventListener('pointerleave',()=>{document.getElementById('elevation-value').textContent='N/A';document.getElementById('latitude-readout').textContent='Latitude: N/A';document.getElementById('longitude-readout').textContent='Longitude: N/A';});
+function animate(){requestAnimationFrame(animate);controls.update();const compass=document.getElementById('compass-rotator');if(compass)compass.style.transform='rotate('+THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())+'deg)';renderer.render(scene,camera);}
+animate();
+window.addEventListener('resize',()=>{camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);});
+initialize().catch(error=>{console.error(error);status.textContent='The false-color map could not load: '+error.message;});
+</script>
+</body>
+</html>
