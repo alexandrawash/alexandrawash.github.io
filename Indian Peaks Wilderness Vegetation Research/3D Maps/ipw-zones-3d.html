@@ -908,6 +908,20 @@ const elevationData = await elevationImage.readRasters({
     const wildlifeLegend = document.getElementById('wildlife-legend');
     const wildlifeSwatch = document.getElementById('wildlife-swatch');
     const wildlifeLegendLabel = document.getElementById('wildlife-legend-label');
+    const zonesToggle = document.getElementById('zones-toggle');
+    const geologyToggle = document.getElementById('geology-toggle');
+    const geologicalAgesToggle = document.getElementById('geological-ages-toggle');
+    const zonesLegend = document.getElementById('zones-legend');
+    const geologyLegend = document.getElementById('geology-legend');
+    const geologicalAgesLegend = document.getElementById('geological-ages-legend');
+
+    // Keep every legend in sync with its corresponding visible map layer.
+    function updateLegendVisibility() {
+      zonesLegend.style.display = zonesToggle.checked ? 'flex' : 'none';
+      geologyLegend.style.display = geologyToggle.checked ? 'flex' : 'none';
+      geologicalAgesLegend.style.display = geologicalAgesToggle.checked ? 'flex' : 'none';
+      wildlifeLegend.style.display = wildlifeSurface.visible ? 'flex' : 'none';
+    }
 
     function wildlifePixel(coord) {
       return [
@@ -939,7 +953,7 @@ const elevationData = await elevationImage.readRasters({
     async function showWildlifeLayer(filename) {
       if (!filename) {
         wildlifeSurface.visible = false;
-        wildlifeLegend.style.display = 'none';
+        updateLegendVisibility();
         return;
       }
 
@@ -997,37 +1011,29 @@ const elevationData = await elevationImage.readRasters({
       wildlifeContext.globalAlpha = 1;
       wildlifeTexture.needsUpdate = true;
       wildlifeSurface.visible = true;
-      wildlifeLegend.style.display = 'flex';
       wildlifeSwatch.style.background = layerStyle.color;
       wildlifeLegendLabel.textContent = layerStyle.lines
         ? 'Elk migration route'
         : layerStyle.label;
+      updateLegendVisibility();
     }
 
     wildlifeSelect.addEventListener('change', () => {
       showWildlifeLayer(wildlifeSelect.value).catch(error => {
         console.error('Could not load wildlife layer:', error);
         wildlifeSurface.visible = false;
-        wildlifeLegend.style.display = 'none';
+        updateLegendVisibility();
       });
     });
 
-    const zonesToggle = document.getElementById('zones-toggle');
-    const geologyToggle = document.getElementById('geology-toggle');
-    const geologicalAgesToggle = document.getElementById('geological-ages-toggle');
     const opacitySlider = document.getElementById('map-opacity');
     const opacityValue = document.getElementById('opacity-value');
-    const zonesLegend = document.getElementById('zones-legend');
-    const geologyLegend = document.getElementById('geology-legend');
-    const geologicalAgesLegend = document.getElementById('geological-ages-legend');
 
     function updateSurfaceLayers() {
       terrain.visible = zonesToggle.checked;
       geologySurface.visible = geologyToggle.checked;
       geologicalAgeSurface.visible = geologicalAgesToggle.checked;
-      zonesLegend.style.display = zonesToggle.checked ? 'flex' : 'none';
-      geologyLegend.style.display = geologyToggle.checked ? 'flex' : 'none';
-      geologicalAgesLegend.style.display = geologicalAgesToggle.checked ? 'flex' : 'none';
+      updateLegendVisibility();
     }
 
     zonesToggle.addEventListener('change', updateSurfaceLayers);
