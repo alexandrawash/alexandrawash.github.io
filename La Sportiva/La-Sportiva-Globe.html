@@ -17,7 +17,7 @@ body { margin:0; min-height:100vh; background:var(--alpine-blue); color:var(--te
 #globe-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:0;filter:saturate(1.42) contrast(1.07)}#globe-canvas:active{cursor:grabbing}
 .stage-header{position:absolute;z-index:5;top:0;left:0;right:0;min-height:82px;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(4,12,22,.7),transparent)}
 .brand{color:#f5f2e9;text-decoration:none;font-size:1rem;font-weight:700;letter-spacing:.02em}
-.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid rgba(245,242,233,.4);border-radius:999px;background:rgba(8,23,33,.4);backdrop-filter:blur(8px);color:#f5f2e9;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.9px;transition:background .2s,color .2s,transform .2s}.nav a:hover,.nav a[aria-current="page"]{background:#f5f2e9;color:var(--forest)}.nav a:hover{transform:translateY(-2px)}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav button{appearance:none;cursor:pointer;font-family:inherit;position:relative;z-index:6;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid rgba(245,242,233,.4);border-radius:999px;background:rgba(8,23,33,.4);backdrop-filter:blur(8px);color:#f5f2e9;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.9px;transition:background .2s,color .2s,transform .2s}.nav button:hover,.nav button[aria-current="page"]{background:#f5f2e9;color:var(--forest)}.nav button:hover{transform:translateY(-2px)}
 .stage-copy{position:absolute;z-index:2;left:5.5%;top:118px;bottom:auto;width:min(360px,38vw);pointer-events:none;color:#f5f2e9;text-shadow:0 2px 20px rgba(0,0,0,.5)}.stage-copy .eyebrow{display:block;color:#c4d9c2;font-size:.64rem;line-height:1.6;letter-spacing:.15em;margin-top:12px;max-width:330px}.stage-copy h1{font-family:'DM Sans',sans-serif;font-weight:700;font-size:clamp(2rem,3.2vw,2.8rem);color:#fffaf0;margin:0;line-height:1.05;letter-spacing:-.055em}.stage-copy p{font-size:clamp(.9rem,1.3vw,1rem);color:#e2e9e6;margin:10px 0 0;max-width:330px}
 .mars-object-label{position:absolute;z-index:2;right:16%;top:20%;color:#f1c2a0;font-size:10px;font-weight:700;letter-spacing:.2em;text-shadow:0 2px 12px #000;pointer-events:none}.mars-callout{position:absolute;z-index:3;right:7%;bottom:17%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 18px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(7,18,30,.48);backdrop-filter:blur(10px);color:#fffaf0;box-shadow:0 12px 35px rgba(0,0,0,.18)}.mars-callout>span{font-size:9px;letter-spacing:.16em;color:#c7d4d2;font-weight:700}.mars-callout strong{font:600 17px 'DM Sans',sans-serif}.mars-callout .mars-launch{display:none}.mars-callout.back-mode .mars-launch{display:inline-flex}
 .eyebrow{color:var(--stem);font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
@@ -44,18 +44,29 @@ main{max-width:1050px;margin:auto;padding:44px 4% 80px}.explorer{display:block}.
 .disclaimer{font-size:11px!important;color:#7b837b!important;margin-top:12px!important}
 footer { padding:25px 7%; background:var(--deep); color:#e8e8dc; text-align:center; font-size:.85rem; } footer p { margin:4px 0; }
 @media(max-width:900px){.info-panel{min-height:unset}.stage-header{justify-content:center}.mars-callout{right:5%;top:25%}.stage-copy{left:5%;top:125px;width:min(320px,42vw)}}
-@media(max-width:700px){.mars-object-label{right:14%;top:17%}.stage-header{padding:12px 4%;gap:10px}.nav{justify-content:center;gap:5px}.nav a{min-height:33px;padding:0 9px;font-size:8px}.stage-copy{left:5%;right:5%;top:135px;width:min(300px,62vw)}.stage-copy h1{font-size:2.15rem}.stage-copy .eyebrow{font-size:.58rem}.mars-callout{top:auto;right:5%;bottom:27%;padding:11px 13px}.mars-callout strong{font-size:14px}}
-@media(max-width:560px){#space-stage{min-height:680px}.stage-header{align-items:center}.brand{width:100%;text-align:center}.nav{gap:4px}.nav a{font-size:7px;padding:0 7px}.stage-copy{top:145px;left:5%;width:68%;}.stage-copy h1{font-size:2.05rem}.stage-copy .eyebrow{font-size:.56rem;max-width:270px}.mars-callout{bottom:31%;right:5%}main{padding:28px 3% 50px}.info-panel{padding:20px}.mars-launch{padding:9px 12px;font-size:9px}}
+@media(max-width:700px){.mars-object-label{right:14%;top:17%}.stage-header{padding:12px 4%;gap:10px}.nav{justify-content:center;gap:5px}.nav button{min-height:33px;padding:0 9px;font-size:8px}.stage-copy{left:5%;right:5%;top:135px;width:min(300px,62vw)}.stage-copy h1{font-size:2.15rem}.stage-copy .eyebrow{font-size:.58rem}.mars-callout{top:auto;right:5%;bottom:27%;padding:11px 13px}.mars-callout strong{font-size:14px}}
+@media(max-width:560px){#space-stage{min-height:680px}.stage-header{align-items:center}.brand{width:100%;text-align:center}.nav{gap:4px}.nav button{font-size:7px;padding:0 7px}.stage-copy{top:145px;left:5%;width:68%;}.stage-copy h1{font-size:2.05rem}.stage-copy .eyebrow{font-size:.56rem;max-width:270px}.mars-callout{bottom:31%;right:5%}main{padding:28px 3% 50px}.info-panel{padding:20px}.mars-launch{padding:9px 12px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
+<script>
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('button[data-page-url]');
+  if (button) window.location.href = button.getAttribute('data-page-url');
+});
+</script>
+
 </head>
 <body>
 <section id="space-stage" aria-label="Interactive Earth globe and geographic destinations">
 <header class="stage-header">
 Alexandra Washburn
 <nav class="nav" aria-label="Main navigation">
-HOMEIPW RESEARCHADVENTURESSOLE SEARCHINGABOUT
-</nav>
+    <button type="button" data-page-url="../index.html">HOME</button>
+    <button type="button" data-page-url="../Indian%20Peaks%20Wilderness%20Vegetation%20Research/Page%20Sections/ipw-research.html">IPW RESEARCH</button>
+    <button type="button" data-page-url="../Adventures/Adventures.html">ADVENTURES</button>
+    <button type="button" data-page-url="../La%20Sportiva/La-Sportiva-Globe.html" aria-current="page">SOLE SEARCHING</button>
+    <button type="button" data-page-url="../About/About.html">ABOUT</button>
+  </nav>
 </header>
 <canvas id="globe-canvas" aria-label="Interactive 3D Earth globe. Drag to rotate and select geographic destinations."></canvas>
 <div class="stage-copy">
