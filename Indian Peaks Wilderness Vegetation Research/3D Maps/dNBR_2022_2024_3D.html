@@ -163,7 +163,7 @@ async function build(){
    const heightCol=(easting-west)/basePixel;
    const heightRow=(north-northing)/basePixel;
    const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,heightCol,heightRow);
-   const y=gray<=0?.01:((gray-1)/254)*1.5379*2.0+.01;
+   const y = gray <= 0 ? 0.01 : ((gray - 1) / 254) * 1.5379 * 2.0 + 0.01;
    positions[i*3]=(col/(w-1)-.5)*terrainW;
    positions[i*3+1]=y;
    positions[i*3+2]=(row/(h-1)-.5)*terrainD;
@@ -217,7 +217,7 @@ async function build(){
   const hc=Math.max(0,Math.min(terrainImage.width-1,(easting-west)/basePixel));
   const hr=Math.max(0,Math.min(terrainImage.height-1,(north-northing)/basePixel));
   const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,hc,hr);
-  const elevation=gray<=0?NaN:2549.35+((gray-1)/254)*(4003.64-2549.35);
+  const elevation = gray <= 0 ? NaN : 2549.35 + ((gray - 1) / 254) * (4003.64 - 2549.35);
   elevationReadout.textContent=Number.isFinite(elevation)?Math.round(elevation).toLocaleString()+' m':'N/A';
   const [longitude,latitude]=proj4('EPSG:26913','EPSG:4326',[easting,northing]);
   latitudeReadout.textContent='Latitude: '+toDMS(latitude,true);
