@@ -663,6 +663,57 @@ const elevationData = await elevationImage.readRasters({
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
 
+  // Build a shaded elevation base, matching the full-terrain treatment
+  // used by the Devil's Thumb dNBR viewer.
+  const demCanvas = document.createElement('canvas');
+  demCanvas.width = width;
+  demCanvas.height = height;
+  const demContext = demCanvas.getContext('2d');
+  const demImageData = demContext.createImageData(width, height);
+  const demStops = [
+    { v: 0, c: [57, 91, 67] },
+    { v: 0.35, c: [119, 139, 105] },
+    { v: 0.62, c: [164, 157, 137] },
+    { v: 0.82, c: [190, 190, 183] },
+    { v: 1, c: [239, 240, 232] }
+  ];
+  for (let i = 0; i < width * height; i++) {
+    const gray = heightPixels[i * 4];
+    const p = i * 4;
+    if (gray === 0) {
+      demImageData.data[p + 3] = 0;
+      continue;
+    }
+    const t = Math.max(0, Math.min(1, (gray - 1) / 254));
+    let lower = demStops[0], upper = demStops[demStops.length - 1];
+    for (let j = 0; j < demStops.length - 1; j++) {
+      if (t >= demStops[j].v && t <= demStops[j + 1].v) {
+        lower = demStops[j]; upper = demStops[j + 1]; break;
+      }
+    }
+    const q = (t - lower.v) / (upper.v - lower.v);
+    demImageData.data[p] = Math.round(lower.c[0] + (upper.c[0] - lower.c[0]) * q);
+    demImageData.data[p + 1] = Math.round(lower.c[1] + (upper.c[1] - lower.c[1]) * q);
+    demImageData.data[p + 2] = Math.round(lower.c[2] + (upper.c[2] - lower.c[2]) * q);
+    demImageData.data[p + 3] = 255;
+  }
+  demContext.putImageData(demImageData, 0, 0);
+  const demTexture = new THREE.CanvasTexture(demCanvas);
+  demTexture.colorSpace = THREE.SRGBColorSpace;
+  demTexture.magFilter = THREE.LinearFilter;
+  demTexture.minFilter = THREE.LinearFilter;
+  demTexture.generateMipmaps = false;
+
+  const baseMaterial = new THREE.MeshStandardMaterial({
+    map: demTexture,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide
+  });
+  const baseTerrain = new THREE.Mesh(geometry, baseMaterial);
+  scene.add(baseTerrain);
+
+  // Ecological zones remain a separate, semi-transparent overlay.
   const material = new THREE.MeshStandardMaterial({
     map: zoneTexture,
     roughness: 1,
@@ -670,10 +721,14 @@ const elevationData = await elevationImage.readRasters({
     transparent: true,
     opacity: 0.65,
     alphaTest: 0.05,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
     side: THREE.DoubleSide
   });
-
-  const terrain = new THREE.Mesh(geometry, material);
+  const zoneGeometry = geometry.clone();
+  zoneGeometry.translate(0, 0.006, 0);
+  const terrain = new THREE.Mesh(zoneGeometry, material);
   scene.add(terrain);
 
   // Rasterize geology polygons into a texture so the map follows every
