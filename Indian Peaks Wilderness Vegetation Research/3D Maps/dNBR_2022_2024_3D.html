@@ -128,25 +128,97 @@ function sampleHeight(pixels,width,height,x,y){
  return top+(bottom-top)*fy;
 }
 async function build(){
- const [dnbr,elevationRaster,terrainImage]=await Promise.all([
+ const [dnbr,terrainImage]=await Promise.all([
   loadTiff(base+'dNBR_2022_2024.tif'),
-  loadTiff(base+'IPW_Elevation_30m_Meters.tif'),
   loadImage(base+'IPW_Heightmap_30m.png')
  ]);
- if(elevationRaster.width!==dnbr.width||elevationRaster.height!==dnbr.height){
-  throw new Error('The elevation DEM and dNBR raster dimensions do not match.');
- }
  const w=dnbr.width,h=dnbr.height;
  const bounds=dnbr.image.getBoundingBox();
  const [minX,minY,maxX,maxY]=bounds;
  const pixelWidth=(maxX-minX)/w,pixelHeight=(maxY-minY)/h;
+
+ // Full Indian Peaks Wilderness terrain grid and projected bounds.
+ const fullW=terrainImage.width,fullH=terrainImage.height;
  const west=428706,north=4449073,basePixel=30;
+ const fullEast=west+fullW*basePixel;
+ const fullSouth=north-fullH*basePixel;
+ const terrainW=fullW*basePixel/1000,terrainD=fullH*basePixel/1000;
+
  const canvas=document.createElement('canvas');
- canvas.width=terrainImage.width;canvas.height=terrainImage.height;
+ canvas.width=fullW;canvas.height=fullH;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(terrainImage,0,0);
- const heightPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
- const terrainW=(maxX-minX)/1000,terrainD=(maxY-minY)/1000;
+ const heightPixels=ctx.getImageData(0,0,fullW,fullH).data;
+ const sampleHeight=(x,y)=>{
+  const px=Math.max(0,Math.min(fullW-1,x));
+  const py=Math.max(0,Math.min(fullH-1,y));
+  const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(fullW-1,x0+1),y1=Math.min(fullH-1,y0+1);
+  const fx=px-x0,fy=py-y0;
+  const read=(xx,yy)=>heightPixels[(yy*fullW+xx)*4];
+  const a=read(x0,y0),b=read(x1,y0),c=read(x0,y1),d=read(x1,y1);
+  const top=a+(b-a)*fx,bottom=c+(d-c)*fx;
+  return top+(bottom-top)*fy;
+ };
+ const elevationY=gray=>gray<=0?0.01:((gray-1)/254)*1.5379*2.0+0.01;
+
+ // Color the complete wilderness DEM by elevation so the fire footprint has geographic context.
+ const demCanvas=document.createElement('canvas');
+ demCanvas.width=fullW;demCanvas.height=fullH;
+ const demCtx=demCanvas.getContext('2d');
+ const demImage=demCtx.createImageData(fullW,fullH);
+ const demStops=[
+  {v:0,c:[57,91,67]},
+  {v:.35,c:[119,139,105]},
+  {v:.62,c:[164,157,137]},
+  {v:.82,c:[190,190,183]},
+  {v:1,c:[239,240,232]}
+ ];
+ for(let i=0;i<fullW*fullH;i++){
+  const gray=heightPixels[i*4],p=i*4;
+  if(gray===0){demImage.data[p+3]=0;continue;}
+  const t=Math.max(0,Math.min(1,(gray-1)/254));
+  let lo=demStops[0],hi=demStops[demStops.length-1];
+  for(let j=0;j<demStops.length-1;j++)if(t>=demStops[j].v&&t<=demStops[j+1].v){lo=demStops[j];hi=demStops[j+1];break;}
+  const q=(t-lo.v)/(hi.v-lo.v);
+  demImage.data[p]=Math.round(lo.c[0]+(hi.c[0]-lo.c[0])*q);
+  demImage.data[p+1]=Math.round(lo.c[1]+(hi.c[1]-lo.c[1])*q);
+  demImage.data[p+2]=Math.round(lo.c[2]+(hi.c[2]-lo.c[2])*q);
+  demImage.data[p+3]=255;
+ }
+ demCtx.putImageData(demImage,0,0);
+ const demTexture=new THREE.CanvasTexture(demCanvas);
+ demTexture.colorSpace=THREE.SRGBColorSpace;
+ demTexture.magFilter=THREE.LinearFilter;
+ demTexture.minFilter=THREE.LinearFilter;
+ demTexture.generateMipmaps=false;
+
+ // Full-wilderness terrain mesh.
+ const fullPositions=new Float32Array(fullW*fullH*3);
+ const fullUvs=new Float32Array(fullW*fullH*2);
+ const fullIndices=[];
+ for(let row=0;row<fullH;row++){
+  for(let col=0;col<fullW;col++){
+   const i=row*fullW+col,gray=heightPixels[i*4];
+   fullPositions[i*3]=(col/(fullW-1)-.5)*terrainW;
+   fullPositions[i*3+1]=elevationY(gray);
+   fullPositions[i*3+2]=(row/(fullH-1)-.5)*terrainD;
+   fullUvs[i*2]=col/(fullW-1);
+   fullUvs[i*2+1]=1-row/(fullH-1);
+  }
+ }
+ for(let row=0;row<fullH-1;row++)for(let col=0;col<fullW-1;col++){
+  const a=row*fullW+col,b=a+1,c=a+fullW,d=c+1;
+  if(heightPixels[a*4]!==0&&heightPixels[b*4]!==0&&heightPixels[c*4]!==0&&heightPixels[d*4]!==0)fullIndices.push(a,c,b,b,c,d);
+ }
+ const demGeometry=new THREE.BufferGeometry();
+ demGeometry.setAttribute('position',new THREE.BufferAttribute(fullPositions,3));
+ demGeometry.setAttribute('uv',new THREE.BufferAttribute(fullUvs,2));
+ demGeometry.setIndex(fullIndices);
+ demGeometry.computeVertexNormals();
+ const demMaterial=new THREE.MeshStandardMaterial({map:demTexture,side:THREE.DoubleSide,roughness:1,metalness:0});
+ scene.add(new THREE.Mesh(demGeometry,demMaterial));
+
+ // Position the smaller dNBR footprint at its real location within the full wilderness.
  const positions=new Float32Array(w*h*3);
  const uvs=new Float32Array(w*h*2);
  const valid=new Uint8Array(w*h);
@@ -164,13 +236,12 @@ async function build(){
    valid[i]=ok&&color?1:0;
    const easting=minX+(col+.5)*pixelWidth;
    const northing=maxY-(row+.5)*pixelHeight;
-   const heightCol=(easting-west)/basePixel;
-   const heightRow=(north-northing)/basePixel;
-   const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,heightCol,heightRow);
-   const y = gray <= 0 ? 0.01 : ((gray - 1) / 254) * 1.5379 * 2.0 + 0.01;
-   positions[i*3]=(col/(w-1)-.5)*terrainW;
-   positions[i*3+1]=y;
-   positions[i*3+2]=(row/(h-1)-.5)*terrainD;
+   const fullCol=(easting-west)/basePixel;
+   const fullRow=(north-northing)/basePixel;
+   const gray=sampleHeight(fullCol,fullRow);
+   positions[i*3]=(easting-west)/((fullEast-west))*terrainW-terrainW/2;
+   positions[i*3+1]=elevationY(gray)+.008;
+   positions[i*3+2]=(north-northing)/((north-fullSouth))*terrainD-terrainD/2;
    uvs[i*2]=col/(w-1);uvs[i*2+1]=1-row/(h-1);
    if(color){
     colorData.data[p]=color[0];colorData.data[p+1]=color[1];colorData.data[p+2]=color[2];colorData.data[p+3]=255;
@@ -178,57 +249,12 @@ async function build(){
   }
  }
  colorCtx.putImageData(colorData,0,0);
- const indices=[],demIndices=[];
+ const indices=[];
  for(let row=0;row<h-1;row++)for(let col=0;col<w-1;col++){
   const a=row*w+col,b=a+1,c=a+w,d=c+1;
-  if(heightPixels[a*4]!==0&&heightPixels[b*4]!==0&&heightPixels[c*4]!==0&&heightPixels[d*4]!==0){
-   demIndices.push(a,c,b,b,c,d);
-  }
   if(valid[a]&&valid[b]&&valid[c]&&valid[d])indices.push(a,c,b,b,c,d);
  }
- if(!indices.length)throw new Error('No valid dNBR cells overlap the terrain grid.');
-
- // Build the full wilderness DEM as the visible base surface beneath the dNBR overlay.
- const demCanvas=document.createElement('canvas');
- demCanvas.width=w;demCanvas.height=h;
- const demCtx=demCanvas.getContext('2d');
- const demImage=demCtx.createImageData(w,h);
- const elevationValues=elevationRaster.values;
- const elevMin=2549.35,elevMax=4003.64;
- const demStops=[
-  {v:0,c:[57,91,67]},
-  {v:.35,c:[119,139,105]},
-  {v:.62,c:[164,157,137]},
-  {v:.82,c:[190,190,183]},
-  {v:1,c:[239,240,232]}
- ];
- for(let i=0;i<elevationValues.length;i++){
-  const value=elevationValues[i],p=i*4;
-  if(!Number.isFinite(value)||value<=-9999){demImage.data[p+3]=0;continue;}
-  const t=Math.max(0,Math.min(1,(value-elevMin)/(elevMax-elevMin)));
-  let lo=demStops[0],hi=demStops[demStops.length-1];
-  for(let j=0;j<demStops.length-1;j++)if(t>=demStops[j].v&&t<=demStops[j+1].v){lo=demStops[j];hi=demStops[j+1];break;}
-  const q=(t-lo.v)/(hi.v-lo.v);
-  demImage.data[p]=Math.round(lo.c[0]+(hi.c[0]-lo.c[0])*q);
-  demImage.data[p+1]=Math.round(lo.c[1]+(hi.c[1]-lo.c[1])*q);
-  demImage.data[p+2]=Math.round(lo.c[2]+(hi.c[2]-lo.c[2])*q);
-  demImage.data[p+3]=255;
- }
- demCtx.putImageData(demImage,0,0);
- const demTexture=new THREE.CanvasTexture(demCanvas);
- demTexture.colorSpace=THREE.SRGBColorSpace;
- demTexture.magFilter=THREE.LinearFilter;
- demTexture.minFilter=THREE.LinearFilter;
- demTexture.generateMipmaps=false;
- const demGeometry=new THREE.BufferGeometry();
- demGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
- demGeometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
- demGeometry.setIndex(demIndices);
- demGeometry.computeVertexNormals();
- const demMaterial=new THREE.MeshStandardMaterial({map:demTexture,side:THREE.DoubleSide,roughness:1,metalness:0});
- const demMesh=new THREE.Mesh(demGeometry,demMaterial);
- scene.add(demMesh);
-
+ if(!indices.length)throw new Error('No valid dNBR cells overlap the wilderness terrain.');
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
  geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
@@ -239,7 +265,7 @@ async function build(){
  texture.magFilter=THREE.NearestFilter;
  texture.minFilter=THREE.NearestFilter;
  texture.generateMipmaps=false;
- const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:0.84,alphaTest:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,roughness:1,metalness:0});
+ const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:0.88,alphaTest:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,roughness:1,metalness:0});
  const mesh=new THREE.Mesh(geometry,material);
  scene.add(mesh);
 
@@ -258,15 +284,13 @@ async function build(){
    dnbrReadout.textContent='N/A';elevationReadout.textContent='N/A';
    latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';return;
   }
-  const col=Math.max(0,Math.min(w-1,Math.round((hit.point.x/terrainW+.5)*(w-1))));
-  const row=Math.max(0,Math.min(h-1,Math.round((hit.point.z/terrainD+.5)*(h-1))));
+  const col=Math.max(0,Math.min(w-1,Math.round((hit.point.x/terrainW+.5)*(fullEast-west)/pixelWidth-(minX-west)/pixelWidth)));
+  const row=Math.max(0,Math.min(h-1,Math.round((hit.point.z/terrainD+.5)*(north-fullSouth)/pixelHeight-(north-maxY)/pixelHeight)));
   const i=row*w+col,v=dnbr.values[i];
   dnbrReadout.textContent=Number.isFinite(v)&&Math.abs(v)<1e20?v.toFixed(4):'N/A';
   const easting=minX+(col+.5)*pixelWidth,northing=maxY-(row+.5)*pixelHeight;
-  const hc=Math.max(0,Math.min(terrainImage.width-1,(easting-west)/basePixel));
-  const hr=Math.max(0,Math.min(terrainImage.height-1,(north-northing)/basePixel));
-  const gray=sampleHeight(heightPixels,terrainImage.width,terrainImage.height,hc,hr);
-  const elevation = gray <= 0 ? NaN : 2549.35 + ((gray - 1) / 254) * (4003.64 - 2549.35);
+  const gray=sampleHeight((easting-west)/basePixel,(north-northing)/basePixel);
+  const elevation=gray<=0?NaN:2549.35+((gray-1)/254)*(4003.64-2549.35);
   elevationReadout.textContent=Number.isFinite(elevation)?Math.round(elevation).toLocaleString()+' m':'N/A';
   const [longitude,latitude]=proj4('EPSG:26913','EPSG:4326',[easting,northing]);
   latitudeReadout.textContent='Latitude: '+toDMS(latitude,true);
@@ -276,8 +300,7 @@ async function build(){
   dnbrReadout.textContent='N/A';elevationReadout.textContent='N/A';
   latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';
  });
- const distance=Math.max(terrainW,terrainD);
- camera.position.set(distance*1.25,distance*1.15,distance*1.45);
+ camera.position.set(terrainW*1.15,terrainW*.95,terrainD*1.25);
  controls.target.set(0,.12,0);controls.update();
  status.style.display='none';
 }
