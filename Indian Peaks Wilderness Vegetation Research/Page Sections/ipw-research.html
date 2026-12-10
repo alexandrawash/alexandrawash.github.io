@@ -15,9 +15,9 @@ body { margin:0; font-family:'DM Sans',sans-serif; background:var(--alpine-blue)
 header { min-height:82px; background:var(--alpine-blue); padding:16px 7%; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
 .brand { font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700; letter-spacing:.02em; color:var(--forest); text-decoration:none; }
 .site-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.site-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); text-decoration:none; font-size:11px; font-weight:700; letter-spacing:1.05px; transition:background .2s,color .2s,transform .2s; }
-.site-nav a:hover,.site-nav a[aria-current="page"] { background:var(--forest); color:var(--cream); }
-.site-nav a:hover { transform:translateY(-2px); }
+.site-nav button { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 19px; border:1px solid rgba(32,59,50,.42); border-radius:999px; background:rgba(245,242,233,.55); color:var(--forest); font:inherit; font-size:11px; font-weight:700; letter-spacing:1.05px; cursor:pointer; transition:background .2s,color .2s,transform .2s; }
+.site-nav button:hover,.site-nav button[aria-current="page"] { background:var(--forest); color:var(--cream); }
+.site-nav button:hover { transform:translateY(-2px); }
 .hero { height:370px; min-height:320px; position:relative; overflow:hidden; padding:55px 8%; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--forest); background:var(--alpine-blue); }
 #ipw-mountain-scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(215,236,246,.12),rgba(215,236,246,.02) 50%,rgba(215,236,246,.12)); pointer-events:none; }
@@ -26,14 +26,11 @@ header { min-height:82px; background:var(--alpine-blue); padding:16px 7%; displa
 h1,h2,h3 { font-family:'DM Sans',sans-serif; font-weight:700; line-height:1.2; }
 h1 { font-size:clamp(2rem,4.2vw,3.5rem); margin:15px 0; letter-spacing:-.045em; color:var(--forest); }
 .hero p { max-width:650px; margin:0 auto; font-size:1.08rem; color:#405a4a; }
-.research-shortcuts { max-width:1120px; margin:34px auto 0; padding:0 6%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-.research-shortcuts a { display:flex; align-items:center; justify-content:center; min-height:62px; padding:14px 18px; border:1px solid #526f48; border-radius:14px; background:#526f48; color:var(--cream); text-align:center; text-decoration:none; font-size:.92rem; font-weight:700; line-height:1.35; box-shadow:0 8px 22px rgba(32,59,50,.07); transition:background .2s,color .2s,transform .2s; }
-.research-shortcuts a:hover { background:var(--forest); color:var(--cream); transform:translateY(-3px); }
 .page-layout { max-width:1680px; margin:38px auto 54px; padding:0 2.5%; display:grid; grid-template-columns:205px minmax(0,1fr); gap:24px; align-items:start; }
 nav.section-nav { position:sticky; top:24px; background:var(--cream); border:1px solid rgba(32,59,50,.14); padding:25px; border-radius:18px; box-shadow:0 12px 32px rgba(32,59,50,.07); }
 .section-nav h3 { color:var(--forest); font-size:1.12rem; margin:0 0 12px; }
-.section-nav a { display:block; color:var(--muted); text-decoration:none; padding:9px 0; font-size:.88rem; border-bottom:1px solid rgba(32,59,50,.12); transition:color .2s,padding-left .2s; }
-.section-nav a:hover { color:var(--forest); padding-left:4px; }
+.section-nav button { display:block; width:100%; text-align:left; color:var(--muted); background:transparent; border:0; border-bottom:1px solid rgba(32,59,50,.12); padding:9px 0; font:inherit; font-size:.88rem; cursor:pointer; transition:color .2s,padding-left .2s; }
+.section-nav button:hover { color:var(--forest); padding-left:4px; }
 main section { padding:34px 38px 42px; margin-bottom:26px; background:var(--cream); border:1px solid rgba(32,59,50,.12); border-radius:18px; box-shadow:0 12px 32px rgba(32,59,50,.06); scroll-margin-top:28px; }
 section h2 { color:var(--forest); font-size:clamp(1.7rem,3vw,2.15rem); margin:0 0 20px; }
 section h3 { color:var(--forest); font-size:1.25rem; margin-top:28px; }
@@ -92,8 +89,8 @@ footer { background:var(--deep); color:#e8e8dc; text-align:center; padding:30px 
 footer p { margin:4px 0; }
 #loading-message,#error-message { color:var(--muted); padding:25px 0; }
 #error-message { color:#9b4038; }
-@media(max-width:800px) { #inspiration .inspiration-carousel { float:none; width:auto; max-width:none; margin:1.5rem 0; } #inspiration .inspiration-slide img { height:clamp(230px,48vw,360px); } header { justify-content:center; padding:18px 5%; } .research-shortcuts { grid-template-columns:1fr; gap:10px; margin-top:25px; } .research-shortcuts a { min-height:52px; } .page-layout { grid-template-columns:1fr; gap:25px; margin:30px auto 35px; } nav.section-nav { position:static; } .section-nav a { display:inline-block; margin-right:13px; } .hero { min-height:370px; padding:75px 7%; } main section { padding:27px 24px 32px; } }
-@media(max-width:480px) { .site-nav { justify-content:center; gap:7px; } .site-nav a { min-height:36px; padding:0 12px; font-size:9px; } .hero { min-height:390px; padding:55px 3%; } .hero-content { padding:12px 58px; } h1 { font-size:clamp(1.55rem,7vw,2rem); } .hero p { font-size:.9rem; } }
+@media(max-width:800px) { #inspiration .inspiration-carousel { float:none; width:auto; max-width:none; margin:1.5rem 0; } #inspiration .inspiration-slide img { height:clamp(230px,48vw,360px); } header { justify-content:center; padding:18px 5%; } .research-shortcuts { grid-template-columns:1fr; gap:10px; margin-top:25px; } .research-shortcuts a { min-height:52px; } .page-layout { grid-template-columns:1fr; gap:25px; margin:30px auto 35px; } nav.section-nav { position:static; } .section-nav button { display:inline-block; margin-right:13px; } .hero { min-height:370px; padding:75px 7%; } main section { padding:27px 24px 32px; } }
+@media(max-width:480px) { .site-nav { justify-content:center; gap:7px; } .site-nav button { min-height:36px; padding:0 12px; font-size:9px; } .hero { min-height:390px; padding:55px 3%; } .hero-content { padding:12px 58px; } h1 { font-size:clamp(1.55rem,7vw,2rem); } .hero p { font-size:.9rem; } }
 </style>
 </head>
 
@@ -102,11 +99,11 @@ footer p { margin:4px 0; }
 <header>
   Alexandra Washburn
   <nav class="site-nav" aria-label="Main navigation">
-    HOME
-    IPW RESEARCH
-    ADVENTURES
-    SOLE SEARCHING
-    ABOUT
+    <button type="button" data-page-url="../../index.html">HOME</button>
+    <button type="button" data-page-url="./ipw-research.html" aria-current="page">IPW RESEARCH</button>
+    <button type="button" data-page-url="../../Adventures/Adventures.html">ADVENTURES</button>
+    <button type="button" data-page-url="../../La%20Sportiva/La-Sportiva-Globe.html">SOLE SEARCHING</button>
+    <button type="button" data-page-url="../../About/About.html">ABOUT</button>
   </nav>
 </header>
 
@@ -122,25 +119,18 @@ footer p { margin:4px 0; }
   </div>
 </div>
 
-<nav class="research-shortcuts" aria-label="Research overview">
-  Inspo/Background
-  Methodology/Maps
-  So What Does It All Mean?
-</nav>
-
 <div class="page-layout">
 
-<nav class="section-nav">
+<nav class="section-nav" aria-label="Research sections">
   <h3>Navigation</h3>
-
-  Inspiration
-  Indian Peaks Wilderness Area
-  Virtual Raster Imagery
-  Precipitation and Drought
-  Wildfire
-  Discussion
-  Conclusion
-  References
+  <button type="button" data-scroll-target="inspiration">Inspiration</button>
+  <button type="button" data-scroll-target="study-area">Indian Peaks Wilderness Area</button>
+  <button type="button" data-scroll-target="false-color">Virtual Raster Imagery</button>
+  <button type="button" data-scroll-target="precipitation">Precipitation and Drought</button>
+  <button type="button" data-scroll-target="wildfire">Wildfire</button>
+  <button type="button" data-scroll-target="discussion">Discussion</button>
+  <button type="button" data-scroll-target="conclusion">Conclusion</button>
+  <button type="button" data-scroll-target="references">References</button>
 </nav>
 
 <main id="research-content">
@@ -202,7 +192,7 @@ async function loadResearchSections() {
     content.innerHTML = `
       <p id="error-message">
         There was a problem loading the research sections.
-        Please check that all seven HTML files are saved in the
+        Please check that all eight HTML files are saved in the
         sections folder with the correct filenames.
       </p>
     `;
@@ -211,6 +201,19 @@ async function loadResearchSections() {
 
 
 loadResearchSections();
+
+document.addEventListener('click', function(event) {
+  const pageButton = event.target.closest('[data-page-url]');
+  if (pageButton) {
+    window.location.href = pageButton.dataset.pageUrl;
+    return;
+  }
+  const sectionButton = event.target.closest('[data-scroll-target]');
+  if (sectionButton) {
+    const target = document.getElementById(sectionButton.dataset.scrollTarget);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
 
 function updateInspirationCarousel(carousel) {
   const track = carousel.querySelector('.inspiration-carousel-track');
