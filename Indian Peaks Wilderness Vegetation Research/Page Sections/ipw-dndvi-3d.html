@@ -52,9 +52,9 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
   <div id="layer-controls" aria-label="NDVI overlay controls">
     <div class="layer-options">
       <strong>NDVI overlay</strong>
-      <label><input id="layer-dndvi" type="checkbox" checked> 2002–2003 dNDVI</label>
-      <label><input id="layer-2002" type="checkbox"> 2002 NDVI</label>
-      <label><input id="layer-2003" type="checkbox"> 2003 NDVI</label>
+      <label><input id="layer-dndvi" type="checkbox" checked> July 1–4, 2002–2003 dNDVI</label>
+      <label><input id="layer-2002" type="checkbox"> July 1, 2002 NDVI</label>
+      <label><input id="layer-2003" type="checkbox"> July 4, 2003 NDVI</label>
     </div>
     <div class="opacity-control">
       <label for="overlay-opacity">Overlay opacity <strong id="overlay-opacity-value">65%</strong></label>
@@ -78,7 +78,7 @@ body{margin:0;background:#34434a;color:#f6f3eb;font-family:Arial,sans-serif}
   </div>
 </div>
 <div class="legend" aria-label="dNDVI color scale from minus 0.8 to plus 0.3">
- <div class="legend-title">dNDVI (2003 − 2002)</div>
+ <div class="legend-title">dNDVI (July 4, 2003 − July 1, 2002)</div>
  <div class="legend-bar" role="img" aria-label="Continuous color gradient from red for vegetation loss through white for no change to green for vegetation gain"></div>
  <div class="legend-values"><span style="color:#ff7777">−0.8</span><span>0.0</span><span style="color:#83d47a">+0.3</span></div>
  <div class="legend-labels"><span>Vegetation loss</span><span>No change</span><span>Vegetation gain</span></div>
@@ -233,8 +233,8 @@ async function build(){
   const overlayMesh=new THREE.Mesh(overlayGeometry,overlayMaterial);overlayMesh.visible=false;overlayMesh.renderOrder=2;scene.add(overlayMesh);
   return overlayMesh;
  }
- const overlay2002=makeNdviOverlay(ndvi2002,'2002 NDVI');
- const overlay2003=makeNdviOverlay(ndvi2003,'2003 NDVI');
+ const overlay2002=makeNdviOverlay(ndvi2002,'July 1, 2002 NDVI');
+ const overlay2003=makeNdviOverlay(ndvi2003,'July 4, 2003 NDVI');
  const dndviToggle=document.getElementById('layer-dndvi');
  const ndvi2002Toggle=document.getElementById('layer-2002');
  const ndvi2003Toggle=document.getElementById('layer-2003');
@@ -246,8 +246,8 @@ async function build(){
   overlay2003.visible=ndvi2003Toggle.checked;
   const active=[];
   if(dndviToggle.checked)active.push('dNDVI');
-  if(ndvi2002Toggle.checked)active.push('2002 NDVI');
-  if(ndvi2003Toggle.checked)active.push('2003 NDVI');
+  if(ndvi2002Toggle.checked)active.push('July 1, 2002 NDVI');
+  if(ndvi2003Toggle.checked)active.push('July 4, 2003 NDVI');
   document.querySelector('.legend-title').textContent=active.length?'dNDVI scale · '+active.join(' + '):'No map layers selected';
  }
  [dndviToggle,ndvi2002Toggle,ndvi2003Toggle].forEach(input=>input.addEventListener('change',updateLayers));
@@ -286,7 +286,7 @@ async function build(){
   latitudeReadout.textContent='Latitude: N/A';longitudeReadout.textContent='Longitude: N/A';
  });
  camera.position.set(34,27,38);controls.target.set(0,0,0);controls.update();
- document.getElementById('status').textContent='2002–2003 dNDVI draped over 30 m Indian Peaks terrain.';
+ document.getElementById('status').textContent='July 1–4, 2002–2003 dNDVI draped over 30 m Indian Peaks terrain.';
 }
 build().catch(err=>{console.error(err);document.getElementById('status').textContent='The 3D model could not load: '+err.message;});
 function animate(){requestAnimationFrame(animate);controls.update();
